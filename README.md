@@ -1,18 +1,23 @@
-# 🌈 Colorful & Concise: Ultimate AIOStreams & Nuvio Config
+# 🌈 Colorful & Concise: Ultimate AIOStreams, Nuvio & mpv Config
 
-Welcome to **Colorful & Concise**, a beautifully crafted and highly optimized configuration suite for [AIOStreams](https://github.com/Viren070/AIOStreams) and [Nuvio](https://github.com/NuvioMedia/NuvioMobile).
+Welcome to **Colorful & Concise**, a complete, high-performance configuration suite for [AIOStreams](https://github.com/Viren070/AIOStreams), [Nuvio](https://github.com/NuvioMedia/NuvioMobile), and **AIOStreams Desktop (`libmpv`)**.
 
-Tired of cluttered stream lists, messy torrent names, and redundant quality badges? This setup completely overhauls your UI to give you a clean, readable, and visually stunning streaming experience.
+From decluttering stream lists and ranking Brazilian Portuguese release groups to hardware-adaptive neural upscaling and tone-mapping pipelines, this repository provides everything needed for a clean, responsive, and reference-grade streaming setup.
 
 ## 📑 Table of Contents
 
 * [Features](#-features)
-  * [1. The Ultimate Nuvio Badges](#️-1-the-ultimate-nuvio-badges-sterzeck_badgejson)
-  * [2. AIOStreams Formatter](#-2-aiostreams-formatter-english--pt-br)
+  * [1. The Ultimate Nuvio Badges (`Sterzeck_badge.json`)](#️-1-the-ultimate-nuvio-badges-sterzeck_badgejson)
+  * [2. AIOStreams Formatter (English & PT-BR)](#-2-aiostreams-formatter-english--pt-br)
+  * [3. PT-BR Release Group Rankings (`trash-guides-ptbr.json`)](#-3-pt-br-release-group-rankings-trash-guides-ptbrjson)
+  * [4. Hardware-Adaptive mpv / libmpv Pipeline (`mpvconf/`)](#️-4-hardware-adaptive-mpv--libmpv-pipeline-mpvconf)
 * [Installation Instructions](#️-installation-instructions)
   * [Installing the Nuvio Badges](#installing-the-nuvio-badges)
   * [Installing the AIOStreams Formatter](#installing-the-aiostreams-formatter)
-* [Under the Hood (For Regex Nerds)](#️-under-the-hood-for-regex-nerds)
+  * [Importing the PT-BR Ranked Stream Expressions](#importing-the-pt-br-ranked-stream-expressions)
+  * [Setting Up the mpv Configuration (AIOStreams Desktop)](#setting-up-the-mpv-configuration-aiostreams-desktop)
+* [mpv Keybindings & Shader Pipeline (`alienware/`)](#-mpv-keybindings--shader-pipeline-alienware)
+* [Under the Hood (For Regex & Shader Nerds)](#️-under-the-hood-for-regex--shader-nerds)
 * [Contributing](#-contributing)
 
 ---
@@ -39,6 +44,25 @@ Transforms raw, ugly torrent names into a neat, easily scannable format optimize
 * **Real Audio Probing & Fallbacks:** Pulls actual probed audio tags (`TrueHD`, `DD+`, etc.) directly from media info with smart fallbacks and duplicate removal (`::unique`).
 * **Precise Storage & Smart Badging:** Displays file sizes in accurate binary format (`GiB`/`MiB`), alongside dynamic indicators like `🔥` (<48h releases) and `✅ Proper` fixes.
 
+### 🇧🇷 3. PT-BR Release Group Rankings (`trash-guides-ptbr.json`)
+
+Curated **Ranked Stream Expressions** designed for AIOStreams to prioritize high-quality Brazilian Portuguese releases, dual-audio encodes, and fansubs over low-bitrate re-encodes.
+
+* **Tier 1 (`Score: 10000`):** Curated Brazilian P2P/private tracker groups, dedicated dual-audio encoders, and established PT-BR anime fansubs (e.g., `AlfaHD`, `BiOMA`, `BRHD`, `FileHD`, `MDAN`, `PunchFansub`, `Anbient`, `DarkMahou`, `CapybaraBR`, `MakingOff`, `BJ-Share`).
+* **Tier 2 (`Score: 5000`):** Trusted multi-language and international anime release groups with reliable PT-BR/multi-sub tracks (e.g., `ToonsHub`, `Erai-raws`, `SubsPlease`, `EMBER`, `Judas`, `VARYG`).
+* **Tier 3 (`Score: 1000`):** Common public web re-encodes and watermarked/compressed releases (`BLudV`, `Wolverdon`, `Comando`, `Lapumia`, etc.), ensuring they remain accessible when needed without outranking higher-quality sources.
+
+### 🖥️ 4. Hardware-Adaptive mpv / libmpv Pipeline (`mpvconf/`)
+
+Complete `mpv` configuration profiles tailored for **AIOStreams Desktop** (`0.26.1+` / `libmpv` + `mpv 0.42.0-dev`), split into two hardware tiers:
+
+* **`mpvconf/alienware/` (Enthusiast / Dedicated GPU — RTX 4070 8GB):**
+  * **Live-Action Default GLSL Chain:** `01_CfL_Prediction.glsl` (Chroma from Luma) → `02_FSRCNNX_x2_16-0-4-1.glsl` (neural luma upscaling) → `03_SSimDownscaler.glsl` (perceptual downscaling), backed by `ewa_lanczos4sharpest` residual scaling and `burkes` 8-bit error-diffusion dithering.
+  * **Dynamic Performance Guard (`auto-shader-fallback.lua`):** Real-time frame-drop monitor that automatically steps down shader and scaler complexity (`Full` → `ArtCNN C4F16` → `SGSR + Spline36` → `CfL Only`) if frame drops occur, and switches automatically to a lightweight pipeline on `≥48fps` streams.
+  * **Multi-Display Conditional Profiles:** Automatic switching between the integrated 300-nit QHD+ 240Hz panel (`spline` HDR tone-mapping), external 250-nit 1080p monitors (`[philips-236v4-hdr-to-sdr]`), ST 2094-40 dynamic HDR10+ metadata (`[auto-hdr10plus]`), and 4K 120Hz HDR/SDR TVs (`[lg-tv-hdr-atmos]` / `[lg-tv-sdr]`).
+* **`mpvconf/lenovo/` (Lightweight / Integrated GPU):**
+  * Optimized `mpv.conf` tuned for lower-power laptops and integrated graphics without heavy neural shader overhead.
+
 ---
 
 ## ⚙️ Installation Instructions
@@ -51,42 +75,4 @@ Transforms raw, ugly torrent names into a neat, easily scannable format optimize
 4. Paste the raw URL of the `Sterzeck_badge.json` file below to import it:
 
 ```text
-https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/Sterzeck_badge.json
-```
-
-5. Click **Import** and save your changes.
-
-### Installing the AIOStreams Formatter
-
-1. Open your AIOStreams Configuration page.
-2. Navigate to the **Formatter** section.
-3. Choose the option to import a custom formatter configuration.
-4. Copy and paste the raw URL for your preferred language:
-
-**🇺🇸 English (Default):**
-```text
-https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/Sterzeck_formatter.json
-```
-
-**🇧🇷 Português (PT-BR):**
-```text
-https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/Sterzeck_formatter_ptbr.json
-```
-
-5. Apply the formatter and sync your add-on.
-
----
-
-## 🛠️ Under the Hood (For Regex Nerds)
-
-The `Sterzeck_badge.json` file utilizes highly optimized **Negative Lookbehind** logic (e.g., `(?<![a-z0-9])` and `(?<![\s\S])`). By replacing traditional, heavy start-of-string lookaheads and explicit character class boundaries, this configuration prevents infinite backtracking and massively improves parsing performance. It scans efficiently across multi-line text blocks, ensuring lightning-fast word boundary detection and guaranteeing 100% tag detection with zero false positives.
-
-Meanwhile, both `Sterzeck_formatter.json` and `Sterzeck_formatter_ptbr.json` leverage AIOStreams' native Optional Groups (`{? ?}`), object track plucking (`::pluck('tags')`), and conditional formatting engines to deliver high-performance dynamic string rendering without template errors.
-
----
-
-## 🤝 Contributing
-
-Feel free to open an issue or submit a pull request if you find a rare edge-case filename that isn't being caught, or if a new major codec is released that needs a custom badge!
-
-**Enjoy your clean and colorful media library! 🎬**
+[https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/Sterzeck_badge.json](https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/Sterzeck_badge.json)
