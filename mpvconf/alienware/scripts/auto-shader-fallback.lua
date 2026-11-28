@@ -1,26 +1,36 @@
 local mp = require 'mp'
 
-local fallback_active = false
-local drop_threshold = 3       -- Number of dropped frames required to trigger fallback
-local startup_grace_sec = 2.0  -- Ignore initial frame drops during the first 2s of buffering/seeking
+-- Configuration
+local drop_threshold = 3       -- Accumulated frame drops required to trigger downgrade
+local startup_grace_sec = 2.5  -- Grace period after loading a video or seeking
+local check_interval = 0.5     -- Monitoring interval (seconds)
+
+-- Internal state
+local fallback_enabled = true
+local current_tier = "full"    -- "full", "c4f16", "sgsr", "light", or "high_fps"
 local last_reset_time = mp.get_time()
 local baseline_drops = 0
-local fallback_enabled = true
-local current_mode = nil       -- "high_fps", "c4f32", or "c4f16"
 
-local shaders_c4f32 = {
-    "~~/shaders/01_CfL_Prediction.glsl",
-    "~~/shaders/02_ArtCNN_C4F32.glsl",
-    "~~/shaders/03_SSimDownscaler.glsl"
-}
+-- Captured baseline settings from mpv.conf
+local shaders_full = {}
+-- NOTE: a Lua table constructor with "= nil" values creates no keys, so the
+-- original base_props was empty and pairs() never iterated it. Use a name list.
+local base_prop_names = { "fbo-format", "dither", "scale", "dscale", "cscale" }
+local base_props = {}
 
+-- Shader chains for fallback tiers
 local shaders_c4f16 = {
     "~~/shaders/01_CfL_Prediction.glsl",
     "~~/shaders/02_ArtCNN_C4F16.glsl",
     "~~/shaders/03_SSimDownscaler.glsl"
 }
 
-local shaders_high_fps = {
+local shaders_sgsr = {
+    "~~/shaders/01_CfL_Prediction.glsl",
+    "~~/shaders/02_SGSR.glsl"
+}
+
+local shaders_light = {
     "~~/shaders/01_CfL_Prediction.glsl"
 }
 
@@ -33,84 +43,205 @@ local function is_high_fps()
     return math.max(container_fps or 24, estimated_fps) >= 48
 end
 
-local function apply_shader_mode(mode)
-    if current_mode == mode then return end
-    current_mode = mode
-    if mode == "high_fps" then
-        mp.set_property_native("glsl-shaders", shaders_high_fps)
-    elseif mode == "c4f16" then
-        mp.set_property_native("glsl-shaders", shaders_c4f16)
+local function reset_drop_counter()
+    last_reset_time = mp.get_time()
+    baseline_drops = mp.get_property_number("frame-drop-count", 0)
+end
+
+local function capture_baseline_settings()
+    local configured = mp.get_property_native("glsl-shaders")
+    if type(configured) == "table" then
+        shaders_full = configured
     else
-        mp.set_property_native("glsl-shaders", shaders_c4f32)
+        shaders_full = {
+            "~~/shaders/01_CfL_Prediction.glsl",
+            "~~/shaders/02_FSRCNNX_x2_16-0-4-1.glsl",
+            "~~/shaders/03_SSimDownscaler.glsl"
+        }
+    end
+
+    for _, prop in ipairs(base_prop_names) do
+        base_props[prop] = mp.get_property(prop)
     end
 end
 
-local function reset_to_c4f32()
-    fallback_active = false
-    current_mode = nil
-    last_reset_time = mp.get_time()
-    baseline_drops = mp.get_property_number("frame-drop-count", 0)
-    apply_shader_mode(is_high_fps() and "high_fps" or "c4f32")
+local function restore_base_props()
+    for prop, val in pairs(base_props) do
+        if val ~= nil then
+            mp.set_property(prop, val)
+        end
+    end
 end
 
--- Restore the appropriate pipeline when loading a new file
-mp.register_event("file-loaded", reset_to_c4f32)
+local function apply_light_props()
+    mp.set_property("fbo-format", "rgba16f")
+    mp.set_property("dither", "fruit")
+    mp.set_property("scale", "spline36")
+    mp.set_property("dscale", "spline36")
+    mp.set_property("cscale", "spline36")
+end
 
--- React immediately if the estimated FPS stabilizes at >= 48fps after the initial frames
+local function apply_tier(tier, notify)
+    if current_tier == tier then return end
+    current_tier = tier
+
+    if tier == "high_fps" or tier == "light" then
+        mp.set_property_native("glsl-shaders", shaders_light)
+        apply_light_props()
+    elseif tier == "sgsr" then
+        mp.set_property_native("glsl-shaders", shaders_sgsr)
+        apply_light_props()
+    elseif tier == "c4f16" then
+        mp.set_property_native("glsl-shaders", shaders_c4f16)
+        restore_base_props()
+    else
+        mp.set_property_native("glsl-shaders", shaders_full)
+        restore_base_props()
+    end
+
+    reset_drop_counter()
+
+    if notify then
+        local labels = {
+            full     = "Full Quality (mpv.conf)",
+            c4f16    = "Tier 1: ArtCNN C4F16 (Frame drops)",
+            sgsr     = "Tier 2: SGSR + Light Scaling (Frame drops)",
+            light    = "Tier 3: CfL Only + Light Scaling (Heavy load)",
+            high_fps = "High FPS Mode (≥48fps)"
+        }
+        mp.osd_message("Auto-Fallback: " .. (labels[tier] or tier), 3)
+    end
+end
+
+local function restore_optimal_tier(notify)
+    current_tier = nil
+    if is_high_fps() then
+        apply_tier("high_fps", notify)
+    else
+        apply_tier("full", notify)
+    end
+end
+
+-- Capture active mpv.conf profile settings when a new file loads
+mp.register_event("file-loaded", function()
+    -- Only re-capture while no downgrade is active; otherwise the "baseline"
+    -- would be a previous fallback tier (SGSR / CfL-only / light scaling).
+    if current_tier == "full" or current_tier == nil then
+        capture_baseline_settings()
+    end
+    restore_optimal_tier(false)
+end)
+
+-- React immediately if estimated FPS stabilizes at >= 48fps (or drops below it)
 mp.observe_property("estimated-vf-fps", "number", function(_, fps)
     if type(fps) ~= "number" then return end
     if is_high_fps() then
-        if current_mode ~= "high_fps" then
-            fallback_active = false
-            apply_shader_mode("high_fps")
-            baseline_drops = mp.get_property_number("frame-drop-count", 0)
+        if current_tier ~= "high_fps" then
+            apply_tier("high_fps", false)
         end
-    elseif current_mode == "high_fps" then
-        fallback_active = false
-        last_reset_time = mp.get_time()
-        baseline_drops = mp.get_property_number("frame-drop-count", 0)
-        apply_shader_mode("c4f32")
+    elseif current_tier == "high_fps" then
+        apply_tier("full", false)
     end
 end)
 
--- Update the baseline after seeks to avoid triggering false positives
-mp.register_event("seek", function()
-    last_reset_time = mp.get_time()
-    baseline_drops = mp.get_property_number("frame-drop-count", 0)
+-- Reset drop counter after seeking to prevent false positives
+mp.register_event("seek", reset_drop_counter)
+
+local function same_list(a, b)
+    if #a ~= #b then return false end
+    for i = 1, #a do
+        if a[i] ~= b[i] then return false end
+    end
+    return true
+end
+
+-- Sync baseline when user manually switches shaders/profiles via input.conf
+mp.register_script_message("shader-baseline-updated", function()
+    if current_tier == "high_fps" then return end
+
+    local live = mp.get_property_native("glsl-shaders")
+    if type(live) ~= "table" then return end
+
+    local tier_lists = { c4f16 = shaders_c4f16, sgsr = shaders_sgsr, light = shaders_light }
+    local tier_list = tier_lists[current_tier]
+
+    if tier_list then
+        -- A fallback tier is active. The live state is the script's own downgrade,
+        -- not the user's intent, so it must never become the new baseline.
+        -- Purist toggles (empty list) and their restore (the tier's own list) are ignored.
+        if #live == 0 or same_list(live, tier_list) then return end
+        -- The user picked a chain manually: bring the real scalers/dither back first.
+        restore_base_props()
+    end
+
+    current_tier = "full"
+    capture_baseline_settings()
+    reset_drop_counter()
 end)
 
--- Allow manually re-enabling the neural profile after a fallback or manual switch
+-- Manual keybind message to restore maximum quality (e.g., via input.conf)
 mp.register_script_message("shader-fallback-reset", function()
-    reset_to_c4f32()
-    mp.osd_message("Auto-Fallback: quality restored", 2)
+    restore_optimal_tier(true)
 end)
 
+-- Manual keybind message to toggle monitoring on/off
 mp.register_script_message("shader-fallback-toggle", function()
     fallback_enabled = not fallback_enabled
-    if fallback_enabled then
-        mp.osd_message("Auto-Fallback: enabled", 2)
-    else
-        fallback_active = false
-        mp.osd_message("Auto-Fallback: disabled", 2)
-    end
+    reset_drop_counter()
+    mp.osd_message("Auto-Fallback: " .. (fallback_enabled and "enabled" or "disabled"), 2)
 end)
 
--- Monitor output frame drops every 0.5s
-mp.add_periodic_timer(0.5, function()
-    if not fallback_enabled or fallback_active then return end
-    if is_high_fps() then
-        baseline_drops = mp.get_property_number("frame-drop-count", 0)
+-- Periodic performance monitor
+mp.add_periodic_timer(check_interval, function()
+    if not fallback_enabled then return end
+
+    -- Ignore frame drops during network buffering, pause, or minimum shader tiers
+    if mp.get_property_bool("paused-for-cache", false) or mp.get_property_bool("pause", false) then
+        reset_drop_counter()
         return
     end
+
+    if current_tier == "high_fps" or current_tier == "light" then
+        reset_drop_counter()
+        return
+    end
+
     if (mp.get_time() - last_reset_time) < startup_grace_sec then
-        baseline_drops = mp.get_property_number("frame-drop-count", 0)
+        reset_drop_counter()
         return
     end
 
     local current_drops = mp.get_property_number("frame-drop-count", 0)
     if (current_drops - baseline_drops) >= drop_threshold then
-        fallback_active = true
-        apply_shader_mode("c4f16")
-        mp.osd_message("Auto-Fallback: ArtCNN C4F16 (Frame drops detected)", 3)
+        if current_tier == "full" then
+            -- Re-read the live shader list so manual choices (Ctrl+Shift+1/2/3,
+            -- profiles) are the baseline the fallback ladder starts from.
+            capture_baseline_settings()
+
+            -- Respect purist-reference (empty shader list) without injecting shaders
+            if #shaders_full == 0 then
+                reset_drop_counter()
+                return
+            end
+
+            local has_fsrcnnx, has_c4f16, has_sgsr = false, false, false
+            for _, s in ipairs(shaders_full) do
+                if s:find("FSRCNNX", 1, true) then has_fsrcnnx = true end
+                if s:find("C4F16", 1, true) then has_c4f16 = true end
+                if s:find("SGSR", 1, true) then has_sgsr = true end
+            end
+
+            if has_sgsr then
+                apply_tier("light", true)
+            elseif has_fsrcnnx or has_c4f16 then
+                apply_tier("sgsr", true)
+            else
+                apply_tier("c4f16", true)
+            end
+        elseif current_tier == "c4f16" then
+            apply_tier("sgsr", true)
+        elseif current_tier == "sgsr" then
+            apply_tier("light", true)
+        end
     end
 end)
