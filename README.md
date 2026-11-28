@@ -75,4 +75,72 @@ Complete `mpv` configuration profiles tailored for **AIOStreams Desktop** (`0.26
 4. Paste the raw URL of the `Sterzeck_badge.json` file below to import it:
 
 ```text
-[https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/Sterzeck_badge.json](https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/Sterzeck_badge.json)
+https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/Sterzeck_badge.json
+```
+
+5. Click **Import** and save your changes.
+
+### Installing the AIOStreams Formatter
+
+1. Open your AIOStreams Configuration page.
+2. Navigate to the **Formatter** section.
+3. Choose the option to import a custom formatter configuration.
+4. Copy and paste the raw URL for your preferred language:
+
+**🇺🇸 English (Default):**
+```text
+https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/Sterzeck_formatter.json
+```
+
+**🇧🇷 Português (PT-BR):**
+```text
+https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/Sterzeck_formatter_ptbr.json
+```
+
+5. Apply the formatter and sync your add-on.
+
+### Importing the PT-BR Ranked Stream Expressions
+
+1. Open your AIOStreams Configuration page and navigate to **Sorting / Ranked Stream Expressions** (or your Configarr / custom expressions setup).
+2. Copy the JSON array from [`trash-guides-ptbr.json`](https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/trash-guides-ptbr.json) and import/append the rules to your stream ranking list.
+3. Save and sync your configuration.
+
+### Setting Up the mpv Configuration (AIOStreams Desktop)
+
+1. Choose the folder matching your hardware profile (`mpvconf/alienware` for dedicated GPUs or `mpvconf/lenovo` for lightweight/iGPU setups).
+2. Copy `mpv.conf` (and `input.conf`, `scripts/`, and `shaders/` if using the `alienware` profile) into your AIOStreams Desktop `mpv` configuration directory.
+3. In **AIOStreams Desktop Settings**:
+   * Keep built-in **Super Resolution** and **Anime upscaling** **OFF** so they do not conflict with custom GLSL shaders.
+   * *(NVIDIA Control Panel)* Set **Monitor Technology = Fixed Refresh** for `aiostreams-desktop.exe` to prevent VRR flicker on 24/25fps cinema playback.
+
+---
+
+## ⌨️ mpv Keybindings & Shader Pipeline (`alienware/`)
+
+The included `input.conf` provides instant runtime switching and A/B testing without restarting playback:
+
+| Shortcut | Action | Description |
+| :--- | :--- | :--- |
+| `Ctrl+Shift+1` | **FSRCNNX 16-0-4-1** *(Default)* | Activates `CfL_Prediction` + `FSRCNNX_x2_16-0-4-1` + `SSimDownscaler` (Live-action reference). |
+| `Ctrl+Shift+2` | **ArtCNN C4F16** | Switches to `CfL_Prediction` + `ArtCNN_C4F16` + `SSimDownscaler` (Fast neural alternative). |
+| `Ctrl+Shift+3` | **ArtCNN C4F32** | Switches to `CfL_Prediction` + `ArtCNN_C4F32` + `SSimDownscaler` (Heavy neural alternative). |
+| `Ctrl+Shift+5` | **Purist Baseline (A/B)** | Applies `[purist-reference]` (bilinear scaling, no shaders, no deband, no dither). |
+| `Ctrl+Shift+6` | **Restore Custom Pipeline** | Restores the active custom shader & post-processing chain from Purist Baseline. |
+| `Ctrl+Shift+7` | **Reset Auto-Fallback** | Restores the optimal shader tier (`Full` or `High FPS`) after a frame-drop downgrade. |
+| `Ctrl+Shift+8` | **Toggle Auto-Fallback** | Enables or disables `auto-shader-fallback.lua` runtime monitoring. |
+
+---
+
+## 🛠️ Under the Hood (For Regex & Shader Nerds)
+
+* **Regex Engine (`Sterzeck_badge.json`):** Utilizes optimized **Negative Lookbehind** logic (`(?<![a-z0-9])` and `(?<![\s\S])`) instead of heavy start-of-string lookaheads, preventing catastrophic backtracking and ensuring fast multi-line boundary detection with zero false positives.
+* **Dynamic Templates (`Sterzeck_formatter*.json`):** Uses AIOStreams Optional Groups (`{? ?}`), object track plucking (`::pluck('tags')`), and conditional formatting to render clean metadata lines with zero empty-line artifacts (`{tools.removeLine}`).
+* **Adaptive Lua Supervisor (`auto-shader-fallback.lua`):** Tracks `frame-drop-count` deltas outside seek/buffering grace windows (`2.5s`), observes `estimated-vf-fps` for `≥48fps` content, and syncs live manual shader swaps via `shader-baseline-updated` messages so user-selected chains (`Ctrl+Shift+1/2/3`) are preserved as the active fallback baseline.
+
+---
+
+## 🤝 Contributing
+
+Feel free to open an issue or submit a pull request if you find a rare edge-case filename that isn't being caught, want to suggest a PT-BR release group for `trash-guides-ptbr.json`, or have improvements for the `mpv` profiles!
+
+**Enjoy your clean and colorful media library! 🎬**
