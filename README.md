@@ -32,7 +32,7 @@ Transforms raw torrent and Usenet release names into structured, scannable metad
 
 ### 2. PT-BR Release Group Rankings
 
-Curated **Ranked Stream Expressions** (`trash-guides-ptbr.json`) designed to elevate high-quality Brazilian Portuguese releases and fansubs over low-bitrate web re-encodes:
+Curated **Ranked Stream Expressions** (`trash-guides-ptbr.json`) adapted from [marcosviniciusi/trash-guides-ptbr](https://github.com/marcosviniciusi/trash-guides-ptbr) and expanded with community indexer data, designed to elevate high-quality Brazilian Portuguese releases and fansubs over low-bitrate web re-encodes:
 
 * **Tier 1 (`Score: 10000`):** Curated Brazilian P2P and private tracker groups, dedicated dual-audio encoders, and established PT-BR anime fansubs (`AlfaHD`, `BiOMA`, `BRHD`, `FileHD`, `MakingOff`, `BJ-Share`, `CapybaraBR`, `MDAN`, `PunchFansub`, `Anbient`, `DarkMahou`, and others).
 * **Tier 2 (`Score: 5000`):** Trusted international and multi-language release groups with reliable PT-BR or multi-subtitle support (`ToonsHub`, `Yatogam1`, `Tsundere-Raws`, `Erai-raws`, `SubsPlease`, `EMBER`, `Judas`, `ASW`, `VARYG`).
@@ -105,6 +105,13 @@ Complete `mpv` configuration profiles tailored for **AIOStreams Desktop** (`0.26
 
 * **AIOStreams Expression Engine:** Combines `{tools.removeLine}`, optional groups (`{? ?}`), and array modifiers (`::pluck`, `::where`, `::unique`, `::lsort`) to keep stream cards compact across mobile and TV interfaces.
 * **Adaptive Lua Supervisor (`auto-shader-fallback.lua`):** Tracks `frame-drop-count` deltas outside `2.5s` seek/buffering grace windows, detects `≥48fps` streams via `estimated-vf-fps`, and syncs manual shader switches via `shader-baseline-updated` messages so user-selected chains (`Ctrl+Shift+1/2/3`) remain the active fallback baseline.
+
+---
+
+## 🙏 Credits & Acknowledgments
+
+* **[marcosviniciusi/trash-guides-ptbr](https://github.com/marcosviniciusi/trash-guides-ptbr):** Primary reference and source dataset for the Brazilian Portuguese release groups, encoders, and fansubs categorized in `trash-guides-ptbr.json`.
+* **[Viren070/AIOStreams](https://github.com/Viren070/AIOStreams):** Core add-on platform, custom formatter engine, and Stream Expression syntax.
 
 ---
 
