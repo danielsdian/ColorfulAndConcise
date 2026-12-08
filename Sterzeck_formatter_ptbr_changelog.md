@@ -1,0 +1,6 @@
+## 1.0.0
+
+- Lançamento inicial da edição em Português (PT-BR) na AIOStreams Community.
+- Layout limpo em múltiplas linhas usando `{tools.removeLine}` para eliminar linhas em branco.
+- Tradução completa de edições especiais, idiomas, legendas (`Forçada` / `SDH`), temporadas completas e status de saúde NZB.
+- Detecção automática de releases dublados e dual áudio em PT-BR (`👥 🇧🇷` e `🇧🇷 Só Dublado`).
