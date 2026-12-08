@@ -1,1 +1,6 @@
+## 1.0.0
 
+- Initial release on AIOStreams Community.
+- Clean multi-line metadata layout using `{tools.removeLine}` to avoid blank lines.
+- Supports Debrid, Usenet, P2P, HTTP, YouTube, and Live indicators, SeaDex badges, and nSe star ratings.
+- Displays probed audio/video tracks, HDR/Dolby Vision tags, binary file sizes (`GiB`/`MiB`), bitrate, age indicators, and NZB health status.
