@@ -1,0 +1,6 @@
+## 1.0.0
+
+- Lançamento inicial da lista de ranking de release groups PT-BR na AIOStreams Community.
+- **Tier 1 (`Score: 10000`):** Grupos P2P e trackers privados brasileiros, encoders dual-áudio e fansubs consolidados de anime PT-BR (`AlfaHD`, `BiOMA`, `BRHD`, `FileHD`, `MakingOff`, `BJ-Share`, `CapybaraBR`, `MDAN`, `PunchFansub`, `Anbient`, `DarkMahou`, entre outros).
+- **Tier 2 (`Score: 5000`):** Grupos internacionais e multi-idioma confiáveis com suporte PT-BR (`ToonsHub`, `Yatogam1`, `Tsundere-Raws`, `Erai-raws`, `SubsPlease`, `EMBER`, `Judas`, `ASW`, `VARYG`).
+- **Tier 3 (`Score: 1000`):** Re-encodes públicos da web mantidos como fallback acessível quando não houver fontes superiores (`BLudV`, `Wolverdon`, `LaPumia`, `Comando`, `Brazukas`, `StarckFilmes`, entre outros).
