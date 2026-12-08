@@ -1,0 +1,114 @@
+name: Auto Update Changelogs
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'Sterzeck_formatter.json'
+      - 'Sterzeck_formatter_ptbr.json'
+      - 'trash-guides-ptbr.json'
+
+permissions:
+  contents: write
+
+jobs:
+  update-changelogs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Generate changelog entries
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+          AFTER_SHA: ${{ github.sha }}
+        run: |
+          python3 - << 'EOF'
+          import os
+          import re
+          import subprocess
+
+          TARGETS = {
+              "Sterzeck_formatter.json": "Sterzeck_formatter_changelog.md",
+              "Sterzeck_formatter_ptbr.json": "Sterzeck_formatter_ptbr_changelog.md",
+              "trash-guides-ptbr.json": "trash-guides-ptbr_changelog.md",
+          }
+
+          before = os.environ.get("BEFORE_SHA", "")
+          after = os.environ.get("AFTER_SHA", "HEAD")
+          rev_range = f"{before}..{after}" if before and set(before) != {"0"} else f"{after}~1..{after}"
+
+          for json_file, md_file in TARGETS.items():
+              if not os.path.exists(md_file):
+                  continue
+
+              log_output = subprocess.check_output(
+                  ["git", "log", "--reverse", "--format=%s", rev_range, "--", json_file],
+                  text=True,
+              ).strip()
+
+              commits = [
+                  line.strip()
+                  for line in log_output.splitlines()
+                  if line.strip() and "[skip ci]" not in line
+              ]
+              if not commits:
+                  continue
+
+              with open(md_file, "r", encoding="utf-8") as f:
+                  content = f.read().lstrip()
+
+              match = re.search(r"^##\s+(\d+)\.(\d+)\.(\d+)", content, re.MULTILINE)
+              if match:
+                  major, minor, patch = map(int, match.groups())
+              else:
+                  major, minor, patch = 1, 0, 0
+
+              explicit_version = None
+              for c in commits:
+                  m_exp = re.search(r"\[v?(\d+\.\d+\.\d+)\]", c)
+                  if m_exp:
+                      explicit_version = m_exp.group(1)
+
+              if explicit_version:
+                  new_version = explicit_version
+              elif any(re.match(r"^[a-z]+(\([^)]+\))?!:", c, re.I) or "BREAKING" in c for c in commits):
+                  new_version = f"{major + 1}.0.0"
+              elif any(re.match(r"^feat(\([^)]+\))?:", c, re.I) for c in commits):
+                  new_version = f"{major}.{minor + 1}.0"
+              else:
+                  new_version = f"{major}.{minor}.{patch + 1}"
+
+              bullets = []
+              for c in commits:
+                  clean = re.sub(r"\[v?\d+\.\d+\.\d+\]\s*", "", c).strip()
+                  clean = re.sub(
+                      r"^(feat|fix|chore|refactor|perf|docs)(\([^)]+\))?!?:\s*",
+                      "",
+                      clean,
+                      flags=re.I,
+                  ).strip()
+                  if clean:
+                      clean = clean[0].upper() + clean[1:]
+                      if not clean.endswith("."):
+                          clean += "."
+                      bullets.append(f"- {clean}")
+
+              if bullets:
+                  new_section = f"## {new_version}\n\n" + "\n".join(bullets) + "\n\n"
+                  with open(md_file, "w", encoding="utf-8") as f:
+                      f.write(new_section + content)
+          EOF
+
+      - name: Commit and push updated changelogs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add *_changelog.md
+          if ! git diff --cached --quiet; then
+            git commit -m "docs(changelog): atualiza changelogs automaticamente [skip ci]"
+            git push
+          fi
