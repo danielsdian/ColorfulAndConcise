@@ -71,7 +71,7 @@ html:not(.playing) [data-page=home]::before{display:none!important}
 [data-ui=unwatched-count]{background-color:var(--nflx-red)!important;color:#fff!important;font-size:.7rem!important;font-weight:500!important;padding:.1rem .45rem!important;border-radius:9999px!important}
 @media (min-width:900px){[data-page=item]{max-width:53.125rem!important;margin:5rem auto 3.5rem!important;background-color:var(--nflx-surface)!important;border-radius:12px!important;overflow:hidden!important;border:1px solid rgb(255 255 255/.08)!important;box-shadow:0 3px 10px rgba(0,0,0,.75),0 24px 64px rgba(0,0,0,.88)!important;padding-bottom:2.5rem!important}}
 [data-page=item]{position:relative!important}
-body:has([data-ui=item-trailer]) [data-page=item]{background:transparent!important;overflow:visible!important}
+body:has([data-ui=item-trailer]) [data-page=item]{width:100%!important;max-width:none!important;margin:4.25rem 0 0!important;padding:0!important;background:transparent!important;border:0!important;border-radius:0!important;overflow:visible!important;box-shadow:none!important}
 body:has([data-ui=item-trailer]) [data-page=item] [data-ui=item-body]{background:transparent!important}
 [data-ui=item-poster]{display:none!important}
 [data-page=item] [data-ui=item-backdrop]{mask-image:none!important;-webkit-mask-image:none!important}
