@@ -1,250 +1,675 @@
-/* Netflix-inspired theme for the AIOStreams web app.
-   Paste into Settings > Theme > Custom CSS, then choose Keep after applying. */
+/* ==========================================================================
+   AIOStreams Web App — Netflix Hawkins UI Theme (1:1 Visual Match)
+   ========================================================================== */
 
 :root {
-  --background: #090909;
-  --paper: #141414;
-  --color-gray-950: 9 9 9;
-  --color-gray-900: 20 20 20;
-  --color-gray-800: 32 32 32;
-  --color-gray-700: 55 55 55;
-  --color-brand-300: 255 82 90;
-  --color-brand-400: 242 24 33;
-  --color-brand-500: 229 9 20;
-  --color-brand-600: 185 0 11;
+  /* Netflix Brand Palette (space-separated RGB triplets per AIOStreams convention) */
+  --color-brand-50: 254 242 242;
+  --color-brand-100: 254 226 226;
+  --color-brand-200: 254 202 202;
+  --color-brand-300: 252 165 165;
+  --color-brand-400: 248 113 113;
+  --color-brand-500: 229 9 20;     /* #E50914 Netflix Red */
+  --color-brand-600: 220 38 38;
+  --color-brand-700: 185 28 28;
+  --color-brand-800: 153 27 27;
+  --color-brand-900: 127 29 29;
+  --color-brand-950: 69 10 10;
+
+  /* Netflix Charcoal Neutral Scale */
+  --color-gray-50: 250 250 250;
+  --color-gray-100: 244 244 245;
+  --color-gray-200: 228 228 231;
+  --color-gray-300: 212 212 216;
+  --color-gray-400: 161 161 170;
+  --color-gray-500: 113 113 122;
+  --color-gray-600: 82 82 91;
+  --color-gray-700: 47 47 47;      /* #2F2F2F */
+  --color-gray-800: 35 35 35;      /* #232323 Elevated surfaces */
+  --color-gray-900: 24 24 24;      /* #181818 Cards & Modals */
+  --color-gray-950: 20 20 20;      /* #141414 Base background */
+
+  /* AIOStreams Semantic Tokens */
+  --background: #141414;
+  --paper: #232323;
+  --foreground: #ffffff;
+  --muted: rgba(255, 255, 255, 0.7);
+  --muted-highlight: #ffffff;
+  --border: rgba(255, 255, 255, 0.08);
+  --ring: #ffffff;
+  --subtle: rgba(255, 255, 255, 0.08);
+  --subtle-highlight: rgba(255, 255, 255, 0.16);
+  --brand: #e50914;
+  --radius: 0.75rem;
+  --radius-md: 0.5rem;
+
+  /* Hawkins UI Helper Tokens */
+  --nflx-red: #e50914;
+  --nflx-red-hover: #ff0a16;
+  --nflx-progress: #e50914;
+  --nflx-font: "Netflix Sans Variable", "Netflix Sans", "Helvetica Neue", "Segoe UI", Roboto, Ubuntu, sans-serif;
+  --nflx-ease-in: cubic-bezier(0.32, 0.94, 0.6, 1);
+  --nflx-ease-out: cubic-bezier(0.4, 0, 0.68, 0.06);
 }
 
+/* --------------------------------------------------------------------------
+   1. Global Base, Typography & Background (preserving desktop player transparency)
+   -------------------------------------------------------------------------- */
 html,
 body {
-  background: #090909;
+  font-family: var(--nflx-font);
+  color: var(--foreground);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* Keep navigation compact, dark, and close to the top edge. */
-[data-ui='top-tabs'],
-[data-ui='top-menu'] {
-  border-color: rgb(255 255 255 / 0.08);
-  background: rgb(9 9 9 / 0.94);
-  box-shadow: none;
-  backdrop-filter: blur(12px);
+html:not(.playing) [data-ui='page-background'] {
+  background-color: #141414 !important;
+  background-image: none !important;
 }
 
-[data-ui='top-tabs'][data-style='pill'] {
-  border-color: rgb(255 255 255 / 0.08);
-  background: rgb(9 9 9 / 0.84);
-  backdrop-filter: blur(12px);
+/* Confine artwork-tinted ambient glow strictly behind the top Hero Billboard */
+[data-ui='art-wash'] canvas {
+  display: none !important;
 }
 
-[data-ui='sidebar'],
-[data-ui='mobile-nav'] {
-  background: #090909;
-  border-color: rgb(255 255 255 / 0.08);
+html:not(.playing) [data-ui='art-wash'] {
+  background-color: transparent !important;
+  background-image: none !important;
 }
 
-/* Give the featured title a cinematic frame and layered edge shading. */
-[data-ui='hero'] {
-  overflow: hidden;
-  border: 1px solid rgb(255 255 255 / 0.08);
-  border-radius: 0.85rem;
+html:not(.playing) [data-page='home']::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 76vh;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(
+    ellipse 95% 65% at 50% -5%,
+    var(--art-tint, rgba(85, 33, 26, 0.45)) 0%,
+    rgba(20, 20, 20, 0) 76%
+  );
+}
+
+/* Minimal dark scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
   background: #141414;
 }
+::-webkit-scrollbar-thumb {
+  background: rgba(128, 128, 128, 0.35);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(128, 128, 128, 0.6);
+}
 
+/* --------------------------------------------------------------------------
+   2. Top Navigation Bar (Left-Aligned Snug Pills, Right Search Icon & Profile)
+   -------------------------------------------------------------------------- */
+[data-ui='top-tabs'],
+[data-ui='top-tabs'][data-style='pill'],
+[data-ui='top-tabs'][data-style='bar'],
+[data-ui='top-tabs'][data-style='fade'] {
+  height: 4.25rem !important;
+  padding-inline: 2.5rem !important;
+  background: #0b0b0b !important;
+  background-color: #0b0b0b !important;
+  backdrop-filter: none !important;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.65) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+}
+
+/* Strip outer floating capsules and inner frosted wrappers inside top navigation */
+[data-ui='top-tabs'] > div,
+[data-ui='top-tabs'] [data-style],
+[data-ui='top-tabs'] [data-style] > div,
+[data-ui='top-tabs-pages'],
+[data-ui='top-tabs-end'],
+[data-ui='top-tabs-actions'],
+[data-ui='top-tabs-divider'] {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+/* Stretch navigation container between logo and right-side actions */
+[data-ui='top-tabs'] > div,
+[data-ui='top-tabs'] [data-style] {
+  width: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+}
+
+[data-ui='top-tabs-pages'] {
+  flex: 1 1 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  width: auto !important;
+  max-width: none !important;
+  margin-left: 1.25rem !important;
+  margin-right: 0.35rem !important;
+  gap: 0.25rem !important;
+}
+
+/* Move secondary pages into the avatar dropdown menu for a cleaner Netflix top bar */
+[data-ui='top-tabs-pages'] [data-ui='nav-item']:is([data-name='calendar'], [data-name='activity'], [data-name='playlists'], [data-name='party']) {
+  display: none !important;
+}
+
+[data-ui='top-menu-page']:is([data-name='calendar'], [data-name='activity'], [data-name='playlists'], [data-name='party']) {
+  display: flex !important;
+}
+
+/* Hide icons inside left-side page links and collapse empty icon slots */
+[data-ui='top-tabs-pages'] [data-ui='nav-item']:not([data-name='search']) svg,
+[data-ui='top-tabs-pages'] [data-ui='nav-item']:not([data-name='search']) > span:has(svg) {
+  display: none !important;
+}
+
+/* Snug pill tabs with zero internal blank space */
+[data-ui='top-tabs-pages'] [data-ui='nav-item']:not([data-name='search']) {
+  flex: 0 0 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: auto !important;
+  min-width: 0 !important;
+  gap: 0 !important;
+  background-color: transparent !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  padding: 0.38rem 0.9rem !important;
+  font-size: 0.875rem !important;
+  font-weight: 400 !important;
+  line-height: 1.25 !important;
+  color: rgba(255, 255, 255, 0.78) !important;
+  transition: color 200ms var(--nflx-ease-in), background-color 200ms var(--nflx-ease-in);
+}
+
+[data-ui='top-tabs-pages'] [data-ui='nav-item']:not([data-name='search']):hover {
+  color: #ffffff !important;
+  background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Highlight only the active page with Netflix's translucent pill */
+[data-ui='top-tabs-pages'] [data-ui='nav-item'][aria-current]:not([data-name='search']) {
+  background-color: rgba(255, 255, 255, 0.2) !important;
+  color: #ffffff !important;
+  font-weight: 500 !important;
+}
+
+/* Render Search as a magnifying glass icon pushed to the right side */
+[data-ui='top-tabs-pages'] [data-ui='nav-item'][data-name='search'] {
+  flex: 0 0 auto !important;
+  order: 99 !important;
+  margin-left: auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 2.25rem !important;
+  height: 2.25rem !important;
+  min-width: 2.25rem !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  font-size: 0 !important;
+  line-height: 0 !important;
+  border-radius: 9999px !important;
+  background-color: transparent !important;
+  color: #ffffff !important;
+  opacity: 0.9;
+  transition: opacity 180ms ease, background-color 180ms ease;
+}
+
+[data-ui='top-tabs-pages'] [data-ui='nav-item'][data-name='search']:hover,
+[data-ui='top-tabs-pages'] [data-ui='nav-item'][data-name='search'][aria-current] {
+  opacity: 1;
+  background-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+[data-ui='top-tabs-pages'] [data-ui='nav-item'][data-name='search'] svg {
+  display: block !important;
+  width: 1.2rem !important;
+  height: 1.2rem !important;
+  color: #ffffff !important;
+  flex-shrink: 0 !important;
+}
+
+/* Right-side actions group (Settings gear icon + Profile Avatar) */
+[data-ui='top-tabs-end'] {
+  flex: 0 0 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.65rem !important;
+}
+
+[data-ui='top-tabs-end'] [data-ui='nav-item'],
+[data-ui='top-tabs-end'] button,
+[data-ui='top-tabs-end'] a {
+  color: #ffffff !important;
+  opacity: 0.9;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+[data-ui='top-tabs-end'] [data-ui='nav-item']:hover,
+[data-ui='top-tabs-end'] button:hover,
+[data-ui='top-tabs-end'] a:hover {
+  opacity: 1;
+}
+
+[data-ui='top-tabs-end'] svg {
+  display: inline-block !important;
+  width: 1.25rem !important;
+  height: 1.25rem !important;
+}
+
+/* Netflix-style rounded square profile avatar with dropdown caret */
+[data-ui='avatar'] {
+  border-radius: 4px !important;
+}
+
+[data-ui='top-tabs-end']::after {
+  content: "▾";
+  font-size: 0.75rem;
+  color: #ffffff;
+  margin-left: -0.25rem;
+  pointer-events: none;
+}
+
+/* Filter pills across Discover and Title pages */
+[data-ui='pill-tab'],
+[data-ui='genre-pill'],
+[data-ui='season-pill'] {
+  border-radius: 9999px;
+  color: rgba(255, 255, 255, 0.7);
+  font-weight: 400;
+  transition: background-color 200ms var(--nflx-ease-in), color 200ms var(--nflx-ease-in);
+}
+
+[data-ui='pill-tab']:hover,
+[data-ui='genre-pill']:hover,
+[data-ui='season-pill']:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+[data-ui='pill-tab'][data-selected],
+[data-ui='genre-pill'][data-selected],
+[data-ui='season-pill'][data-selected] {
+  background-color: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  font-weight: 500;
+}
+
+/* Dropdown & context menus */
+[data-ui='top-menu'],
+[data-ui='account-menu'],
+[data-ui='item-menu'] {
+  background-color: #232323;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.75);
+}
+
+/* --------------------------------------------------------------------------
+   3. Featured Hero Banner (Symmetrical Framed 24px Billboard, No Parallax Gap)
+   -------------------------------------------------------------------------- */
+@media (min-width: 1024px) {
+  [data-ui='hero'] {
+    position: relative;
+    width: calc(100% - 5rem) !important;
+    max-width: calc(100% - 5rem) !important;
+    box-sizing: border-box !important;
+    height: clamp(430px, 42vw, 620px) !important;
+    max-height: 70vh !important;
+    min-height: 410px !important;
+    margin-top: 5rem !important;
+    margin-inline: 2.5rem !important;
+    border-radius: 24px !important;
+    overflow: hidden !important;
+    isolation: isolate;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.65) !important;
+  }
+}
+
+@media (max-width: 1023px) {
+  [data-ui='hero'] {
+    position: relative;
+    width: calc(100% - 2rem) !important;
+    max-width: calc(100% - 2rem) !important;
+    box-sizing: border-box !important;
+    height: 56vh !important;
+    min-height: 350px !important;
+    margin-top: 4.5rem !important;
+    margin-inline: 1rem !important;
+    border-radius: 12px !important;
+    overflow: hidden !important;
+    isolation: isolate;
+  }
+}
+
+/* Disable scroll parallax & top edge mask so artwork stays locked to the top border */
+[data-ui='hero-backdrops'] {
+  animation: none !important;
+  transform: none !important;
+}
+
+[data-ui='hero-art'] {
+  mask-image: none !important;
+  -webkit-mask-image: none !important;
+}
+
+[data-ui='hero-art'],
+[data-ui='hero-backdrops'],
+[data-ui='backdrop-frame'],
+[data-ui='hero-backdrop'] {
+  position: absolute !important;
+  inset: 0 !important;
+  top: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: inherit !important;
+}
+
+[data-ui='hero-backdrop'] img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center 20% !important;
+}
+
+/* Clean Netflix dual-vignette shading over the hero artwork */
 [data-ui='hero-shade'][data-name='side'] {
   background: linear-gradient(
-    90deg,
-    rgb(0 0 0 / 0.82) 0%,
-    rgb(0 0 0 / 0.44) 38%,
-    transparent 76%
-  );
+    77deg,
+    rgba(0, 0, 0, 0.82) 0%,
+    rgba(0, 0, 0, 0.32) 48%,
+    rgba(0, 0, 0, 0) 85%
+  ) !important;
 }
 
 [data-ui='hero-shade'][data-name='bottom'] {
   background: linear-gradient(
-    0deg,
-    #090909 0%,
-    rgb(9 9 9 / 0.58) 24%,
-    transparent 70%
-  );
+    180deg,
+    rgba(0, 0, 0, 0) 48%,
+    rgba(0, 0, 0, 0.9) 100%
+  ) !important;
 }
 
 [data-ui='hero-content'] {
-  max-width: 38rem;
+  padding: 2.5rem !important;
+}
+
+[data-ui='hero-logo'] {
+  max-height: 7.5rem !important;
+  max-width: 24rem !important;
+  object-fit: contain !important;
+  object-position: left bottom !important;
 }
 
 [data-ui='hero-title'] {
-  color: #fff;
-  font-size: clamp(2rem, 4vw, 4rem);
-  font-weight: 800;
-  letter-spacing: -0.035em;
-  text-shadow: 0 2px 18px rgb(0 0 0 / 0.65);
-}
-
-[data-ui='hero-overview'] {
-  color: rgb(255 255 255 / 0.88);
-  text-shadow: 0 1px 8px rgb(0 0 0 / 0.8);
-}
-
-[data-ui='hero-action'][data-name='play'] {
-  border-color: #fff;
-  background: #fff;
-  color: #111;
-}
-
-[data-ui='hero-action'][data-name='info'] {
-  border-color: rgb(255 255 255 / 0.18);
-  background: rgb(70 70 70 / 0.78);
-  color: #fff;
-}
-
-/* Use denser horizontal shelves and landscape artwork like a streaming home page. */
-[data-ui='media-row'] {
-  margin-block: 1.15rem;
-}
-
-[data-ui='media-row-title'] {
-  color: #f5f5f5;
-  font-size: clamp(1.05rem, 1.4vw, 1.4rem);
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: -0.02em;
 }
 
-[data-ui='media-row'][data-shape='poster'] [data-ui='media-row-item'] {
-  flex-basis: clamp(10rem, 16vw, 15rem);
+/* Show full Hero metadata row (Year/Episode, Rating Badge, Genres) */
+[data-ui='hero-meta'] {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 0.45rem !important;
+  margin-top: 0.65rem !important;
+  font-size: 0.9rem !important;
+  font-weight: 500 !important;
+  color: rgba(255, 255, 255, 0.88) !important;
 }
 
-[data-ui='media-row'][data-shape='poster'] [data-ui='poster-card-image'] {
-  aspect-ratio: 16 / 9;
+[data-ui='hero-meta'] [data-name='score'] {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 0.25rem !important;
+  padding: 0.05rem 0.45rem !important;
+  border-radius: 4px !important;
+  background-color: rgba(255, 255, 255, 0.14) !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  font-size: 0.8rem !important;
+  font-weight: 600 !important;
+  color: #ffffff !important;
+}
+
+/* Show 3-line synopsis overview on the Hero just like Netflix */
+[data-ui='hero-overview'] {
+  display: -webkit-box !important;
+  -webkit-line-clamp: 3 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+  max-width: 34rem !important;
+  margin-top: 0.7rem !important;
+  margin-bottom: 1.15rem !important;
+  font-size: 0.95rem !important;
+  line-height: 1.45 !important;
+  color: rgba(255, 255, 255, 0.9) !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65) !important;
+}
+
+/* Hide carousel dots on the Hero to match Netflix */
+[data-ui='hero-dots'] {
+  display: none !important;
+}
+
+/* Borderless pill-shaped Hero CTA buttons */
+[data-ui='hero-action'],
+[data-ui='hero-action'] * {
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+}
+
+[data-ui='hero-action'] {
+  height: 2.75rem !important;
+  padding-inline: 1.5rem !important;
+  border-radius: 9999px !important;
+  font-size: 0.95rem !important;
+  font-weight: 500 !important;
+  transition: background-color 200ms var(--nflx-ease-in), transform 200ms var(--nflx-ease-in);
+}
+
+[data-ui='hero-action'][data-name='play'] {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+}
+
+[data-ui='hero-action'][data-name='play']:hover {
+  background-color: rgba(255, 255, 255, 0.75) !important;
+}
+
+[data-ui='hero-action'][data-name='info'] {
+  background-color: rgba(109, 109, 110, 0.65) !important;
+  color: #ffffff !important;
+  backdrop-filter: blur(8px);
+}
+
+[data-ui='hero-action'][data-name='info']:hover {
+  background-color: rgba(109, 109, 110, 0.42) !important;
+}
+
+/* --------------------------------------------------------------------------
+   4. Catalog Rows, Cards & Progress Bars
+   -------------------------------------------------------------------------- */
+[data-ui='home-rows'] {
+  padding-top: 1.15rem !important;
+}
+
+[data-ui='media-row-title'] {
+  font-size: 1.25rem !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.01em;
+  color: #e5e5e5 !important;
+}
+
+/* Hide redundant media-type labels (e.g. "Shows", "Movies") and row nav arrows */
+:is([data-ui='media-row'][data-row^='view:'], [data-ui='media-row'] [data-row^='view:'])
+  [data-ui='media-row-title'] a > span,
+[data-ui='media-row-nav'] {
+  display: none !important;
+}
+
+/* Card corner radius matching Netflix (6px-8px) */
+[data-ui='poster-card-image'],
+[data-ui='wide-card-image'],
+[data-ui='episode-image'] {
+  border-radius: 6px !important;
   overflow: hidden;
-  border-radius: 0.3rem;
-  background: #202020;
+  transition: transform 250ms var(--nflx-ease-out), box-shadow 250ms var(--nflx-ease-out);
 }
 
-[data-ui='media-row'][data-shape='poster'] [data-ui='artwork'] {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 180ms ease;
+@media (min-width: 1280px) {
+  [data-ui='poster-card-image'],
+  [data-ui='wide-card-image'],
+  [data-ui='episode-image'] {
+    border-radius: 8px !important;
+  }
 }
 
-[data-ui='media-row'][data-shape='wide'] [data-ui='media-row-item'] {
-  flex-basis: clamp(15rem, 24vw, 22rem);
+/* Hide text captions below vertical poster cards (poster artwork already carries titles) */
+[data-ui='poster-card-text'] {
+  display: none !important;
 }
 
-[data-ui='wide-card-image'] {
-  overflow: hidden;
-  border-radius: 0.3rem;
+/* Keep compact title & episode captions visible on Continue Watching and Upcoming wide cards */
+[data-ui='wide-card-text'] {
+  display: flex !important;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding-top: 0.45rem;
 }
 
-[data-ui='wide-card'] [data-ui='artwork'] {
-  transition: transform 180ms ease;
-}
-
-[data-ui='poster-card']:is(:hover, :focus-visible) [data-ui='artwork'],
-[data-ui='wide-card']:hover [data-ui='artwork'],
-[data-ui='wide-card'] :focus-visible [data-ui='artwork'] {
-  transform: scale(1.055);
-}
-
-[data-ui='poster-card-title'],
 [data-ui='wide-card-title'] {
-  color: #f5f5f5;
-  font-weight: 600;
+  font-size: 0.875rem !important;
+  font-weight: 500 !important;
+  color: #e5e5e5 !important;
+  line-height: 1.25;
 }
 
-[data-ui='poster-card-subtitle'],
 [data-ui='wide-card-subtitle'],
 [data-ui='wide-card-meta'] {
-  color: rgb(255 255 255 / 0.68);
+  font-size: 0.75rem !important;
+  font-weight: 400 !important;
+  color: rgba(255, 255, 255, 0.55) !important;
+  line-height: 1.25;
 }
 
-[data-ui='progress-bar-fill'],
-[data-ui='seek-bar-progress'] {
-  background: #e50914;
-}
-
-/* Shape title pages around the backdrop, actions, and episode list. */
-[data-ui='item-backdrop-shade'][data-name='side'] {
-  background: linear-gradient(
-    90deg,
-    #090909 0%,
-    rgb(9 9 9 / 0.82) 28%,
-    transparent 78%
-  );
-}
-
-[data-ui='item-backdrop-shade'][data-name='bottom'] {
-  background: linear-gradient(
-    0deg,
-    #090909 0%,
-    rgb(9 9 9 / 0.72) 30%,
-    transparent 78%
-  );
-}
-
-[data-ui='item-body'] {
-  max-width: 78rem;
-}
-
-[data-ui='item-title'] {
-  color: #fff;
-  font-size: clamp(2rem, 4vw, 4rem);
-  font-weight: 800;
-  letter-spacing: -0.035em;
-}
-
-[data-ui='overview-text'] {
-  color: rgb(255 255 255 / 0.82);
-}
-
-[data-ui='item-action'][data-name='play'] {
-  border-color: #fff;
-  background: #fff;
-  color: #111;
-}
-
-[data-ui='item-action'][data-name='more'] {
-  border-color: rgb(255 255 255 / 0.18);
-  background: rgb(70 70 70 / 0.78);
-  color: #fff;
-}
-
-[data-ui='episode-list'] [data-ui='episode-image'] {
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  border-radius: 0.25rem;
-}
-
-[data-ui='episode-list'] [data-ui='episode-meta'] {
-  color: rgb(255 255 255 / 0.68);
-}
-
-[data-ui='dialog'][data-name='overview'],
-[data-ui='dialog'][data-name='episodes'] {
-  border: 1px solid rgb(255 255 255 / 0.1);
-  border-radius: 0.55rem;
-  background: #141414;
+:is([data-ui='poster-card'], [data-ui='wide-card']):is(:hover, :focus-visible)
+  :is([data-ui='poster-card-image'], [data-ui='wide-card-image']) {
+  transform: scale(1.04);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.75);
+  transition: transform 250ms var(--nflx-ease-in), box-shadow 250ms var(--nflx-ease-in);
 }
 
 [data-ui='focus-ring'] {
-  outline-color: #f5f5f5;
+  border-color: #ffffff;
+  border-radius: 8px;
 }
 
-@media (max-width: 640px) {
-  [data-ui='hero'] {
-    border-radius: 0.55rem;
-  }
-
-  [data-ui='media-row'][data-shape='poster'] [data-ui='media-row-item'] {
-    flex-basis: 9rem;
-  }
-
-  [data-ui='media-row'][data-shape='wide'] [data-ui='media-row-item'] {
-    flex-basis: 15rem;
-  }
+/* Expanded card preview popover on hover */
+[data-ui='card-preview'] {
+  background-color: #181818;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.85);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  [data-ui='media-row'][data-shape='poster'] [data-ui='artwork'],
-  [data-ui='wide-card'] [data-ui='artwork'] {
-    transition: none;
-  }
+/* Netflix red progress bars */
+[data-ui='progress-bar'],
+[data-ui='mini-player-progress'] {
+  background-color: rgba(255, 255, 255, 0.28) !important;
+  height: 3px !important;
 }
+
+[data-ui='progress-bar-fill'],
+[data-ui='mini-player-progress-fill'] {
+  background-color: var(--nflx-progress) !important;
+}
+
+[data-ui='unwatched-count'] {
+  background-color: var(--nflx-red) !important;
+  color: #ffffff !important;
+  font-size: 0.7rem !important;
+  font-weight: 500 !important;
+  padding: 0.1rem 0.45rem !important;
+  border-radius: 9999px !important;
+}
+
+/* --------------------------------------------------------------------------
+   5. Title Details Page (Item Page)
+   -------------------------------------------------------------------------- */
+[data-ui='item-title'] {
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+[data-ui='item-action'] {
+  border-radius: 9999px !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  font-weight: 500 !important;
+  transition: background-color 200ms var(--nflx-ease-in);
+}
+
+[data-ui='item-action'][data-name='play'] {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+}
+
+[data-ui='item-action'][data-name='play']:hover {
+  background-color: rgba(255, 255, 255, 0.78) !important;
+}
+
+[data-ui='item-action']:not([data-name='play']) {
+  background-color: rgba(109, 109, 110, 0.5) !important;
+  color: #ffffff !important;
+}
+
+[data-ui='item-action']:not([data-name='play']):hover {
+  background-color: rgba(109, 109, 110, 0.35) !important;
+}
+
+[data-ui='item-action'][data-active] {
+  background-color: rgba(229, 9, 20, 0.25) !important;
+  border: 1px solid rgba(229, 9, 20, 0.65) !important;
+}
+
+[data-ui='season-indicator'] {
+  background-color: var(--nflx-red);
+  height: 3px;
+  border-radius: 9999px;
+}
+
+[data-ui='episode-list-item'],
+[data-ui='episode-card'] {
+  border-radius: 8px;
+  transition: background-color 200ms var(--nflx-ease-in);
+}
+
+[data-ui='episode-list-item']:hover,
+[data-ui='episode-card']:hover {
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+[data-ui='episode-list-item'][data-highlighted] {
+  background-color: rgba(255, 255, 255, 0.09);
+  border-left: 3px solid var(--nflx-red);
+}
+
+/* --------------------------------------------------------------------------
+   6. Streams List / Versions Dialog (preserving custom formatter badge colors)
+   -----------------------------------------------------------------
