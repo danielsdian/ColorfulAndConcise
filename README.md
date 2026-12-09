@@ -57,8 +57,8 @@ Complete `mpv` configuration profiles tailored for **AIOStreams Desktop** (`0.26
 
 #### Option A — AIOStreams Community (Recommended)
 1. Open the formatter page on **AIOStreams Community** and copy the Name/Description templates (or import directly into your instance):
-   * **🇺🇸 English:** <https://community.aiostreams.org/s/colorfulandconcise>
-   * **🇧🇷 Português (PT-BR):** <https://community.aiostreams.org/s/colorfulandconcise-ptbr>
+   * **🇺🇸 English:** <https://community.aiostreams.org/i/m8f2dqpbgj/colorful-concise>
+   * **🇧🇷 Português (PT-BR):** <https://community.aiostreams.org/i/7z44r22cb4/colorful-concise-pt-br>
 2. Paste into **Formatter → Custom** in your AIOStreams dashboard, save, and sync.
 
 #### Option B — Direct Raw URL (GitHub)
