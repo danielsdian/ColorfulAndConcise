@@ -55,8 +55,15 @@ Complete `mpv` configuration profiles tailored for **AIOStreams Desktop** (`0.26
 
 ### 1. AIOStreams Formatter
 
-1. Open your **AIOStreams** configuration dashboard and go to **Formatter**.
-2. Select **Custom** and import the raw URL for your preferred language:
+#### Option A — AIOStreams Community (Recommended)
+1. Open the formatter page on **AIOStreams Community** and copy the Name/Description templates (or import directly into your instance):
+   * **🇺🇸 English:** <https://community.aiostreams.org/s/colorfulandconcise>
+   * **🇧🇷 Português (PT-BR):** <https://community.aiostreams.org/s/colorfulandconcise-ptbr>
+2. Paste into **Formatter → Custom** in your AIOStreams dashboard, save, and sync.
+
+#### Option B — Direct Raw URL (GitHub)
+1. Open your **AIOStreams** configuration dashboard and go to **Formatter → Custom**.
+2. Import the raw URL for your preferred language:
 
 **🇺🇸 English:**
 
@@ -71,7 +78,7 @@ Complete `mpv` configuration profiles tailored for **AIOStreams Desktop** (`0.26
 ### 2. PT-BR Ranked Stream Expressions
 
 1. In **AIOStreams**, navigate to **Filters → Stream Expressions → Ranked Stream Expressions** (or **Synced URLs**).
-2. Add the raw URL below to keep the PT-BR release group rankings automatically synced:
+2. Search for **TRaSH Guides PT-BR (Release Groups)** on **AIOStreams Community** or add the raw GitHub URL below to keep the PT-BR release group rankings automatically synced:
 
     https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/trash-guides-ptbr.json
 
