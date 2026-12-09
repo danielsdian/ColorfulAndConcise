@@ -72,7 +72,7 @@ html:not(.playing) [data-page=home]::before{display:none!important}
 [data-ui=home-rows]{padding-top:1.15rem!important}
 [data-ui=media-row-title]{font-size:1.25rem!important;font-weight:500!important;letter-spacing:-.01em;color:#e5e5e5!important}
 :is([data-ui=media-row][data-row^='view:'],[data-ui=media-row] [data-row^='view:']) [data-ui=media-row-title] a>span,[data-ui=media-row-nav]{display:none!important}
-@media (min-width:1024px){[data-ui=home-rows] [data-ui=wide-card]{width:clamp(12.5rem,15.2vw,15.8rem)!important;min-width:clamp(12.5rem,15.2vw,15.8rem)!important;flex:0 0 auto!important}}
+[data-ui=home-rows] [data-ui=wide-card]{width:100%!important;min-width:0!important}
 [data-ui=poster-card-image],[data-ui=wide-card-image],[data-ui=episode-image]{border-radius:6px!important;overflow:hidden;transition:transform 250ms var(--nflx-ease),box-shadow 250ms var(--nflx-ease)}
 @media (min-width:1280px){[data-ui=poster-card-image],[data-ui=wide-card-image],[data-ui=episode-image]{border-radius:8px!important}}
 [data-ui=poster-card-text]{display:none!important}
