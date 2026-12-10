@@ -59,3 +59,12 @@ jobs:
             yq eval '.' "$file" > /dev/null
             echo "OK: $file"
           done
+
+      - name: Validate mpv Lua scripts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lua5.4
+          find mpvconf -type f -name "*.lua" -print0 | while IFS= read -r -d '' file; do
+            luac -p "$file"
+            echo "OK: $file"
+          done
