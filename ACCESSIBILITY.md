@@ -1,6 +1,6 @@
 # Accessibility
 
-**Colorful & Concise** provides custom stream formatters, badges, CSS themes, and `mpv` player configurations for AIOStreams, Nuvio, and desktop media playback. Everyone who uses or contributes to this project should be able to browse catalogs, read stream details, and control playback comfortably.
+**Colorful & Concise** provides custom stream formatters, CSS themes, and `mpv` player configurations for AIOStreams and desktop media playback. Everyone who uses or contributes to this project should be able to browse catalogs, read stream details, and control playback comfortably.
 
 This document outlines our accessibility goals, what contributors should check before submitting changes, how to report barriers, and known limitations in the current files.
 
@@ -10,7 +10,7 @@ We focus on practical usability improvements across visual themes and metadata t
 
 - **Readable Contrast & Hierarchy:** Maintaining clear text contrast and visual separation on dark backgrounds in `CSS Skins/netflix.css` and formatter layouts.
 - **Keyboard & Focus Visibility:** Preserving visible focus outlines and predictable navigation order when moving through tabs, catalogs, and web player controls with a keyboard.
-- **Scannable Metadata:** Keeping stream titles, resolution tags, audio formats, and language badges structured in both English and Brazilian Portuguese without overlapping text on smaller screens.
+- **Scannable Metadata:** Keeping stream titles, resolution tags, audio formats, and language indicators structured in both English and Brazilian Portuguese without overlapping text on smaller screens.
 
 We use WCAG 2.1 Level AA contrast and focus guidelines as an aspirational design target when updating CSS themes, rather than a verified conformance claim.
 
@@ -19,7 +19,7 @@ We use WCAG 2.1 Level AA contrast and focus guidelines as an aspirational design
 When submitting Pull Requests that affect visual presentation or user-facing text:
 
 - **CSS Changes (`CSS Skins/`):** Verify that text remains legible against dark surfaces, interactive controls stay reachable via keyboard (`Tab` / `Enter`), and layout adjustments do not clip elements on desktop or mobile viewports.
-- **Formatter & Badge Changes (`*.json`):** Ensure labels remain clear and avoid unnecessary visual clutter that obscures essential stream details (resolution, audio, or language).
+- **Formatter Changes (`*.json`):** Ensure labels remain clear and avoid unnecessary visual clutter that obscures essential stream details (resolution, audio, or language).
 - **Pull Request Evidence:** Describe how the change was tested (browser, viewport size, or client) and include before-and-after screenshots for visual adjustments when possible.
 
 ## Reporting accessibility issues
