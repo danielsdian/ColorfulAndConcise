@@ -883,70 +883,181 @@ body:has([data-ui="item-trailer"]) [data-page="item"] [data-ui="item-body"] {
 /* ==========================================================================
    Netflix-Style Video Player & OSD Controls
    ========================================================================== */
-html.playing [data-ui="top-tabs"] {
+html.playing [data-ui="top-tabs"],
+body:has([data-page="player"]:not([hidden])) [data-ui="top-tabs"] {
   display: none !important;
 }
 
+[data-page="player"] {
+  font-family: var(--nflx-font);
+  background: #000000 !important;
+}
+
+/* Smooth Top & Bottom Gradient Vignette */
+[data-page="player"] .player-controls-overlay {
+  background: linear-gradient(
+    180deg,
+    rgb(0 0 0 / 0.85) 0%,
+    rgb(0 0 0 / 0.35) 14%,
+    transparent 30%,
+    transparent 65%,
+    rgb(0 0 0 / 0.55) 82%,
+    rgb(0 0 0 / 0.92) 100%
+  ) !important;
+  transition: opacity 220ms var(--nflx-ease);
+}
+
+/* Top Bar (Back + Title & Episode Metadata) */
+[data-page="player"] .player-controls-top {
+  padding: 1.5rem 2.5rem !important;
+  background: transparent !important;
+  border: none !important;
+  gap: 1.15rem;
+}
+
+[data-page="player"] .player-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+[data-page="player"] .player-title {
+  color: #ffffff !important;
+  font-size: 1.25rem !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.015em;
+  text-shadow: 0 2px 8px rgb(0 0 0 / 0.85);
+}
+
+[data-page="player"] .player-subtitle {
+  color: rgb(255 255 255 / 0.72) !important;
+  font-size: 0.9rem !important;
+  font-weight: 500 !important;
+  text-shadow: 0 1px 4px rgb(0 0 0 / 0.85);
+}
+
+/* Bottom Controls Wrapper & Time Labels */
+[data-page="player"] .player-controls-bottom {
+  padding: 0 2.5rem 1.75rem !important;
+  background: transparent !important;
+  border: none !important;
+}
+
+[data-page="player"] .player-progress-section {
+  gap: 0.85rem;
+  margin-bottom: 0.65rem;
+}
+
+[data-page="player"] .player-time {
+  color: #e5e5e5 !important;
+  font-size: 0.85rem !important;
+  font-weight: 500 !important;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 4px rgb(0 0 0 / 0.9);
+}
+
 /* Large, crisp, unboxed white OSD icons matching Netflix proportions */
-html.playing :is(button, [role="button"]):not([data-ui="skip-segment"]):not([data-ui="player-menu-item"]) {
+html.playing :is(button, [role="button"]):not([data-ui="skip-segment"]):not([data-ui="player-menu-item"]),
+[data-page="player"] .player-btn {
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
-  color: #ffffff !important;
+  color: rgb(255 255 255 / 0.92) !important;
   padding: 0.35rem !important;
-  transition: transform 160ms var(--nflx-ease), opacity 160ms var(--nflx-ease) !important;
+  transition: transform 160ms var(--nflx-ease), color 160ms var(--nflx-ease), opacity 160ms var(--nflx-ease) !important;
 }
 
-html.playing :is(button, [role="button"]):not([data-ui="skip-segment"]):not([data-ui="player-menu-item"]):hover {
+html.playing :is(button, [role="button"]):not([data-ui="skip-segment"]):not([data-ui="player-menu-item"]):hover,
+[data-page="player"] .player-btn:hover {
   background: transparent !important;
-  transform: scale(1.14);
+  color: #ffffff !important;
+  transform: scale(1.15);
   opacity: 1 !important;
 }
 
-html.playing :is(button, [role="button"]):not([data-ui="skip-segment"]):not([data-ui="player-menu-item"]) svg {
+html.playing :is(button, [role="button"]):not([data-ui="skip-segment"]):not([data-ui="player-menu-item"]) svg,
+[data-page="player"] .player-btn svg {
   width: 1.65rem !important;
   height: 1.65rem !important;
   color: #ffffff !important;
   filter: drop-shadow(0 2px 6px rgb(0 0 0 / 0.8));
 }
 
+[data-page="player"] [data-ui="player-play-pause"] svg,
+[data-page="player"] [data-ui="player-back"] svg {
+  width: 1.95rem !important;
+  height: 1.95rem !important;
+}
+
+[data-page="player"] .player-buttons-left,
+[data-page="player"] .player-buttons-right {
+  gap: 0.85rem !important;
+}
+
+[data-page="player"] .player-btn-text {
+  font-weight: 700 !important;
+  font-size: 0.9rem !important;
+  letter-spacing: 0.02em;
+  color: #ffffff !important;
+  text-shadow: 0 2px 6px rgb(0 0 0 / 0.8);
+}
+
 /* Seek / Progress Bar (Netflix Red Track + Thumb) */
-[data-ui="seek-bar"] {
+[data-ui="seek-bar"],
+[data-page="player"] .seek-bar-container {
   cursor: pointer;
 }
 
-[data-ui="seek-bar-track"] {
+[data-ui="seek-bar-track"],
+[data-page="player"] .seek-bar-track {
   height: 4px !important;
-  background: rgb(255 255 255 / 0.32) !important;
+  background: rgb(255 255 255 / 0.28) !important;
   border-radius: 9999px !important;
   transition: height 150ms var(--nflx-ease) !important;
 }
 
-[data-ui="seek-bar"]:hover [data-ui="seek-bar-track"] {
+[data-ui="seek-bar"]:hover [data-ui="seek-bar-track"],
+[data-page="player"] .seek-bar-container:hover .seek-bar-track {
   height: 7px !important;
 }
 
-[data-ui="seek-bar-progress"] {
+[data-page="player"] .seek-bar-buffer {
+  background: rgb(255 255 255 / 0.45) !important;
+  border-radius: 9999px !important;
+}
+
+[data-ui="seek-bar-progress"],
+[data-page="player"] .seek-bar-fill {
   background: var(--nflx-red) !important;
   border-radius: 9999px !important;
 }
 
-[data-ui="seek-bar-thumb"] {
+[data-ui="seek-bar-thumb"],
+[data-page="player"] .seek-bar-thumb {
   background: var(--nflx-red) !important;
   border: none !important;
   width: 15px !important;
   height: 15px !important;
   border-radius: 9999px !important;
-  box-shadow: 0 0 10px rgb(0 0 0 / 0.85) !important;
+  box-shadow: 0 0 10px rgb(229 9 20 / 0.65) !important;
   opacity: 1 !important;
   transform: scale(1);
-  transition: transform 150ms var(--nflx-ease), background 150ms var(--nflx-ease) !important;
+  transition: transform 150ms var(--nflx-ease), background 150ms var(--nflx-ease), box-shadow 150ms var(--nflx-ease) !important;
 }
 
-[data-ui="seek-bar"]:hover [data-ui="seek-bar-thumb"] {
+[data-ui="seek-bar"]:hover [data-ui="seek-bar-thumb"],
+[data-page="player"] .seek-bar-container:hover .seek-bar-thumb {
   background: var(--nflx-red-hover) !important;
+  box-shadow: 0 0 14px var(--nflx-red) !important;
   transform: scale(1.24);
+}
+
+/* Intro / Outro Markers on Timeline */
+[data-page="player"] .seek-bar-marker.intro,
+[data-page="player"] .seek-bar-marker.outro {
+  background: rgb(255 255 255 / 0.85) !important;
+  border-radius: 2px;
 }
 
 /* Volume Slider */
@@ -955,8 +1066,44 @@ html.playing :is(button, [role="button"]):not([data-ui="skip-segment"]):not([dat
   border-radius: 9999px !important;
 }
 
+[data-page="player"] .volume-slider {
+  accent-color: var(--nflx-red) !important;
+  height: 4px !important;
+  border-radius: 9999px !important;
+  background: rgb(255 255 255 / 0.3) !important;
+  cursor: pointer;
+}
+
+[data-page="player"] .volume-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: var(--nflx-red);
+  box-shadow: 0 0 8px rgb(229 9 20 / 0.65);
+  cursor: pointer;
+  transition: transform 150ms var(--nflx-ease), background-color 150ms var(--nflx-ease);
+}
+
+[data-page="player"] .volume-slider::-webkit-slider-thumb:hover {
+  background: var(--nflx-red-hover);
+  transform: scale(1.2);
+}
+
+[data-page="player"] .volume-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: none;
+  border-radius: 9999px;
+  background: var(--nflx-red);
+  box-shadow: 0 0 8px rgb(229 9 20 / 0.65);
+  cursor: pointer;
+}
+
 /* Skip Intro / Credits Button (Netflix Crisp Rectangle) */
-[data-ui="skip-segment"] {
+[data-ui="skip-segment"],
+[data-page="player"] .skip-segment-btn {
   background-color: rgba(20, 20, 20, 0.85) !important;
   border: 1px solid rgb(255 255 255 / 0.7) !important;
   border-radius: 4px !important;
@@ -969,10 +1116,12 @@ html.playing :is(button, [role="button"]):not([data-ui="skip-segment"]):not([dat
   transition: background-color 160ms var(--nflx-ease), color 160ms var(--nflx-ease), border-color 160ms var(--nflx-ease) !important;
 }
 
-[data-ui="skip-segment"]:hover {
+[data-ui="skip-segment"]:hover,
+[data-page="player"] .skip-segment-btn:hover {
   background-color: #ffffff !important;
   border-color: #ffffff !important;
   color: #000000 !important;
+  transform: none !important;
 }
 
 /* Player Audio / Subtitles / Quality Menus */
@@ -999,13 +1148,21 @@ html.playing :is(button, [role="button"]):not([data-ui="skip-segment"]):not([dat
   font-weight: 600 !important;
 }
 
-/* Netflix-Style Subtitles (::cue) */
-video::cue {
+/* Netflix-Style Subtitles (::cue & Custom WebGPU/Canvas Overlay) */
+video::cue,
+[data-page="player"] .subtitle-overlay > div {
   font-family: var(--nflx-font) !important;
   font-weight: 600 !important;
   color: #ffffff !important;
   background: transparent !important;
-  text-shadow: 0 2px 4px rgb(0 0 0 / 0.95), 0 0 2px rgb(0 0 0 / 0.95) !important;
+  letter-spacing: 0.01em;
+  text-shadow:
+    0 2px 4px rgb(0 0 0 / 0.95),
+    0 0 3px rgb(0 0 0 / 0.95),
+    1px 1px 2px #000000,
+    -1px -1px 2px #000000,
+    1px -1px 2px #000000,
+    -1px 1px 2px #000000 !important;
 }
 
 /* ==========================================================================
