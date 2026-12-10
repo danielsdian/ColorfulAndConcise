@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Validate JSON files
         run: |
@@ -48,6 +48,106 @@ jobs:
               except Exception as exc:
                   print(f"ERROR in {path}: {exc}", file=sys.stderr)
                   errors += 1
+
+          if errors:
+              sys.exit(1)
+          EOF
+
+      - name: Validate formatter parity and PT-BR tiers
+        run: |
+          python3 - <<'EOF'
+          import collections
+          import json
+          import pathlib
+          import re
+          import sys
+
+          errors = 0
+
+          def fail(msg):
+              global errors
+              print(f"ERROR: {msg}", file=sys.stderr)
+              errors += 1
+
+          # --- Formatter parity (EN vs PT-BR) ---
+          # Same section keys and same {stream.*}/{service.*} tokens.
+          # Translated text and ::replace counts are intentionally ignored.
+          en = json.loads(pathlib.Path("Sterzeck_formatter.json").read_text(encoding="utf-8"))
+          pt = json.loads(pathlib.Path("Sterzeck_formatter_ptbr.json").read_text(encoding="utf-8"))
+
+          if set(en.keys()) != set(pt.keys()):
+              fail(f"Formatter keys differ: EN={sorted(en)} PT-BR={sorted(pt)}")
+
+          def section_headers(data):
+              headers = []
+              for value in data.values():
+                  headers.extend(re.findall(r"\{tools\.removeLine\}([^\n{]+)", value))
+              return headers
+
+          en_headers = section_headers(en)
+          pt_headers = section_headers(pt)
+          if len(en_headers) != len(pt_headers):
+              fail(f"Section count differs: EN={len(en_headers)} PT-BR={len(pt_headers)}")
+
+          def tokens(data):
+              counter = collections.Counter()
+              for value in data.values():
+                  for m in re.finditer(r"\{(stream|service)\.([A-Za-z0-9_]+)", value):
+                      counter[f"{m.group(1)}.{m.group(2)}"] += 1
+              return counter
+
+          en_tokens = tokens(en)
+          pt_tokens = tokens(pt)
+          if en_tokens != pt_tokens:
+              only_en = dict(en_tokens - pt_tokens)
+              only_pt = dict(pt_tokens - en_tokens)
+              if only_en:
+                  fail(f"Tokens only in EN formatter: {only_en}")
+              if only_pt:
+                  fail(f"Tokens only in PT-BR formatter: {only_pt}")
+              for key in sorted(set(en_tokens) | set(pt_tokens)):
+                  if en_tokens[key] != pt_tokens[key]:
+                      fail(f"Token count differs for {key}: EN={en_tokens[key]} PT-BR={pt_tokens[key]}")
+
+          if not errors:
+              print(f"OK: Formatter parity ({len(en_headers)} sections, {sum(en_tokens.values())} tokens)")
+
+          # --- trash-guides-ptbr.json tier hierarchy ---
+          tiers = json.loads(pathlib.Path("trash-guides-ptbr.json").read_text(encoding="utf-8"))
+          expected_scores = [10000, 5000, 1000]
+          actual_scores = [item.get("score") for item in tiers]
+          if actual_scores != expected_scores:
+              fail(f"trash-guides-ptbr.json scores must be {expected_scores}, got {actual_scores}")
+
+          tier_groups = []
+          for idx, item in enumerate(tiers):
+              groups = re.findall(r"'([^']+)'", item.get("expression", ""))
+              lowered = [g.lower() for g in groups]
+              dupes = [g for g, n in collections.Counter(lowered).items() if n > 1]
+              if dupes:
+                  fail(f"Tier {idx} (score={item.get('score')}) has duplicate groups: {sorted(dupes)}")
+              tier_groups.append(set(lowered))
+
+          for i in range(len(tier_groups)):
+              for j in range(i + 1, len(tier_groups)):
+                  overlap = tier_groups[i] & tier_groups[j]
+                  if overlap:
+                      fail(f"Groups duplicated across tiers {i} and {j}: {sorted(overlap)}")
+
+          if not errors:
+              print("OK: trash-guides-ptbr.json tier hierarchy (10000/5000/1000, no cross-tier duplicates)")
+
+          # --- Warning only: short Tier 1 groups (<= 3 chars) ---
+          # Many legitimate PT-BR groups have 2-3 letters, so this never fails the build.
+          if tiers:
+              tier1_groups = re.findall(r"'([^']+)'", tiers[0].get("expression", ""))
+              short_groups = sorted({g for g in tier1_groups if len(g) <= 3})
+              if short_groups:
+                  print(
+                      "::warning::Tier 1 (score=10000) contains "
+                      f"{len(short_groups)} group(s) with <= 3 characters: {', '.join(short_groups)}. "
+                      "Review for false-positive risk in titles (warning only, build not failed)."
+                  )
 
           if errors:
               sys.exit(1)
