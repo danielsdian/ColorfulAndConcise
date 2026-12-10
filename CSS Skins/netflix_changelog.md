@@ -1,3 +1,7 @@
+## 1.0.6
+
+- Adjustements to the Title Page.
+
 ## 1.0.5
 
 - Adjusted the Netflix CSS skin to improve the user interface and enhance visual appeal.
