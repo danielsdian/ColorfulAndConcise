@@ -1,8 +1,21 @@
 /* ==========================================================================
    Netflix-Inspired Theme for AIOStreams / SELection
+
+   Sections:
+   01. Theme Variables
+   02. Global Typography & Page Background
+   03. Custom Scrollbars
+   04. Fixed Top Navigation
+   05. Pills, Menus & Shared Popovers
+   06. Home Page & Featured Hero
+   07. Home Media Rows & Cards
+   08. Title Item Page
+   09. Version / Stream Selection Dialog
+   10. Netflix-Style Video Player & OSD Controls
+   11. Search, Form Controls & Notifications
    ========================================================================== */
 
-/* Theme Variables */
+/* 01. Theme Variables */
 :root {
   --color-brand-300: 255 82 90;
   --color-brand-400: 242 24 33;
@@ -34,7 +47,7 @@
   --nflx-ease: cubic-bezier(0.32, 0.94, 0.6, 1);
 }
 
-/* Global Typography & Page Background */
+/* 02. Global Typography & Page Background */
 html,
 body {
   font-family: var(--nflx-font);
@@ -58,7 +71,7 @@ html:not(.playing) [data-page="home"]::before {
   display: none;
 }
 
-/* Custom Scrollbars */
+/* 03. Custom Scrollbars */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -78,7 +91,7 @@ html:not(.playing) [data-page="home"]::before {
 }
 
 /* ==========================================================================
-   Fixed Top Navigation
+   04. Fixed Top Navigation
    ========================================================================== */
 html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"],
 html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] {
@@ -125,8 +138,8 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
   justify-content: flex-start !important;
   width: auto !important;
   max-width: none !important;
-  margin: 0 0.75rem 0 2.25rem !important;
-  gap: 1.25rem !important;
+  margin: 0 0.75rem 0 1.75rem !important;
+  gap: 0.35rem !important;
 }
 
 [data-ui="top-tabs-pages"] [data-ui="nav-item"]:is([data-name="calendar"], [data-name="activity"], [data-name="playlists"], [data-name="party"]),
@@ -152,9 +165,9 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
   min-width: 0 !important;
   gap: 0 !important;
   border: none !important;
-  border-radius: 0 !important;
-  padding: 0.5rem 0.25rem !important;
-  font-size: 1rem !important;
+  border-radius: 9999px !important;
+  padding: 0.42rem 0.95rem !important;
+  font-size: 0.875rem !important;
   font-weight: 400 !important;
   line-height: 1.25 !important;
   background: transparent !important;
@@ -165,13 +178,13 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
 [data-ui="top-tabs-pages"] [data-ui="nav-item"]:not([data-name="search"]):hover,
 [data-ui="top-tabs-pages"] [data-ui="nav-item"]:not([data-name="search"]):focus-visible {
   color: #ffffff !important;
-  background: transparent !important;
+  background-color: rgb(255 255 255 / 0.1) !important;
 }
 
 [data-ui="top-tabs-pages"] [data-ui="nav-item"][aria-current]:not([data-name="search"]) {
-  background: transparent !important;
+  background-color: rgb(255 255 255 / 0.2) !important;
   color: #ffffff !important;
-  font-weight: 600 !important;
+  font-weight: 500 !important;
 }
 
 [data-ui="top-tabs-pages"] [data-ui="nav-item"][data-name="search"] {
@@ -245,7 +258,7 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
 }
 
 /* ==========================================================================
-   Pills, Menus & Shared Popovers
+   05. Pills, Menus & Shared Popovers
    ========================================================================== */
 [data-ui="pill-tab"],
 [data-ui="genre-pill"],
@@ -283,7 +296,7 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
 }
 
 /* ==========================================================================
-   Home Page & Featured Hero
+   06. Home Page & Featured Hero
    ========================================================================== */
 [data-page="home"] {
   padding: 0 !important;
@@ -304,9 +317,10 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
     z-index: 1 !important;
     width: calc(100% - 5rem) !important;
     box-sizing: border-box !important;
-    height: clamp(430px, 42vw, 620px) !important;
-    max-height: 70vh !important;
-    min-height: 410px !important;
+    aspect-ratio: 16 / 7.5 !important;
+    height: auto !important;
+    max-height: 62vh !important;
+    min-height: 390px !important;
     margin: 5.5rem 2.5rem 0 !important;
     border-radius: 24px !important;
     overflow: hidden !important;
@@ -470,7 +484,7 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
 }
 
 /* ==========================================================================
-   Home Media Rows & Cards
+   07. Home Media Rows & Cards
    ========================================================================== */
 [data-ui="home-rows"] {
   padding-inline: 2.5rem !important;
@@ -578,7 +592,7 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
 }
 
 /* ==========================================================================
-   Title Item Page
+   08. Title Item Page
    ========================================================================== */
 @media (min-width: 900px) {
   [data-page="item"] {
@@ -873,7 +887,7 @@ body:has([data-ui="item-trailer"]) [data-page="item"] [data-ui="item-body"] {
 }
 
 /* ==========================================================================
-   Version / Stream Selection Dialog
+   09. Version / Stream Selection Dialog
    ========================================================================== */
 [data-ui="dialog"][data-name="versions"] {
   max-width: 68rem;
@@ -931,7 +945,7 @@ body:has([data-ui="item-trailer"]) [data-page="item"] [data-ui="item-body"] {
 }
 
 /* ==========================================================================
-   Netflix-Style Video Player & OSD Controls (Official data-ui Selectors)
+   10. Netflix-Style Video Player & OSD Controls (Official data-ui Selectors)
    ========================================================================== */
 html.playing [data-ui="top-tabs"] {
   display: none !important;
@@ -1288,7 +1302,7 @@ video::cue {
 }
 
 /* ==========================================================================
-   Search, Form Controls & Notifications
+   11. Search, Form Controls & Notifications
    ========================================================================== */
 [data-ui="search-input"] {
   background-color: #161616 !important;
