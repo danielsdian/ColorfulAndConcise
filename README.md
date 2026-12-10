@@ -1,6 +1,6 @@
 # 🌈 Colorful & Concise — AIOStreams & mpv Suite
 
-[![Validate Repository Files](https://github.com/danielsdian/ColorfulAndConcise/actions/workflows/validate.yml/badge.svg)](https://github.com/danielsdian/ColorfulAndConcise/actions/workflows/validate.yml) [![Update Changelogs](https://github.com/danielsdian/ColorfulAndConcise/actions/workflows/update-changelogs.yml/badge.svg)](https://github.com/danielsdian/ColorfulAndConcise/actions/workflows/update-changelogs.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-crimson.svg)](http://LICENSE) [![Last Commit](https://img.shields.io/github/last-commit/danielsdian/ColorfulAndConcise?color=blue)](https://github.com/danielsdian/ColorfulAndConcise/commits/main) [![Discussions](https://img.shields.io/github/discussions/danielsdian/ColorfulAndConcise?color=purple)](https://github.com/danielsdian/ColorfulAndConcise/discussions)
+[![Validate Repository Files](https://github.com/danielsdian/ColorfulAndConcise/actions/workflows/validate.yml/badge.svg)](https://github.com/danielsdian/ColorfulAndConcise/actions/workflows/validate.yml) [![Update Changelogs](https://github.com/danielsdian/ColorfulAndConcise/actions/workflows/update-changelogs.yml/badge.svg)](https://github.com/danielsdian/ColorfulAndConcise/actions/workflows/update-changelogs.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-crimson.svg)](LICENSE) [![Last Commit](https://img.shields.io/github/last-commit/danielsdian/ColorfulAndConcise?color=blue)](https://github.com/danielsdian/ColorfulAndConcise/commits/main) [![Discussions](https://img.shields.io/github/discussions/danielsdian/ColorfulAndConcise?color=purple)](https://github.com/danielsdian/ColorfulAndConcise/discussions)
 
 **Colorful & Concise** is a high-performance customization and configuration suite for [AIOStreams](https://github.com/Viren070/AIOStreams) and **AIOStreams Desktop (`libmpv`)**.
 
@@ -12,10 +12,10 @@ From decluttering stream metadata, styling web player interfaces, and ranking Br
 
 | File / Directory | Description |
 | :---- | :---- |
-| `Sterzeck_formatter.json` | Custom AIOStreams stream formatter in **English** ([Changelog](http://Sterzeck_formatter_changelog.md)). |
-| `Sterzeck_formatter_ptbr.json` | Custom AIOStreams stream formatter localized for **Brazilian Portuguese (PT-BR)** ([Changelog](http://Sterzeck_formatter_ptbr_changelog.md)). |
-| `trash-guides-ptbr.json` | Tiered **Ranked Stream Expressions** prioritizing PT-BR release groups, dual-audio encodes, and fansubs ([Changelog](http://trash-guides-ptbr_changelog.md)). |
-| `CSS Skins/netflix.css` | Netflix-inspired dark **Crimson** CSS skin for AIOStreams / SELection ([Changelog](http://CSS%20Skins/netflix_changelog.md)). |
+| `Sterzeck_formatter.json` | Custom AIOStreams stream formatter in **English** ([Changelog](Sterzeck_formatter_changelog.md)). |
+| `Sterzeck_formatter_ptbr.json` | Custom AIOStreams stream formatter localized for **Brazilian Portuguese (PT-BR)** ([Changelog](Sterzeck_formatter_ptbr_changelog.md)). |
+| `trash-guides-ptbr.json` | Tiered **Ranked Stream Expressions** prioritizing PT-BR release groups, dual-audio encodes, and fansubs ([Changelog](trash-guides-ptbr_changelog.md)). |
+| `CSS Skins/netflix.css` | Netflix-inspired dark **Crimson** CSS skin for AIOStreams / SELection ([Changelog](CSS%20Skins/netflix_changelog.md)). |
 | `mpvconf/alienware/` | Dedicated GPU (`RTX 4070 8GB`) `mpv` / `libmpv` configuration with GLSL shaders, conditional display profiles, and Lua frame-drop supervisor. |
 | `mpvconf/lenovo/` | Lightweight `mpv.conf` profile tuned for laptops with integrated graphics. |
 | `LICENSE` | MIT License. |
@@ -24,100 +24,100 @@ From decluttering stream metadata, styling web player interfaces, and ranking Br
 
 ## ✨ Features
 
-### 1\. AIOStreams Custom Formatters
+### 1. AIOStreams Custom Formatters
 
 Transforms raw torrent and Usenet release names into structured, scannable metadata cards. Available in **English** (`Sterzeck_formatter.json`) and **Brazilian Portuguese** (`Sterzeck_formatter_ptbr.json`).
 
-* **Zero Empty Lines (`{tools.removeLine}`):** Organizes stream information into clean, logical sections without blank-line gaps when tags are absent.  
-* **Stream Source & Quality Badges:** Displays cached/uncached status (`⚡` / `⏳`), stream protocol (`Debrid`, `Usenet`, `P2P`, `HTTP`, `YouTube`, `Live`), SeaDex rankings (`🥇` / `🥈`), and nSe star ratings.  
-* **PT-BR Dubbed & Dual-Audio Detection:** Automatically flags dual-audio PT-BR releases (`👥 🇧🇷`) and dubbed-only tracks (`🇧🇷 Só Dublado` / `🇧🇷 Dub Only`), alongside localized special editions, forced/SDH subtitles, full season packs, and NZB health statuses.  
+* **Zero Empty Lines (`{tools.removeLine}`):** Organizes stream information into clean, logical sections without blank-line gaps when tags are absent.
+* **Stream Source & Quality Badges:** Displays cached/uncached status (`⚡` / `⏳`), stream protocol (`Debrid`, `Usenet`, `P2P`, `HTTP`, `YouTube`, `Live`), SeaDex rankings (`🥇` / `🥈`), and nSe star ratings.
+* **PT-BR Dubbed & Dual-Audio Detection:** Automatically flags dual-audio PT-BR releases (`👥 🇧🇷`) and dubbed-only tracks (`🇧🇷 Só Dublado` / `🇧🇷 Dub Only`), alongside localized special editions, forced/SDH subtitles, full season packs, and NZB health statuses.
 * **Probed Audio & Clean Runtimes:** Extracts real probed audio codec tags (`::pluck('tags')`) with automatic fallback and deduplication (`::unique`), compact runtimes (`1h 47m` / `23m`), binary file sizes (`GiB` / `MiB`), bitrates (`ᴹᵇᵖˢ` / `ᴷᵇᵖˢ`), anime absolute episode numbers (`🌸`), and `<48h` release indicators (`🔥`).
 
-### 2\. Netflix-Inspired CSS Skin
+### 2. Netflix-Inspired CSS Skin
 
 Custom dark theme (`CSS Skins/netflix.css`) designed for **AIOStreams / SELection**:
 
-* **Dark Crimson Aesthetic:** Combines deep charcoal surfaces with high-contrast Crimson accents (`#E50914`) for clear visual hierarchy.  
+* **Dark Crimson Aesthetic:** Combines deep charcoal surfaces with high-contrast Crimson accents (`#E50914`) for clear visual hierarchy.
 * **Navigation & Layout Optimization:** Tailored for `top-tabs` navigation, landscape catalog cards, and clean metadata spacing across desktop browsers and mobile viewports.
 
-### 3\. PT-BR Release Group Rankings
+### 3. PT-BR Release Group Rankings
 
 Curated **Ranked Stream Expressions** (`trash-guides-ptbr.json`) adapted from [marcosviniciusi/trash-guides-ptbr](https://github.com/marcosviniciusi/trash-guides-ptbr) and expanded with community indexer data, designed to elevate high-quality Brazilian Portuguese releases and fansubs over low-bitrate web re-encodes:
 
-* **Tier 1 (`Score: 10000`):** Curated Brazilian P2P and private tracker groups, dedicated dual-audio encoders, and established PT-BR anime fansubs (`AlfaHD`, `BiOMA`, `BRHD`, `FileHD`, `MakingOff`, `BJ-Share`, `CapybaraBR`, `MDAN`, `PunchFansub`, `Anbient`, `DarkMahou`, and others).  
-* **Tier 2 (`Score: 5000`):** Trusted international and multi-language release groups with reliable PT-BR or multi-subtitle support (`ToonsHub`, `Yatogam1`, `Tsundere-Raws`, `Erai-raws`, `SubsPlease`, `EMBER`, `Judas`, `ASW`, `VARYG`).  
+* **Tier 1 (`Score: 10000`):** Curated Brazilian P2P and private tracker groups, dedicated dual-audio encoders, and established PT-BR anime fansubs (`AlfaHD`, `BiOMA`, `BRHD`, `FileHD`, `MakingOff`, `BJ-Share`, `CapybaraBR`, `MDAN`, `PunchFansub`, `Anbient`, `DarkMahou`, and others).
+* **Tier 2 (`Score: 5000`):** Trusted international and multi-language release groups with reliable PT-BR or multi-subtitle support (`ToonsHub`, `Yatogam1`, `Tsundere-Raws`, `Erai-raws`, `SubsPlease`, `EMBER`, `Judas`, `ASW`, `VARYG`).
 * **Tier 3 (`Score: 1000`):** Common public web re-encodes (`BLudV`, `Wolverdon`, `LaPumia`, `Comando`, `Brazukas`, `StarckFilmes`, etc.), kept accessible as a fallback without outranking higher-tier sources.
 
-### 4\. Hardware-Adaptive mpv / libmpv Pipeline
+### 4. Hardware-Adaptive mpv / libmpv Pipeline
 
-Complete `mpv` configuration profiles tailored for **AIOStreams Desktop** (`0.26.1+` / `libmpv` \+ `mpv 0.42.0-dev`):
+Complete `mpv` configuration profiles tailored for **AIOStreams Desktop** (`0.26.1+` / `libmpv` + `mpv 0.42.0-dev`):
 
-* **`mpvconf/alienware/` (Dedicated GPU — RTX 4070 8GB):**  
-  * **Default GLSL Chain:** `01_CfL_Prediction.glsl` (Chroma from Luma) → `02_FSRCNNX_x2_16-0-4-1.glsl` (neural luma upscaling) → `03_SSimDownscaler.glsl` (perceptual downscaling), backed by `ewa_lanczos4sharpest` residual scaling and `burkes` 8-bit error-diffusion dithering.  
-  * **Dynamic Performance Guard (`auto-shader-fallback.lua`):** Monitors frame drops outside seek/buffering grace windows and automatically steps down shader complexity (`Full` → `ArtCNN C4F16` → `SGSR + Spline36` → `CfL Only`), while switching to a lightweight pipeline on `≥48fps` streams.  
-  * **Multi-Display Conditional Profiles:** Automatically adapts tone-mapping and audio output across internal QHD+ 240Hz HDR panels, external 1080p SDR monitors (`[philips-236v4-hdr-to-sdr]`), dynamic HDR10+ metadata (`[auto-hdr10plus]`), and 4K 120Hz HDR/SDR TVs (`[lg-tv-hdr-atmos]` / `[lg-tv-sdr]`).  
-* **`mpvconf/lenovo/` (Integrated GPU / Lightweight):**  
+* **`mpvconf/alienware/` (Dedicated GPU — RTX 4070 8GB):**
+  * **Default GLSL Chain:** `01_CfL_Prediction.glsl` (Chroma from Luma) → `02_FSRCNNX_x2_16-0-4-1.glsl` (neural luma upscaling) → `03_SSimDownscaler.glsl` (perceptual downscaling), backed by `ewa_lanczos4sharpest` residual scaling and `burkes` 8-bit error-diffusion dithering.
+  * **Dynamic Performance Guard (`auto-shader-fallback.lua`):** Monitors frame drops outside seek/buffering grace windows and automatically steps down shader complexity (`Full` → `ArtCNN C4F16` → `SGSR + Spline36` → `CfL Only`), while switching to a lightweight pipeline on `≥48fps` streams.
+  * **Multi-Display Conditional Profiles:** Automatically adapts tone-mapping and audio output across internal QHD+ 240Hz HDR panels, external 1080p SDR monitors (`[philips-236v4-hdr-to-sdr]`), dynamic HDR10+ metadata (`[auto-hdr10plus]`), and 4K 120Hz HDR/SDR TVs (`[lg-tv-hdr-atmos]` / `[lg-tv-sdr]`).
+* **`mpvconf/lenovo/` (Integrated GPU / Lightweight):**
   * Streamlined `mpv.conf` tuned for lower-power laptops without heavy neural shader overhead.
 
 ---
 
 ## 🚀 Installation & Setup
 
-### 1\. AIOStreams Formatter
+### 1. AIOStreams Formatter
 
 #### Option A — AIOStreams Community (Recommended)
 
-1. Open the formatter page on **AIOStreams Community** and copy the Name/Description templates (or import directly into your instance):  
-   * **🇺🇸 English:** [https\://community.aiostreams.org/i/m8f2dqpbgj/colorful-concise](https://community.aiostreams.org/i/m8f2dqpbgj/colorful-concise)  
-   * **🇧🇷 Português (PT-BR):** [https\://community.aiostreams.org/i/7z44r22cb4/colorful-concise-pt-br](https://community.aiostreams.org/i/7z44r22cb4/colorful-concise-pt-br)  
+1. Open the formatter page on **AIOStreams Community** and copy the Name/Description templates (or import directly into your instance):
+   * **🇺🇸 English:** [https://community.aiostreams.org/i/m8f2dqpbgj/colorful-concise](https://community.aiostreams.org/i/m8f2dqpbgj/colorful-concise)
+   * **🇧🇷 Português (PT-BR):** [https://community.aiostreams.org/i/7z44r22cb4/colorful-concise-pt-br](https://community.aiostreams.org/i/7z44r22cb4/colorful-concise-pt-br)
 2. Paste into **Formatter → Custom** in your AIOStreams dashboard, save, and sync.
 
 #### Option B — Direct Raw URL (GitHub)
 
-1. Open your **AIOStreams** configuration dashboard and go to **Formatter → Custom**.  
+1. Open your **AIOStreams** configuration dashboard and go to **Formatter → Custom**.
 2. Import the raw URL for your preferred language:
 
 **🇺🇸 English:**
 
-```
-https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/Sterzeck_formatter.json
+```text
+[https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/Sterzeck_formatter.json](https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/Sterzeck_formatter.json)
 ```
 
 **🇧🇷 Português (PT-BR):**
 
-```
-https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/Sterzeck_formatter_ptbr.json
+```text
+[https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/Sterzeck_formatter_ptbr.json](https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/Sterzeck_formatter_ptbr.json)
 ```
 
 3. Save and reinstall/sync your AIOStreams add-on.
 
-### 2\. Netflix CSS Skin
+### 2. Netflix CSS Skin
 
-1. In your **AIOStreams / SELection** appearance settings, set the navigation layout to **`top-tabs`** for best visual alignment.  
+1. In your **AIOStreams / SELection** appearance settings, set the navigation layout to **`top-tabs`** for best visual alignment.
 2. Load or paste the raw stylesheet URL below into your **Custom CSS** field:
 
-```
-https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/CSS%20Skins/netflix.css
+```text
+[https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/CSS%20Skins/netflix.css](https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/CSS%20Skins/netflix.css)
 ```
 
 3. Save and refresh the interface.
 
-### 3\. PT-BR Ranked Stream Expressions
+### 3. PT-BR Ranked Stream Expressions
 
-1. In **AIOStreams**, navigate to **Filters → Stream Expressions → Ranked Stream Expressions** (or **Synced URLs**).  
+1. In **AIOStreams**, navigate to **Filters → Stream Expressions → Ranked Stream Expressions** (or **Synced URLs**).
 2. Search for **TRaSH Guides PT-BR (Release Groups)** on **AIOStreams Community** or add the raw GitHub URL below to keep the PT-BR release group rankings automatically synced:
 
-```
-https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/trash-guides-ptbr.json
+```text
+[https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/trash-guides-ptbr.json](https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/trash-guides-ptbr.json)
 ```
 
 3. Ensure `Stream Expression Score` is enabled in your **Sorting** criteria, then save your configuration.
 
-### 4\. mpv Configuration (AIOStreams Desktop)
+### 4. mpv Configuration (AIOStreams Desktop)
 
-1. Copy the files from `mpvconf/alienware/` (including `mpv.conf`, `input.conf`, `scripts/`, and `shaders/`) or `mpvconf/lenovo/` into your **AIOStreams Desktop** `mpv` configuration directory.  
-2. In **AIOStreams Desktop Settings**, keep built-in **Super Resolution** and **Anime upscaling** disabled so they do not conflict with the custom GLSL shader chain.  
-3. *(NVIDIA Control Panel)* Set **Monitor Technology \= Fixed Refresh** for `aiostreams-desktop.exe` to prevent VRR brightness flicker during 24/25fps cinema playback.
+1. Copy the files from `mpvconf/alienware/` (including `mpv.conf`, `input.conf`, `scripts/`, and `shaders/`) or `mpvconf/lenovo/` into your **AIOStreams Desktop** `mpv` configuration directory.
+2. In **AIOStreams Desktop Settings**, keep built-in **Super Resolution** and **Anime upscaling** disabled so they do not conflict with the custom GLSL shader chain.
+3. *(NVIDIA Control Panel)* Set **Monitor Technology = Fixed Refresh** for `aiostreams-desktop.exe` to prevent VRR brightness flicker during 24/25fps cinema playback.
 
 ---
 
@@ -127,9 +127,9 @@ https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/trash-guid
 
 | Shortcut | Action | Description |
 | :---- | :---- | :---- |
-| `Ctrl+Shift+1` | **FSRCNNX 16-0-4-1** *(Default)* | Activates `CfL_Prediction` \+ `FSRCNNX_x2_16-0-4-1` \+ `SSimDownscaler`. |
-| `Ctrl+Shift+2` | **ArtCNN C4F16** | Switches to `CfL_Prediction` \+ `ArtCNN_C4F16` \+ `SSimDownscaler`. |
-| `Ctrl+Shift+3` | **ArtCNN C4F32** | Switches to `CfL_Prediction` \+ `ArtCNN_C4F32` \+ `SSimDownscaler`. |
+| `Ctrl+Shift+1` | **FSRCNNX 16-0-4-1** *(Default)* | Activates `CfL_Prediction` + `FSRCNNX_x2_16-0-4-1` + `SSimDownscaler`. |
+| `Ctrl+Shift+2` | **ArtCNN C4F16** | Switches to `CfL_Prediction` + `ArtCNN_C4F16` + `SSimDownscaler`. |
+| `Ctrl+Shift+3` | **ArtCNN C4F32** | Switches to `CfL_Prediction` + `ArtCNN_C4F32` + `SSimDownscaler`. |
 | `Ctrl+Shift+5` | **Purist Baseline (A/B)** | Applies `[purist-reference]` (bilinear scaling, no shaders, no deband, no dither). |
 | `Ctrl+Shift+6` | **Restore Custom Pipeline** | Restores the active custom shader and post-processing chain. |
 | `Ctrl+Shift+7` | **Reset Auto-Fallback** | Restores the optimal shader tier (`Full` or `High FPS`) after a frame-drop downgrade. |
@@ -139,22 +139,22 @@ https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/trash-guid
 
 ## 🔧 Under the Hood
 
-* **AIOStreams Expression Engine:** Combines `{tools.removeLine}`, optional groups (`{? ?}`), and array modifiers (`::pluck`, `::where`, `::unique`, `::lsort`) to keep stream cards compact across mobile and TV interfaces.  
-* **Adaptive Lua Supervisor (`auto-shader-fallback.lua`):** Tracks `frame-drop-count` deltas outside `2.5s` seek/buffering grace windows, detects `≥48fps` streams via `estimated-vf-fps`, and syncs manual shader switches via `shader-baseline-updated` messages so user-selected chains (`Ctrl+Shift+1/2/3`) remain the active fallback baseline.  
+* **AIOStreams Expression Engine:** Combines `{tools.removeLine}`, optional groups (`{? ?}`), and array modifiers (`::pluck`, `::where`, `::unique`, `::lsort`) to keep stream cards compact across mobile and TV interfaces.
+* **Adaptive Lua Supervisor (`auto-shader-fallback.lua`):** Tracks `frame-drop-count` deltas outside `2.5s` seek/buffering grace windows, detects `≥48fps` streams via `estimated-vf-fps`, and syncs manual shader switches via `shader-baseline-updated` messages so user-selected chains (`Ctrl+Shift+1/2/3`) remain the active fallback baseline.
 * **Automated CI & Changelogs:** Pull Requests and pushes to `main` are automatically validated for JSON syntax, duplicate keys, and YAML structure via `.github/workflows/validate.yml`, while `*_changelog.md` files are maintained automatically by `.github/workflows/update-changelogs.yml`.
 
 ---
 
 ## 🙏 Credits & Acknowledgments
 
-* [**marcosviniciusi/trash-guides-ptbr**](https://github.com/marcosviniciusi/trash-guides-ptbr)**:** Primary reference and source dataset for the Brazilian Portuguese release groups, encoders, and fansubs categorized in `trash-guides-ptbr.json`.  
+* [**marcosviniciusi/trash-guides-ptbr**](https://github.com/marcosviniciusi/trash-guides-ptbr)**:** Primary reference and source dataset for the Brazilian Portuguese release groups, encoders, and fansubs categorized in `trash-guides-ptbr.json`.
 * [**Viren070/AIOStreams**](https://github.com/Viren070/AIOStreams)**:** Core add-on platform, custom formatter engine, and Stream Expression syntax.
 
 ---
 
 ## 🤝 Community, Security & Contributing
 
-* **Questions & Show-and-Tell:** Join [GitHub Discussions](https://github.com/danielsdian/ColorfulAndConcise/discussions) to ask setup questions, share screenshots, or suggest new PT-BR release groups.  
-* **Contributing:** Read our [Contributing Guidelines](http://CONTRIBUTING.md) and [Code of Conduct](http://CODE_OF_CONDUCT.md) before opening a Pull Request.  
-* **Accessibility & Security:** Review our [Accessibility Statement](http://ACCESSIBILITY.md) or report vulnerabilities privately via our [Security Policy](http://SECURITY.md).  
-* **License:** Distributed under the [MIT License](http://LICENSE).
+* **Questions & Show-and-Tell:** Join [GitHub Discussions](https://github.com/danielsdian/ColorfulAndConcise/discussions) to ask setup questions, share screenshots, or suggest new PT-BR release groups.
+* **Contributing:** Read our [Contributing Guidelines](CONTRIBUTING.md) and [Code of Conduct](CODE_OF_CONDUCT.md) before opening a Pull Request.
+* **Accessibility & Security:** Review our [Accessibility Statement](ACCESSIBILITY.md) or report vulnerabilities privately via our [Security Policy](SECURITY.md).
+* **License:** Distributed under the [MIT License](LICENSE).
