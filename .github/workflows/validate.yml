@@ -105,4 +105,4 @@ jobs:
         uses: lycheeverse/lychee-action@v2
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          args: --verbose --no-progress --accept 200,206,403,429 --root-dir "${{ github.workspace }}" --exclude "^https?://[^/]+\.md/?$" "**/*.md" ".github/**/*.md"
+          args: --verbose --no-progress --accept 200,206,403,429 --base-url "file://${{ github.workspace }}/" --root-dir "${{ github.workspace }}" "**/*.md" ".github/**/*.md"
