@@ -361,6 +361,18 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
   background: #141414 !important;
 }
 
+[data-ui="hero-art"] img,
+[data-ui="hero-backdrops"] img,
+[data-ui="backdrop-frame"] img,
+[data-ui="hero-backdrop"] picture,
+[data-ui="hero-backdrop"] picture img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  object-position: center center !important;
+  background: #141414 !important;
+}
+
 [data-ui="hero-shade"][data-name="side"] {
   background: linear-gradient(77deg, rgb(0 0 0 / 0.82) 0%, rgb(0 0 0 / 0.32) 48%, rgb(0 0 0 / 0) 85%) !important;
 }
@@ -608,7 +620,10 @@ body:has([data-ui="item-trailer"]) [data-page="item"] [data-ui="item-body"] {
   right: 0 !important;
   top: 0 !important;
   width: 100% !important;
-  height: clamp(17.5rem, 22.5vw, 18.5rem) !important;
+  aspect-ratio: 16 / 7.5 !important;
+  height: auto !important;
+  min-height: 17.5rem !important;
+  max-height: 21.5rem !important;
   overflow: hidden !important;
   mask-image: none !important;
   -webkit-mask-image: none !important;
@@ -622,7 +637,7 @@ body:has([data-ui="item-trailer"]) [data-page="item"] [data-ui="item-body"] {
 }
 
 [data-page="item"] [data-ui="item-backdrop-shade"][data-name="side"] {
-  background: linear-gradient(77deg, rgb(0 0 0 / 0.72) 0%, rgb(0 0 0 / 0.22) 55%, transparent 100%) !important;
+  background: linear-gradient(77deg, rgb(0 0 0 / 0.58) 0%, rgb(0 0 0 / 0.16) 55%, transparent 100%) !important;
 }
 
 [data-page="item"] [data-ui="item-backdrop-shade"][data-name="bottom"] {
@@ -643,7 +658,7 @@ body:has([data-ui="item-trailer"]) [data-page="item"] [data-ui="item-body"] {
 [data-page="item"] [data-ui="item-header"] {
   position: relative !important;
   z-index: 2 !important;
-  min-height: 13rem !important;
+  min-height: 14rem !important;
   max-width: 38rem !important;
   box-sizing: border-box !important;
   display: flex !important;
@@ -953,7 +968,10 @@ html.playing [data-ui="top-tabs"] {
 
 /* Centered Title & Episode Metadata Aligned With Lower Controls */
 [data-ui="player-title"] {
-  position: relative;
+  position: fixed !important;
+  left: 50% !important;
+  bottom: 1.65rem !important;
+  z-index: 72 !important;
   display: flex;
   flex-direction: row;
   align-items: baseline;
@@ -961,6 +979,7 @@ html.playing [data-ui="top-tabs"] {
   gap: 0.6rem;
   margin-inline: auto;
   max-width: 42vw;
+  transform: translateX(-50%);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
