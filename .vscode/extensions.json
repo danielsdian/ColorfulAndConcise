@@ -5,6 +5,13 @@
     "redhat.vscode-yaml",
     "sumneko.lua",
     "usernamehw.errorlens",
-    "eamodio.gitlens"
+    "eamodio.gitlens",
+    "ms-playwright.playwright",
+    "github.vscode-github-actions",
+    "github.vscode-pull-request-github",
+    "ms-edgedevtools.vscode-edge-devtools",
+    "donjayamanne.githistory",
+    "mikestead.dotenv",
+    "ms-ceintl.vscode-language-pack-pt-br"
   ]
 }
