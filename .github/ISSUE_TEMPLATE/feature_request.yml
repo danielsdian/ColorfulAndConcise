@@ -10,7 +10,7 @@ body:
       description: What area of the repository does this suggestion apply to?
       options:
         - New PT-BR Release Group (trash-guides-ptbr.json)
-        - Formatter / Badge Layout or Regex (EN / PT-BR)
+        - Formatter Layout or Regex (EN / PT-BR)
         - CSS Skin Improvement (CSS Skins/netflix.css)
         - mpv Configuration / Lua Script / Shader
         - Other
