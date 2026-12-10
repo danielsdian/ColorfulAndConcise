@@ -1,3 +1,7 @@
+## 1.0.8
+
+- Fixed Player and Hero.
+
 ## 1.0.7
 
 - Adjusted hero and Player.
