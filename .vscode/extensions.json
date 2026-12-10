@@ -1,0 +1,10 @@
+{
+  "recommendations": [
+    "EditorConfig.EditorConfig",
+    "DavidAnson.vscode-markdownlint",
+    "redhat.vscode-yaml",
+    "sumneko.lua",
+    "usernamehw.errorlens",
+    "eamodio.gitlens"
+  ]
+}
