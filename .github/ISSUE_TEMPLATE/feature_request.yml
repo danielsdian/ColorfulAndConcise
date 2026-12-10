@@ -1,0 +1,39 @@
+name: Feature or Release Group Request
+description: Suggest a formatter/CSS improvement, new PT-BR release group, or mpv tweak
+title: "[Request]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: category
+    attributes:
+      label: Request Category
+      description: What area of the repository does this suggestion apply to?
+      options:
+        - New PT-BR Release Group (trash-guides-ptbr.json)
+        - Formatter / Badge Layout or Regex (EN / PT-BR)
+        - CSS Skin Improvement (CSS Skins/netflix.css)
+        - mpv Configuration / Lua Script / Shader
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal Details
+      description: Explain what you would like to add or improve and why it would be helpful.
+    validations:
+      required: true
+
+  - type: textarea
+    id: examples
+    attributes:
+      label: Release Examples or Visual References (if applicable)
+      description: If suggesting a PT-BR release group or regex rule, provide 2–3 real release naming examples and the suggested tier/tag.
+      placeholder: "e.g., Exemplo.2026.1080p.WEB-DL.DDP5.1.H.264.DUAL-GRUPO (Suggested: Tier 1)"
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional Context
+      description: Add any extra notes, mockups, or desktop/mobile layout considerations.
