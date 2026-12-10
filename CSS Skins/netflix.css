@@ -304,8 +304,9 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
     z-index: 1 !important;
     width: calc(100% - 5rem) !important;
     box-sizing: border-box !important;
-    height: clamp(430px, 42vw, 620px) !important;
-    max-height: 70vh !important;
+    aspect-ratio: 16 / 7;
+    height: auto !important;
+    max-height: 62vh !important;
     min-height: 410px !important;
     margin: 5.5rem 2.5rem 0 !important;
     border-radius: 24px !important;
@@ -356,7 +357,7 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
   width: 100% !important;
   height: 100% !important;
   object-fit: cover !important;
-  object-position: center 20% !important;
+  object-position: center 35% !important;
 }
 
 [data-ui="hero-shade"][data-name="side"] {
