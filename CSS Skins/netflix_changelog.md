@@ -1,3 +1,7 @@
+## 1.0.4
+
+- Refactor CSS for hero section responsiveness.
+
 ## 1.0.3
 
 - Refactor CSS for navigation and item pages.
