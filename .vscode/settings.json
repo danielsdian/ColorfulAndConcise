@@ -1,0 +1,22 @@
+{
+  "files.eol": "\n",
+  "files.encoding": "utf8",
+  "files.insertFinalNewline": true,
+  "files.trimTrailingWhitespace": true,
+  "files.associations": {
+    "*.conf": "ini",
+    "*.glsl": "c"
+  },
+  "search.exclude": {
+    "**/*_changelog.md": true
+  },
+  "editor.formatOnSave": true,
+  "json.format.enable": true,
+  "Lua.runtime.version": "Lua 5.4",
+  "Lua.diagnostics.globals": [
+    "mp"
+  ],
+  "[markdown]": {
+    "files.trimTrailingWhitespace": false
+  }
+}
