@@ -1,0 +1,61 @@
+name: Validate Repository Files
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**/*_changelog.md"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate JSON & YAML
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate JSON files
+        run: |
+          python3 - <<'EOF'
+          import json
+          import pathlib
+          import sys
+
+          def check_duplicate_keys(pairs):
+              seen = set()
+              for key, _ in pairs:
+                  if key in seen:
+                      raise ValueError(f"Duplicate key found: '{key}'")
+                  seen.add(key)
+              return dict(pairs)
+
+          json_files = sorted(pathlib.Path(".").rglob("*.json"))
+          if not json_files:
+              print("No JSON files found.")
+              sys.exit(0)
+
+          errors = 0
+          for path in json_files:
+              try:
+                  content = path.read_text(encoding="utf-8")
+                  json.loads(content, object_pairs_hook=check_duplicate_keys)
+                  print(f"OK: {path}")
+              except Exception as exc:
+                  print(f"ERROR in {path}: {exc}", file=sys.stderr)
+                  errors += 1
+
+          if errors:
+              sys.exit(1)
+          EOF
+
+      - name: Validate GitHub YAML files
+        run: |
+          find .github -type f \( -name "*.yml" -o -name "*.yaml" \) -print0 | while IFS= read -r -d '' file; do
+            yq eval '.' "$file" > /dev/null
+            echo "OK: $file"
+          done
