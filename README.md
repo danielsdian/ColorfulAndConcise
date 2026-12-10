@@ -58,6 +58,9 @@ Complete `mpv` configuration profiles tailored for **AIOStreams Desktop** (`0.26
   * **Multi-Display Conditional Profiles:** Automatically adapts tone-mapping and audio output across internal QHD+ 240Hz HDR panels, external 1080p SDR monitors (`[philips-236v4-hdr-to-sdr]`), dynamic HDR10+ metadata (`[auto-hdr10plus]`), and 4K 120Hz HDR/SDR TVs (`[lg-tv-hdr-atmos]` / `[lg-tv-sdr]`).
 * **`mpvconf/lenovo/` (Integrated GPU / Lightweight):**
   * Streamlined `mpv.conf` tuned for lower-power laptops without heavy neural shader overhead.
+* **Third-Party GLSL Shader Credits (`mpvconf/alienware/shaders/`):**
+  * `02_ArtCNN_C4F32.glsl` (and `02_ArtCNN_C4F16.glsl`) — ArtCNN upscaling shaders by **Joao Chrisostomo & Kacper Michajłow**, distributed under the MIT License (see the header of each shader file for the full license text).
+  * `02_FSRCNNX_x2_16-0-4-1.glsl` — FSRCNNX neural upscaling shader by **igv** (Copyright © 2017–2021), distributed under the GNU Lesser General Public License v3.0 (see the header of the shader file for the full license text).
 
 ---
 
@@ -149,6 +152,7 @@ Complete `mpv` configuration profiles tailored for **AIOStreams Desktop** (`0.26
 
 * [**marcosviniciusi/trash-guides-ptbr**](https://github.com/marcosviniciusi/trash-guides-ptbr)**:** Primary reference and source dataset for the Brazilian Portuguese release groups, encoders, and fansubs categorized in `trash-guides-ptbr.json`.
 * [**Viren070/AIOStreams**](https://github.com/Viren070/AIOStreams)**:** Core add-on platform, custom formatter engine, and Stream Expression syntax.
+* **GLSL shaders (`mpvconf/alienware/shaders/`):** `02_ArtCNN_C4F32.glsl` / `02_ArtCNN_C4F16.glsl` by Joao Chrisostomo & Kacper Michajłow (MIT License); `02_FSRCNNX_x2_16-0-4-1.glsl` by igv (GNU LGPL v3.0). Full copyright and license notices are preserved in each shader file header.
 
 ---
 
