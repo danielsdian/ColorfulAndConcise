@@ -1,3 +1,7 @@
+## 1.0.5
+
+- Adjusted the Netflix CSS skin to improve the user interface and enhance visual appeal.
+
 ## 1.0.4
 
 - Refactor CSS for hero section responsiveness.
