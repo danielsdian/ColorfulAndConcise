@@ -1,0 +1,31 @@
+# Contributing to Colorful & Concise
+
+Thank you for your interest in contributing to **Colorful & Concise**! Contributions involving AIOStreams formatters, Nuvio badges, PT-BR release group rankings, CSS skins, and `mpv` configurations are always welcome.
+
+## Repository Structure
+
+Before making changes, please keep edits aligned with the project's existing layout:
+
+- **Formatters & Badges (root):** `Sterzeck_formatter.json`, `Sterzeck_formatter_ptbr.json`, and `Sterzeck_badge.json`
+- **TRaSH Guides PT-BR (root):** `trash-guides-ptbr.json`
+- **CSS Skins (`CSS Skins/`):** `netflix.css` and related theme assets
+- **mpv Configurations (`mpvconf/`):** Hardware-specific `mpv.conf`, `input.conf`, Lua scripts, and GLSL shaders
+
+## How to Contribute
+
+1. **Fork the repository** and create a new branch from `main` (e.g., `fix/ptbr-release-regex` or `feat/netflix-css-mobile`).
+2. **Follow the formatting and testing guidelines** for the component you are updating:
+   - **JSON Files:** Keep valid JSON syntax with 2-space indentation and UTF-8 encoding. Test regex expressions against varied release titles (4K Remux, WEB-DL, HDR/Dolby Vision, dual-audio, and PT-BR release groups) to prevent false positives or truncation issues.
+   - **CSS Skins:** Test visual changes in AIOStreams / SELection across desktop and mobile viewports, verifying compatibility with `top-tabs` navigation and the Crimson color palette.
+   - **mpv Configurations & Scripts:** Specify the target GPU/display environment and confirm that Lua scripts and GLSL shader paths load without console errors.
+3. **Do not edit changelog files manually:** Files matching `*_changelog.md` (including `CSS Skins/netflix_changelog.md`) are updated automatically by the `update-changelogs.yml` GitHub Actions workflow on push to `main`.
+4. **Open a Pull Request** targeting `main` with a clear summary of your changes and before/after screenshots whenever visual output is affected.
+
+## Reporting Bugs or Suggesting Improvements
+
+- **Bugs & Visual Glitches:** Open an issue using the [Bug Report](https://github.com/danielsdian/ColorfulAndConcise/issues/new?template=bug_report.yml) template with sample release names, error logs, or screenshots.
+- **New Features & PT-BR Release Groups:** Submit suggestions via the [Feature or Release Group Request](https://github.com/danielsdian/ColorfulAndConcise/issues/new?template=feature_request.yml) template, including examples of the release naming pattern when proposing new groups.
+
+## Code of Conduct
+
+Please note that this project follows our [Code of Conduct](CODE_OF_CONDUCT.md). By participating, you are expected to uphold a respectful and constructive environment.
