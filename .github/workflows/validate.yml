@@ -101,7 +101,7 @@ jobs:
             echo "OK: $file"
           done
 
-      - name: Validate local Markdown links
+      - name: Validate local Markdown links & extract external URLs
         run: |
           python3 - <<'EOF'
           import pathlib
@@ -115,15 +115,21 @@ jobs:
           )
 
           link_re = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
+          bare_url_re = re.compile(r"https?://[^\s<>)\]]+")
           fence_re = re.compile(r"```[\s\S]*?```|`[^`]*`")
+          external_urls = set()
           errors = 0
 
           for md_path in md_files:
               text = fence_re.sub("", md_path.read_text(encoding="utf-8"))
+
               for match in link_re.finditer(text):
                   raw = match.group(1).strip()
                   target = re.sub(r"""\s+["'].*$""", "", raw).strip("<>")
-                  if not target or target.startswith(("http://", "https://", "mailto:", "#")):
+                  if not target or target.startswith(("mailto:", "#")):
+                      continue
+                  if target.startswith(("http://", "https://")):
+                      external_urls.add(target)
                       continue
                   file_part = target.split("#", 1)[0]
                   if not file_part:
@@ -134,13 +140,21 @@ jobs:
                       print(f"ERROR in {md_path}: broken local link '{target}'", file=sys.stderr)
                       errors += 1
 
+              for match in bare_url_re.finditer(text):
+                  external_urls.add(match.group(0).rstrip(".,;:"))
+
+          pathlib.Path("/tmp/external-urls.txt").write_text(
+              "\n".join(sorted(external_urls)) + ("\n" if external_urls else ""),
+              encoding="utf-8",
+          )
+
           if errors:
               sys.exit(1)
-          print(f"OK: Verified local links across {len(md_files)} Markdown files.")
+          print(f"OK: Verified local links across {len(md_files)} Markdown files and queued {len(external_urls)} external URLs.")
           EOF
 
       - name: Check external Markdown links
         uses: lycheeverse/lychee-action@v2
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          args: --verbose --no-progress --accept 200,206,403,429 --include "^https?://" --exclude "^https?://[^/]+\.md/?$" "**/*.md" ".github/**/*.md"
+          args: --verbose --no-progress --accept 200,206,403,429 /tmp/external-urls.txt
