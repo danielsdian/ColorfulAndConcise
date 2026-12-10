@@ -1,3 +1,7 @@
+## 1.0.7
+
+- Adjusted hero and Player.
+
 ## 1.0.6
 
 - Adjustements to the Title Page.
