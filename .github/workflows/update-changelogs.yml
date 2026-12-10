@@ -8,6 +8,7 @@ on:
       - 'Sterzeck_formatter.json'
       - 'Sterzeck_formatter_ptbr.json'
       - 'trash-guides-ptbr.json'
+      - 'CSS Skins/netflix.css'
 
 permissions:
   contents: write
@@ -35,18 +36,19 @@ jobs:
               "Sterzeck_formatter.json": "Sterzeck_formatter_changelog.md",
               "Sterzeck_formatter_ptbr.json": "Sterzeck_formatter_ptbr_changelog.md",
               "trash-guides-ptbr.json": "trash-guides-ptbr_changelog.md",
+              "CSS Skins/netflix.css": "CSS Skins/netflix_changelog.md",
           }
 
           before = os.environ.get("BEFORE_SHA", "")
           after = os.environ.get("AFTER_SHA", "HEAD")
           rev_range = f"{before}..{after}" if before and set(before) != {"0"} else f"{after}~1..{after}"
 
-          for json_file, md_file in TARGETS.items():
+          for target_file, md_file in TARGETS.items():
               if not os.path.exists(md_file):
                   continue
 
               log_output = subprocess.check_output(
-                  ["git", "log", "--reverse", "--format=%s", rev_range, "--", json_file],
+                  ["git", "log", "--reverse", "--format=%s", rev_range, "--", target_file],
                   text=True,
               ).strip()
 
@@ -107,7 +109,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add *_changelog.md
+          git add -- '*_changelog.md'
           if ! git diff --cached --quiet; then
             git commit -m "docs(changelog): atualiza changelogs automaticamente [skip ci]"
             git push
