@@ -60,6 +60,38 @@ jobs:
             echo "OK: $file"
           done
 
+      - name: Validate CSS Skins
+        run: |
+          npm install --no-save --prefix /tmp css-tree
+          NODE_PATH=/tmp/node_modules node <<'EOF'
+          const fs = require("fs");
+          const path = require("path");
+          const csstree = require("css-tree");
+
+          const cssDir = "CSS Skins";
+          const files = fs.readdirSync(cssDir).filter((f) => f.endsWith(".css"));
+          let errors = 0;
+
+          for (const file of files) {
+            const fullPath = path.join(cssDir, file);
+            try {
+              const content = fs.readFileSync(fullPath, "utf8");
+              csstree.parse(content, {
+                filename: fullPath,
+                onParseError(err) {
+                  throw err;
+                }
+              });
+              console.log(`OK: ${fullPath}`);
+            } catch (err) {
+              console.error(`ERROR in ${fullPath}: ${err.message}`);
+              errors++;
+            }
+          }
+
+          if (errors > 0) process.exit(1);
+          EOF
+
       - name: Validate mpv Lua scripts
         run: |
           sudo apt-get update -qq
@@ -68,3 +100,9 @@ jobs:
             luac -p "$file"
             echo "OK: $file"
           done
+
+      - name: Check Markdown links
+        uses: lycheeverse/lychee-action@v2
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          args: --verbose --no-progress --accept 200,206,403,429 --root-dir "${{ github.workspace }}" --exclude "^https?://[^/]+\.md/?$" "**/*.md" ".github/**/*.md"
