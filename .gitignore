@@ -1,0 +1,20 @@
+# Windows
+Thumbs.db
+Desktop.ini
+ehthumbs.db
+ehthumbs_vista.db
+
+# Compiled / temporary files
+*.out
+*.tmp
+luac.out
+_audit.py
+
+# Editors
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.swp
+*.swo
+*~
