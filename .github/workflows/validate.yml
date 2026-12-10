@@ -101,8 +101,46 @@ jobs:
             echo "OK: $file"
           done
 
-      - name: Check Markdown links
+      - name: Validate local Markdown links
+        run: |
+          python3 - <<'EOF'
+          import pathlib
+          import re
+          import sys
+          import urllib.parse
+
+          md_files = sorted(
+              p for p in pathlib.Path(".").rglob("*.md")
+              if ".git" not in p.parts
+          )
+
+          link_re = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
+          fence_re = re.compile(r"```[\s\S]*?```|`[^`]*`")
+          errors = 0
+
+          for md_path in md_files:
+              text = fence_re.sub("", md_path.read_text(encoding="utf-8"))
+              for match in link_re.finditer(text):
+                  raw = match.group(1).strip()
+                  target = re.sub(r"""\s+["'].*$""", "", raw).strip("<>")
+                  if not target or target.startswith(("http://", "https://", "mailto:", "#")):
+                      continue
+                  file_part = target.split("#", 1)[0]
+                  if not file_part:
+                      continue
+                  decoded = urllib.parse.unquote(file_part)
+                  resolved = (md_path.parent / decoded).resolve()
+                  if not resolved.exists():
+                      print(f"ERROR in {md_path}: broken local link '{target}'", file=sys.stderr)
+                      errors += 1
+
+          if errors:
+              sys.exit(1)
+          print(f"OK: Verified local links across {len(md_files)} Markdown files.")
+          EOF
+
+      - name: Check external Markdown links
         uses: lycheeverse/lychee-action@v2
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          args: --verbose --no-progress --accept 200,206,403,429 --base-url "file://${{ github.workspace }}/" --root-dir "${{ github.workspace }}" "**/*.md" ".github/**/*.md"
+          args: --verbose --no-progress --accept 200,206,403,429 --include "^https?://" --exclude "^https?://[^/]+\.md/?$" "**/*.md" ".github/**/*.md"
