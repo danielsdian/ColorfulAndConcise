@@ -51,7 +51,7 @@ html:not(.playing) [data-ui="page-background"] {
 }
 
 html:not(.playing) [data-ui="art-wash"] {
-  background: transparent !important;
+  background: var(--art-tint) !important;
 }
 
 html:not(.playing) [data-page="home"]::before {
@@ -80,8 +80,8 @@ html:not(.playing) [data-page="home"]::before {
 /* ==========================================================================
    Fixed Top Navigation
    ========================================================================== */
-[data-ui="top-tabs"],
-[data-ui="top-tabs"][data-style] {
+html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"],
+html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] {
   position: fixed !important;
   top: 0 !important;
   left: 0 !important;
@@ -299,7 +299,7 @@ html:not(.playing) [data-page="home"]::before {
 }
 
 @media (min-width: 1024px) {
-  [data-ui="hero"] {
+  html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="hero"] {
     position: relative;
     z-index: 1 !important;
     width: calc(100% - 5rem) !important;
@@ -317,7 +317,7 @@ html:not(.playing) [data-page="home"]::before {
 }
 
 @media (max-width: 1023px) {
-  [data-ui="hero"] {
+  html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="hero"] {
     position: relative;
     z-index: 1 !important;
     width: calc(100% - 2rem) !important;
@@ -569,7 +569,7 @@ html:not(.playing) [data-page="home"]::before {
 @media (min-width: 900px) {
   [data-page="item"] {
     max-width: 53.125rem !important;
-    margin: 5rem auto 3.5rem !important;
+    margin: 3.5rem auto !important;
     background-color: var(--nflx-surface) !important;
     border-radius: 12px !important;
     overflow: hidden !important;
@@ -577,6 +577,10 @@ html:not(.playing) [data-page="home"]::before {
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.75), 0 24px 64px rgba(0, 0, 0, 0.88) !important;
     padding-bottom: 2.5rem !important;
   }
+}
+
+html:is([data-nav="top"], [data-nav="tv-top"]) [data-page="item"] {
+  margin-top: 5rem !important;
 }
 
 [data-page="item"] {
@@ -628,7 +632,7 @@ body:has([data-ui="item-trailer"]) [data-page="item"] [data-ui="item-body"] {
 }
 
 @media (max-width: 899px) {
-  [data-page="item"] {
+  html:is([data-nav="top"], [data-nav="tv-top"]) [data-page="item"] {
     padding-top: 4.25rem !important;
   }
 
@@ -1226,9 +1230,8 @@ html.playing [data-ui="top-tabs"] {
   background-color: var(--nflx-red);
 }
 
-/* Netflix-Style Subtitles */
-video::cue,
-[data-ui="player-subtitle"] {
+/* Netflix-Style Subtitles in the browser player */
+video::cue {
   font-family: var(--nflx-font) !important;
   font-weight: 700 !important;
   color: #ffffff !important;
