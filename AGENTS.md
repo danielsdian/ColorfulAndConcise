@@ -12,12 +12,25 @@ This file defines architecture rules, conventions, and guardrails for AI coding 
 - **Retired Components (DO NOT RE-ADD):**
   - **Nuvio** and **`Sterzeck_badge.json`** have been permanently removed from this repository. Never mention Nuvio or `Sterzeck_badge.json` in code, documentation, issue templates, or commit messages.
 
-## 2. Automated Files (Do Not Edit Manually)
+## 2. Upstream Documentation (AIOStreams & mpv)
+
+- Viren maintains the full official AIOStreams documentation at <https://aiostreams.org/>. Consult it before changing AIOStreams formatters or the CSS skin — do not guess syntax, selectors, or web-app behavior.
+- Key references:
+  - Introduction / getting started: <https://aiostreams.org/getting-started/>
+  - Web app themes and custom CSS: <https://aiostreams.org/reference/web-app-css/>
+- The official mpv manual is at <https://mpv.io/manual/stable/>. Consult it before changing `mpvconf/` (`mpv.conf`, `input.conf`, Lua scripts, GLSL shaders) — do not guess option names, profile syntax, or shader hooks.
+- Key mpv references:
+  - Options & profiles (`profile-cond`, `profile-restore`, `glsl-shaders`): <https://mpv.io/manual/stable/#options>
+  - Lua scripting (`mp.*` API used by `scripts/auto-shader-fallback.lua`): <https://mpv.io/manual/stable/#lua-scripting>
+  - GLSL shaders (user shaders, hooks, `HOOKED`/`BIND`/`DESC`): <https://mpv.io/manual/stable/#glsl-user-shaders>
+- The bundled GLSL shaders are third-party (CfL Prediction & ArtCNN by João Chrisóstomo, FSRCNNX by igv, SGSR by Qualcomm/agyild, SSimDownscaler). Their headers carry license/attribution — preserve them; treat the mpv GLSL user-shader docs above as their format reference.
+
+## 3. Automated Files (Do Not Edit Manually)
 
 - Never modify `*_changelog.md` files (`Sterzeck_formatter_changelog.md`, `Sterzeck_formatter_ptbr_changelog.md`, `trash-guides-ptbr_changelog.md`, `CSS Skins/netflix_changelog.md`).
 - Changelogs are generated automatically by `.github/workflows/update-changelogs.yml` on push to `main`.
 
-## 3. Domain-Specific Rules
+## 4. Domain-Specific Rules
 
 ### AIOStreams Formatters (`Sterzeck_formatter*.json`)
 - Preserve AIOStreams expression syntax (`{tools.removeLine}`, optional groups `{? ?}`, array modifiers `::pluck`, `::where`, `::unique`, `::lsort`).
@@ -36,11 +49,12 @@ This file defines architecture rules, conventions, and guardrails for AI coding 
 - Verify selector specificity and avoid clipping interactive controls on both desktop and mobile viewports.
 
 ### mpv / libmpv Profiles (`mpvconf/`)
+- Consult the official mpv manual (<https://mpv.io/manual/stable/>) before changing options, conditional profiles, or shaders (see §2) — do not guess option names or values.
 - **`mpvconf/alienware/`:** Tuned for dedicated GPU (`RTX 4070 8GB`, `vo=gpu-next`, `gpu-api=d3d11`), custom GLSL shader chain (`01_CfL_Prediction.glsl` → `02_FSRCNNX_x2_16-0-4-1.glsl` → `03_SSimDownscaler.glsl`), multi-display conditional profiles, and `scripts/auto-shader-fallback.lua`.
 - **`mpvconf/lenovo/`:** Keep lightweight for integrated graphics without heavy neural shader overhead.
 - All `.lua` scripts must compile cleanly under **Lua 5.4** (`luac -p`).
 
-## 4. Formatting & CI Checks
+## 5. Formatting & CI Checks
 
 - Respect `.editorconfig` and `.gitattributes`: always use **UTF-8**, **`LF` (`\n`)** line endings, 2-space indentation (4 spaces for `.lua`), and trailing newline.
 - Markdown files (`.md`) must follow `markdownlint` conventions (fenced code blocks with language tags, `< >` around bare URLs, blank lines around lists and headings).
