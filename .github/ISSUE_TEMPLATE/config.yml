@@ -3,6 +3,3 @@ contact_links:
   - name: Questions & Setup Help (Discussions)
     url: https://github.com/danielsdian/ColorfulAndConcise/discussions
     about: Ask setup questions, share screenshots, or discuss ideas with the community instead of opening an issue.
-  - name: Security Vulnerability Report
-    url: https://github.com/danielsdian/ColorfulAndConcise/security/advisories/new
-    about: Please report security issues privately through GitHub Security Advisories.
