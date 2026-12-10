@@ -11,7 +11,6 @@ body:
       options:
         - AIOStreams Formatter - English (Sterzeck_formatter.json)
         - AIOStreams Formatter - PT-BR (Sterzeck_formatter_ptbr.json)
-        - Nuvio Badge (Sterzeck_badge.json)
         - TRaSH Guides PT-BR Rankings (trash-guides-ptbr.json)
         - CSS Skin - Netflix (CSS Skins/netflix.css)
         - mpv Configuration / Shaders / Lua (mpvconf/)
@@ -31,7 +30,7 @@ body:
     id: sample_release
     attributes:
       label: Sample Release Title (if applicable)
-      description: For formatter, badge, or TRaSH ranking issues, paste the exact stream/release title that triggered the bug.
+      description: For formatter or TRaSH ranking issues, paste the exact stream/release title that triggered the bug.
       placeholder: "e.g., Movie.Name.2026.2160p.UHD.BluRay.REMUX.DV.HDR10.TrueHD.Atmos.7.1.DUAL-GROUP"
 
   - type: textarea
