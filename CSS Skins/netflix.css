@@ -356,8 +356,9 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
 [data-ui="hero-backdrop"] img {
   width: 100% !important;
   height: 100% !important;
-  object-fit: cover !important;
-  object-position: center 35% !important;
+  object-fit: contain !important;
+  object-position: center center !important;
+  background: #141414 !important;
 }
 
 [data-ui="hero-shade"][data-name="side"] {
