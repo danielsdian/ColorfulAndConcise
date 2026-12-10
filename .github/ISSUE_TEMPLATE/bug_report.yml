@@ -1,0 +1,58 @@
+name: Bug Report
+description: Report a broken regex, JSON syntax error, CSS visual glitch, or mpv script issue
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Affected Component
+      description: Select which file or module is affected.
+      options:
+        - AIOStreams Formatter - English (Sterzeck_formatter.json)
+        - AIOStreams Formatter - PT-BR (Sterzeck_formatter_ptbr.json)
+        - Nuvio Badge (Sterzeck_badge.json)
+        - TRaSH Guides PT-BR Rankings (trash-guides-ptbr.json)
+        - CSS Skin - Netflix (CSS Skins/netflix.css)
+        - mpv Configuration / Shaders / Lua (mpvconf/)
+        - Other / Documentation
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug clearly, including what you expected to happen vs. what actually occurred.
+    validations:
+      required: true
+
+  - type: textarea
+    id: sample_release
+    attributes:
+      label: Sample Release Title (if applicable)
+      description: For formatter, badge, or TRaSH ranking issues, paste the exact stream/release title that triggered the bug.
+      placeholder: "e.g., Movie.Name.2026.2160p.UHD.BluRay.REMUX.DV.HDR10.TrueHD.Atmos.7.1.DUAL-GROUP"
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment & Client Details
+      description: Specify your platform, app version, browser, or hardware setup.
+      placeholder: "e.g., AIOStreams Web v2.x (Chrome / Windows 11) or mpv v0.42.0 (D3D11 / RTX 4070)"
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshots or Logs
+      description: Drag and drop screenshots here or paste relevant console/mpv error logs.
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Pre-submission Checklist
+      options:
+        - label: I tested using the latest file(s) from the `main` branch.
+          required: true
+        - label: I searched existing issues to confirm this is not a duplicate.
+          required: true
