@@ -98,12 +98,6 @@ Each skin is tuned for a specific AIOStreams app palette and catalog card shape.
 
 When a new skin is added, extend this table with its palette, catalog shape, and navigation instead of guessing — and mirror the same row in [`CSS Skins/AGENTS.md`](CSS%20Skins/AGENTS.md).
 
-Domain-specific agent rules live in:
-- [`Formatter/AGENTS.md`](Formatter/AGENTS.md) — AIOStreams formatter syntax and EN/PT-BR parity
-- [`SEL/AGENTS.md`](SEL/AGENTS.md) — PT-BR release group tier hierarchy and regex rules
-- [`CSS Skins/AGENTS.md`](CSS%20Skins/AGENTS.md) — CSS skin compatibility matrix and validation
-- [`mpvconf/AGENTS.md`](mpvconf/AGENTS.md) — mpv profiles, Lua scripts, and GLSL shaders
-
 ---
 
 ## 📚 Reference & Agent Architecture
@@ -118,9 +112,12 @@ This repository uses a modular agent architecture optimized for free-tier AI mod
   - [`mpvconf/AGENTS.md`](mpvconf/AGENTS.md)
 * **`.github/instructions/*.instructions.md`** with `applyTo` — Domain rules inject only for matching files, saving ~50% tokens
 * **`.github/scripts/`** — Validation scripts (`validate-all.ps1`, `validate-formatters.ps1`, etc.)
-* **`.codex` + `.cursorrules`** — Tool-specific configs for Codex and Cursor
 
 See [Domain Routing Guide](.github/instructions/domain-routing.instructions.md) for how to engage expert agents selectively.
+
+---
+
+## 🚀 Installation & Setup
 
 ### 1. AIOStreams Formatter
 
@@ -139,13 +136,13 @@ See [Domain Routing Guide](.github/instructions/domain-routing.instructions.md) 
 **🇺🇸 English:**
 
 ```text
-[https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/Formatter/Sterzeck_formatter.json](https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/Formatter/Sterzeck_formatter.json)
+https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/Formatter/Sterzeck_formatter.json
 ```
 
 **🇧🇷 Português (PT-BR):**
 
 ```text
-[https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/Formatter/Sterzeck_formatter_ptbr.json](https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/Formatter/Sterzeck_formatter_ptbr.json)
+https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/Formatter/Sterzeck_formatter_ptbr.json
 ```
 
 3. Save and reinstall/sync your AIOStreams add-on.
@@ -180,7 +177,7 @@ https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/CSS%20Skin
 2. Search for **TRaSH Guides PT-BR (Release Groups)** on **AIOStreams Community** or add the raw GitHub URL below to keep the PT-BR release group rankings automatically synced:
 
 ```text
-[https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/SEL/trash-guides-ptbr.json](https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/SEL/trash-guides-ptbr.json)
+https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/SEL/trash-guides-ptbr.json
 ```
 
 3. Ensure `Stream Expression Score` is enabled in your **Sorting** criteria, then save your configuration.

@@ -2,4 +2,4 @@
 applyTo: "SEL/**/*.json"
 ---
 
-Follow [`AGENTS.md`](../../AGENTS.md) for the 3-tier scoring hierarchy (Tier 1: 10000, Tier 2: 5000, Tier 3: 1000) and regex anchoring rules. Consult <https://aiostreams.org/reference/stream-expressions/> for upstream format changes.
+Follow [`SEL/AGENTS.md`](../../SEL/AGENTS.md) for the 3-tier scoring hierarchy (Tier 1: 10000, Tier 2: 5000, Tier 3: 1000) and regex anchoring rules. Consult <https://aiostreams.org/reference/stream-expressions/> for upstream format changes.
