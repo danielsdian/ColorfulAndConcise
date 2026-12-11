@@ -1,6 +1,12 @@
 /* ==========================================================================
    Netflix-Inspired Theme for AIOStreams / SELection
 
+   Recommended setup (see README "CSS Skin Compatibility Guide"):
+   - App palette: Crimson preset (#E50914) on #141414, surfaces #181818/#232323
+   - Catalog shape: Landscape on desktop (wide 16:9 cards);
+     Poster on mobile (2:3 cards)
+   - Navigation: Top tabs, Top bar: Bar
+
    Sections:
    01. Theme Variables
    02. Global Typography & Page Background

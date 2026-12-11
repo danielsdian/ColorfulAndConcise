@@ -39,7 +39,7 @@ Transforms raw torrent and Usenet release names into structured, scannable metad
 Custom dark theme (`CSS Skins/netflix.css`) designed for **AIOStreams / SELection**:
 
 * **Dark Crimson Aesthetic:** Combines deep charcoal surfaces with high-contrast Crimson accents (`#E50914`) for clear visual hierarchy.
-* **Netflix-Inspired Layout:** Uses top-tab navigation, landscape catalog rows, and responsive spacing across desktop and mobile viewports. The dark palette pairs best with the **Crimson** app theme.
+* **Netflix-Inspired Layout:** Uses top-tab navigation, landscape catalog rows on desktop and poster rows on mobile, with responsive spacing across viewports. The dark palette pairs best with the **Crimson** app theme.
 * **Full-Bleed Hero & Title Artwork:** Artwork fills the rounded hero or title card. When available, the trailer replaces the artwork inside that same area.
 * **Player Styling:** Adds a red timeline, centered title and episode details, clean OSD controls, and unboxed subtitles where the web player supports CSS subtitles.
 
@@ -47,9 +47,10 @@ Custom dark theme (`CSS Skins/netflix.css`) designed for **AIOStreams / SELectio
 
 Custom dark theme (`CSS Skins/apple-tv.css`) designed for **AIOStreams / SELection**:
 
-* **Apple TV Palette:** Uses charcoal page surfaces, a black glass navigation bar, bright white controls, and the system font stack.
+* **Apple TV Navigation:** Centers the app tabs and uses an outlined search field while keeping the native settings and profile controls.
+* **Apple TV Palette:** Uses charcoal page surfaces, a black glass navigation bar, bright white controls, and the system font stack. Pairs with a custom app theme (Accent `#1f1f1f`, Background `#050a0d`).
 * **Full-Bleed Featured Artwork:** Gives the home hero and title backdrops an edge-to-edge presentation.
-* **Rounded Catalog Cards:** Uses generous image corners and wide rows inspired by the Apple TV catalog.
+* **Rounded Catalog Cards:** Uses generous image corners with poster-shaped rows as the primary layout (wide landscape rows also styled), inspired by the Apple TV catalog.
 * **Player Styling:** Keeps the OSD minimal with white playback accents and rounded actions.
 
 ### 4. PT-BR Release Group Rankings
@@ -76,6 +77,26 @@ Complete `mpv` configuration profiles tailored for **AIOStreams Desktop** (`0.26
   * `02_FSRCNNX_x2_16-0-4-1.glsl` — FSRCNNX neural upscaling shader by **igv** ([igv/FSRCNN-TensorFlow](https://github.com/igv/FSRCNN-TensorFlow)), distributed under the GNU Lesser General Public License v3.0 (see the header of the shader file for the full license text).
   * `02_SGSR.glsl` — Qualcomm Snapdragon Game Super Resolution (GSR) v1 for mpv by **agyild** ([agyild's Gist](https://gist.github.com/agyild/7715b6b1f38427839d58f80884902cab)).
   * `03_SSimDownscaler.glsl` — SSimDownscaler perceptual downscaling shader from **iwalton3/default-shader-pack** ([SSimDownscaler.glsl](https://github.com/iwalton3/default-shader-pack/blob/master/shaders/SSimDownscaler.glsl)).
+
+---
+
+## 🎨 CSS Skin Compatibility Guide
+
+Each skin is tuned for a specific AIOStreams app palette and catalog card shape. Using the recommended combination below gives the closest match to the real service; other combinations still work, but spacing, artwork cropping, and accent colors may diverge.
+
+| Skin | App palette (Settings → Theme) | Catalog shape | Navigation |
+| :---- | :---- | :---- | :---- |
+| **Netflix** (`CSS Skins/netflix.css`) | **Crimson** preset (`#E50914`) on `#141414` background, `#181818`/`#232323` surfaces | **Landscape** on desktop (wide 16:9 cards); **Poster** on mobile (2:3 cards) — both shapes are styled | Top tabs, Top bar: **Bar** |
+| **Apple TV** (`CSS Skins/apple-tv.css`) | Custom (no preset): Accent `#1f1f1f`, Background `#050a0d` | **Poster** primary (2:3 cards, generous radius); **Landscape** secondary (wide 3:2 cards) | Top tabs, Top bar: **Bar** |
+| _Future skins (Prime Video, HBO/Max, …)_ | _Record the exact preset or custom Accent/Background hex values used for validation_ | _Record the primary shape from the service references (poster vs. landscape) and any secondary shape_ | _Top tabs, Top bar: Bar (unless the service uses another pattern)_ |
+
+**How to choose:**
+
+* **Palette:** open **Settings → Theme** and pick the palette listed for your skin. The skin's CSS variables (`--brand`, `--background`, `--paper`) are tuned to that palette — e.g. Netflix expects the **Crimson** preset (red `#E50914`), while Apple TV uses a **custom** setup with Accent `#1f1f1f` and Background `#050a0d` (no preset selected).
+* **Catalog shape:** match the primary shape in the table — **Landscape** for Netflix on desktop, **Poster** for Netflix on mobile and for Apple TV. The skins also style the secondary shape, but artwork cropping and row density follow the primary reference.
+* **Navigation:** set **Settings → Interface → Navigation → On wide screens** to **Top tabs**, then **Top bar** to **Bar** for every skin.
+
+When a new skin is added, extend this table with its palette, catalog shape, and navigation instead of guessing — and mirror the same row in `AGENTS.md` §4.
 
 ---
 
@@ -118,7 +139,7 @@ https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/CSS%20Skin
 ```
 
 2. If prompted, click **Keep** within 15 seconds. Add `?safe` to the URL to bypass the confirmation.
-3. For the closest match, open **Settings → Interface → Navigation**, set **On wide screens** to **Top tabs**, then set **Top bar** to **Bar**. Choose the **Crimson** palette. Landscape rows fit the design best, though poster layouts also work.
+3. For the closest match, open **Settings → Interface → Navigation**, set **On wide screens** to **Top tabs**, then set **Top bar** to **Bar**. Choose the **Crimson** palette and **Landscape** catalogs on desktop (**Poster** on mobile) — see the [CSS Skin Compatibility Guide](#-css-skin-compatibility-guide).
 4. When a linked Community update is available, click **Update** on the theme page.
 
 ### 3. Apple TV CSS Skin
@@ -130,7 +151,7 @@ https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/CSS%20Skin
 ```
 
 1. If prompted, click **Keep** within 15 seconds. Add `?safe` to the URL to bypass the confirmation.
-2. For the closest match, open **Settings → Interface → Navigation**, set **On wide screens** to **Top tabs**, then set **Top bar** to **Bar**.
+2. For the closest match, open **Settings → Interface → Navigation**, set **On wide screens** to **Top tabs**, then set **Top bar** to **Bar**. In **Settings → Theme**, leave the presets unselected and set **Accent** to `#1f1f1f` and **Background** to `#050a0d`; use **Poster** catalogs (see the [CSS Skin Compatibility Guide](#-css-skin-compatibility-guide)).
 3. When a linked CSS update is available, click **Update** on the theme page.
 
 ### 4. PT-BR Ranked Stream Expressions

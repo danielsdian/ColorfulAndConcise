@@ -1,6 +1,12 @@
 /* ==========================================================================
    Apple TV-Inspired Theme for AIOStreams / SELection
 
+   Recommended setup (see README "CSS Skin Compatibility Guide"):
+   - App palette: custom, no preset — Accent #1f1f1f, Background #050a0d
+   - Catalog shape: Poster primary (2:3 cards, generous radius);
+     Landscape secondary (wide 3:2 cards)
+   - Navigation: Top tabs, Top bar: Bar
+
    Sections: theme variables, navigation, home rows and cards, title pages,
    dialogs, player controls, forms and notifications.
    ========================================================================== */
@@ -132,13 +138,17 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
   gap: 0.35rem !important;
 }
 
-[data-ui="top-tabs-pages"] [data-ui="nav-item"]:is([data-name="calendar"], [data-name="activity"], [data-name="playlists"], [data-name="party"]),
-[data-ui="top-tabs-pages"] [data-ui="nav-item"][data-shown]:is([data-name="calendar"], [data-name="activity"], [data-name="playlists"], [data-name="party"]) {
+[data-ui="top-tabs-pages"] [data-ui="nav-item"]:is([data-name="calendar"], [data-name="activity"], [data-name="playlists"]),
+[data-ui="top-tabs-pages"] [data-ui="nav-item"][data-shown]:is([data-name="calendar"], [data-name="activity"], [data-name="playlists"]) {
   display: none !important;
 }
 
 [data-ui="top-menu-page"]:is([data-name="calendar"], [data-name="activity"], [data-name="playlists"], [data-name="party"]) {
   display: flex !important;
+}
+
+html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs-pages"] [data-ui="nav-item"][data-name="party"] {
+  display: inline-flex !important;
 }
 
 [data-ui="top-tabs-pages"] [data-ui="nav-item"]:not([data-name="search"]) svg,
@@ -237,6 +247,76 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
 
 [data-ui="avatar"] {
   border-radius: 9999px !important;
+}
+
+@media (min-width: 1024px) {
+  html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs-pages"] [data-ui="nav-item"][data-name="search"] {
+    width: 13.5rem !important;
+    min-width: 13.5rem !important;
+    height: 2.125rem !important;
+    justify-content: flex-start !important;
+    gap: 0.55rem !important;
+    padding: 0 0.7rem !important;
+    border: 1px solid rgb(255 255 255 / 0.72) !important;
+    border-radius: 0.3rem !important;
+    background: transparent !important;
+    color: rgb(255 255 255 / 0.78) !important;
+    opacity: 1 !important;
+  }
+
+  html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs-pages"] [data-ui="nav-item"][data-name="search"]:hover,
+  html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs-pages"] [data-ui="nav-item"][data-name="search"]:focus-visible {
+    background: rgb(255 255 255 / 0.08) !important;
+    border-color: #ffffff !important;
+  }
+
+  html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs-pages"] [data-ui="nav-item"][data-name="search"] > span:has(svg) {
+    width: 1.1rem !important;
+    flex: 0 0 1.1rem !important;
+  }
+
+  html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs-pages"] [data-ui="nav-item"][data-name="search"] svg {
+    width: 1.1rem !important;
+    height: 1.1rem !important;
+  }
+
+  html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs-pages"] [data-ui="nav-item"][data-name="search"]::after {
+    content: "Buscar";
+    color: rgb(255 255 255 / 0.72);
+    font-size: 0.9rem;
+    font-weight: 400;
+    line-height: 1;
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 1280px) {
+  html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] > div {
+    position: relative !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
+    align-items: center !important;
+  }
+
+  html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs-pages"] {
+    justify-self: center !important;
+    flex: 0 1 auto !important;
+    width: max-content !important;
+    max-width: calc(100vw - 32rem) !important;
+    margin: 0 !important;
+  }
+
+  html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs-pages"] [data-ui="nav-item"][data-name="search"] {
+    position: absolute !important;
+    top: 50% !important;
+    right: calc(2.5rem + 6.5rem + 1.25rem) !important;
+    margin: 0 !important;
+    transform: translateY(-50%) !important;
+  }
+
+  html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs-end"] {
+    justify-self: end !important;
+  }
 }
 
 /* ==========================================================================

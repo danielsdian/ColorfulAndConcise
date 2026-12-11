@@ -14,6 +14,12 @@ _audit.py
 node_modules/
 package-lock.json
 
+# Ad-hoc agent test scripts (Playwright audits of the CSS skins)
+*.cjs
+*.mjs
+.*-audit.cjs
+.*-audit.js
+
 # Ad-hoc test screenshots (reference prints under CSS Skins/References/ are kept)
 *.png
 !CSS Skins/References/**/*.png
