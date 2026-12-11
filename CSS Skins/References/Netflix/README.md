@@ -4,16 +4,20 @@ Screenshots of the **real Netflix UI** used as the visual target for
 [`netflix.css`](../../netflix.css). Agents compare these against live
 SELection screenshots (with the skin injected) when validating fidelity.
 
-## Naming convention
+## Organization and naming
 
-Use lowercase, hyphenated names describing the screen:
+Screenshots are grouped by device and screen. Filenames use lowercase English
+and hyphens so they are easy to scan and sort:
 
-- `home-hero.png` — home page with featured hero
-- `home-rows.png` — home page media rows / cards
-- `title-page.png` — title detail page
-- `player-osd.png` — video player with on-screen controls
-- `search.png` — search page / input
-- `mobile-home.png` — mobile home (if applicable)
+- `desktop/` — browser captures of Netflix on desktop
+- `mobile/` — Netflix mobile app captures
+- `profiles/` — profile picker
+- `player/` — playback screen and controls
+- `title/` — title details, split by trailer, about, episodes, and similar titles
+
+Use descriptive names such as `home-hero.png`, `home-rows.png`,
+`title-details.png`, and `player-osd.png` within those folders. Keep related
+screens together; add a short suffix when a screen captures a distinct state.
 
 ## Notes
 
