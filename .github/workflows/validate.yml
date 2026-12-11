@@ -70,8 +70,8 @@ jobs:
           # --- Formatter parity (EN vs PT-BR) ---
           # Same section keys and same {stream.*}/{service.*} tokens.
           # Translated text and ::replace counts are intentionally ignored.
-          en = json.loads(pathlib.Path("Sterzeck_formatter.json").read_text(encoding="utf-8"))
-          pt = json.loads(pathlib.Path("Sterzeck_formatter_ptbr.json").read_text(encoding="utf-8"))
+          en = json.loads(pathlib.Path("Formatter/Sterzeck_formatter.json").read_text(encoding="utf-8"))
+          pt = json.loads(pathlib.Path("Formatter/Sterzeck_formatter_ptbr.json").read_text(encoding="utf-8"))
 
           if set(en.keys()) != set(pt.keys()):
               fail(f"Formatter keys differ: EN={sorted(en)} PT-BR={sorted(pt)}")
@@ -111,7 +111,7 @@ jobs:
               print(f"OK: Formatter parity ({len(en_headers)} sections, {sum(en_tokens.values())} tokens)")
 
           # --- trash-guides-ptbr.json tier hierarchy ---
-          tiers = json.loads(pathlib.Path("trash-guides-ptbr.json").read_text(encoding="utf-8"))
+          tiers = json.loads(pathlib.Path("SEL/trash-guides-ptbr.json").read_text(encoding="utf-8"))
           expected_scores = [10000, 5000, 1000]
           actual_scores = [item.get("score") for item in tiers]
           if actual_scores != expected_scores:

@@ -2,6 +2,9 @@
 
 These rules apply to all files in this directory.
 
+### Upstream Documentation
+- Consult <https://aiostreams.org/reference/web-app-css/> for AIOStreams web app themes, custom CSS syntax, and SELection UI structure before changing selectors or theme variables.
+
 ### CSS Skin Compatibility Matrix (all skins)
 
 Every skin must record its recommended app palette and catalog card shape here and in the README "CSS Skin Compatibility Guide" — do not leave users guessing.

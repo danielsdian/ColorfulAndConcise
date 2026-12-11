@@ -11,9 +11,9 @@ on:
     branches:
       - main
     paths:
-      - 'Sterzeck_formatter.json'
-      - 'Sterzeck_formatter_ptbr.json'
-      - 'trash-guides-ptbr.json'
+      - 'Formatter/Sterzeck_formatter.json'
+      - 'Formatter/Sterzeck_formatter_ptbr.json'
+      - 'SEL/trash-guides-ptbr.json'
       - 'CSS Skins/netflix.css'
       - 'CSS Skins/apple-tv.css'
 
@@ -41,9 +41,9 @@ jobs:
           import subprocess
 
           TARGETS = {
-              "Sterzeck_formatter.json": "Sterzeck_formatter_changelog.md",
-              "Sterzeck_formatter_ptbr.json": "Sterzeck_formatter_ptbr_changelog.md",
-              "trash-guides-ptbr.json": "trash-guides-ptbr_changelog.md",
+              "Formatter/Sterzeck_formatter.json": "Formatter/Sterzeck_formatter_changelog.md",
+              "Formatter/Sterzeck_formatter_ptbr.json": "Formatter/Sterzeck_formatter_ptbr_changelog.md",
+              "SEL/trash-guides-ptbr.json": "SEL/trash-guides-ptbr_changelog.md",
               "CSS Skins/netflix.css": "CSS Skins/netflix_changelog.md",
               "CSS Skins/apple-tv.css": "CSS Skins/apple-tv_changelog.md",
           }

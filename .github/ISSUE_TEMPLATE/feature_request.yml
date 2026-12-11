@@ -9,7 +9,7 @@ body:
       label: Request Category
       description: What area of the repository does this suggestion apply to?
       options:
-        - New PT-BR Release Group (trash-guides-ptbr.json)
+        - New PT-BR Release Group (SEL/trash-guides-ptbr.json)
         - Formatter Layout or Regex (EN / PT-BR)
         - CSS Skin Improvement - Netflix (CSS Skins/netflix.css)
         - CSS Skin Improvement - Apple TV (CSS Skins/apple-tv.css)

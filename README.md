@@ -12,9 +12,9 @@ From decluttering stream metadata, styling web player interfaces, and ranking Br
 
 | File / Directory | Description |
 | :---- | :---- |
-| `Sterzeck_formatter.json` | Custom AIOStreams stream formatter in **English** ([Changelog](Sterzeck_formatter_changelog.md)). |
-| `Sterzeck_formatter_ptbr.json` | Custom AIOStreams stream formatter localized for **Brazilian Portuguese (PT-BR)** ([Changelog](Sterzeck_formatter_ptbr_changelog.md)). |
-| `trash-guides-ptbr.json` | Tiered **Ranked Stream Expressions** prioritizing PT-BR release groups, dual-audio encodes, and fansubs ([Changelog](trash-guides-ptbr_changelog.md)). |
+| `Formatter/Sterzeck_formatter.json` | Custom AIOStreams stream formatter in **English** ([Changelog](Formatter/Sterzeck_formatter_changelog.md)). |
+| `Formatter/Sterzeck_formatter_ptbr.json` | Custom AIOStreams stream formatter localized for **Brazilian Portuguese (PT-BR)** ([Changelog](Formatter/Sterzeck_formatter_ptbr_changelog.md)). |
+| `SEL/trash-guides-ptbr.json` | Tiered **Ranked Stream Expressions** prioritizing PT-BR release groups, dual-audio encodes, and fansubs ([Changelog](SEL/trash-guides-ptbr_changelog.md)). |
 | `CSS Skins/netflix.css` | Netflix-inspired dark **Crimson** CSS skin for AIOStreams / SELection ([Changelog](CSS%20Skins/netflix_changelog.md)). |
 | `CSS Skins/apple-tv.css` | Apple TV-inspired charcoal CSS skin for AIOStreams / SELection. |
 | `mpvconf/alienware/` | Dedicated GPU (`RTX 4070 8GB`) `mpv` / `libmpv` configuration with GLSL shaders, conditional display profiles, and Lua frame-drop supervisor. |
@@ -27,7 +27,7 @@ From decluttering stream metadata, styling web player interfaces, and ranking Br
 
 ### 1. AIOStreams Custom Formatters
 
-Transforms raw torrent and Usenet release names into structured, scannable metadata cards. Available in **English** (`Sterzeck_formatter.json`) and **Brazilian Portuguese** (`Sterzeck_formatter_ptbr.json`).
+Transforms raw torrent and Usenet release names into structured, scannable metadata cards. Available in **English** (`Formatter/Sterzeck_formatter.json`) and **Brazilian Portuguese** (`Formatter/Sterzeck_formatter_ptbr.json`).
 
 * **Zero Empty Lines (`{tools.removeLine}`):** Organizes stream information into clean, logical sections without blank-line gaps when tags are absent.
 * **Stream Source & Quality Badges:** Displays cached/uncached status (`⚡` / `⏳`), stream protocol (`Debrid`, `Usenet`, `P2P`, `HTTP`, `YouTube`, `Live`), SeaDex rankings (`🥇` / `🥈`), and nSe star ratings.
@@ -55,7 +55,7 @@ Custom dark theme (`CSS Skins/apple-tv.css`) designed for **AIOStreams / SELecti
 
 ### 4. PT-BR Release Group Rankings
 
-Curated **Ranked Stream Expressions** (`trash-guides-ptbr.json`) adapted from [marcosviniciusi/trash-guides-ptbr](https://github.com/marcosviniciusi/trash-guides-ptbr) and expanded with community indexer data, designed to elevate high-quality Brazilian Portuguese releases and fansubs over low-bitrate web re-encodes:
+Curated **Ranked Stream Expressions** (`SEL/trash-guides-ptbr.json`) adapted from [marcosviniciusi/trash-guides-ptbr](https://github.com/marcosviniciusi/trash-guides-ptbr) and expanded with community indexer data, designed to elevate high-quality Brazilian Portuguese releases and fansubs over low-bitrate web re-encodes:
 
 * **Tier 1 (`Score: 10000`):** Curated Brazilian P2P and private tracker groups, dedicated dual-audio encoders, and established PT-BR anime fansubs (`AlfaHD`, `BiOMA`, `BRHD`, `FileHD`, `MakingOff`, `BJ-Share`, `CapybaraBR`, `MDAN`, `PunchFansub`, `Anbient`, `DarkMahou`, and others).
 * **Tier 2 (`Score: 5000`):** Trusted international and multi-language release groups with reliable PT-BR or multi-subtitle support (`ToonsHub`, `Yatogam1`, `Tsundere-Raws`, `Erai-raws`, `SubsPlease`, `EMBER`, `Judas`, `ASW`, `VARYG`).
@@ -119,13 +119,13 @@ When a new skin is added, extend this table with its palette, catalog shape, and
 **🇺🇸 English:**
 
 ```text
-[https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/Sterzeck_formatter.json](https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/Sterzeck_formatter.json)
+[https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/Formatter/Sterzeck_formatter.json](https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/Formatter/Sterzeck_formatter.json)
 ```
 
 **🇧🇷 Português (PT-BR):**
 
 ```text
-[https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/Sterzeck_formatter_ptbr.json](https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/Sterzeck_formatter_ptbr.json)
+[https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/Formatter/Sterzeck_formatter_ptbr.json](https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/Formatter/Sterzeck_formatter_ptbr.json)
 ```
 
 3. Save and reinstall/sync your AIOStreams add-on.
@@ -160,7 +160,7 @@ https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/CSS%20Skin
 2. Search for **TRaSH Guides PT-BR (Release Groups)** on **AIOStreams Community** or add the raw GitHub URL below to keep the PT-BR release group rankings automatically synced:
 
 ```text
-[https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/trash-guides-ptbr.json](https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/trash-guides-ptbr.json)
+[https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/SEL/trash-guides-ptbr.json](https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/SEL/trash-guides-ptbr.json)
 ```
 
 3. Ensure `Stream Expression Score` is enabled in your **Sorting** criteria, then save your configuration.
@@ -199,7 +199,7 @@ https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/CSS%20Skin
 
 ## 🙏 Credits & Acknowledgments
 
-* [**marcosviniciusi/trash-guides-ptbr**](https://github.com/marcosviniciusi/trash-guides-ptbr)**:** Primary reference and source dataset for the Brazilian Portuguese release groups, encoders, and fansubs categorized in `trash-guides-ptbr.json`.
+* [**marcosviniciusi/trash-guides-ptbr**](https://github.com/marcosviniciusi/trash-guides-ptbr)**:** Primary reference and source dataset for the Brazilian Portuguese release groups, encoders, and fansubs categorized in `SEL/trash-guides-ptbr.json`.
 * [**Viren070/AIOStreams**](https://github.com/Viren070/AIOStreams)**:** Core add-on platform, custom formatter engine, and Stream Expression syntax.
 * **GLSL shaders (`mpvconf/alienware/shaders/`):** `01_CfL_Prediction.glsl` by [Artoriuz](https://github.com/Artoriuz/glsl-chroma-from-luma-prediction); `02_ArtCNN_C4F32.glsl` / `02_ArtCNN_C4F16.glsl` by [Artoriuz/ArtCNN](https://github.com/Artoriuz/ArtCNN) (MIT License); `02_FSRCNNX_x2_16-0-4-1.glsl` by [igv/FSRCNN-TensorFlow](https://github.com/igv/FSRCNN-TensorFlow) (GNU LGPL v3.0); `02_SGSR.glsl` by [agyild](https://gist.github.com/agyild/7715b6b1f38427839d58f80884902cab) (Qualcomm Snapdragon GSR v1); `03_SSimDownscaler.glsl` from [iwalton3/default-shader-pack](https://github.com/iwalton3/default-shader-pack/blob/master/shaders/SSimDownscaler.glsl). Full copyright and license notices are preserved in each shader file header.
 

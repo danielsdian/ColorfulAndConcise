@@ -8,7 +8,9 @@
     "*.glsl": "c"
   },
   "search.exclude": {
-    "**/*_changelog.md": true
+    "**/*_changelog.md": true,
+    "**/*.glsl": true,
+    "**/netflix.css": true
   },
   "editor.formatOnSave": true,
   "json.format.enable": true,

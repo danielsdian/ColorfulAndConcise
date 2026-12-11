@@ -1,0 +1,38 @@
+# Cursor Rules for ColorfulAndConcise
+
+## Project Overview
+AIOStreams formatters, SEL release groups, Netflix/Apple TV CSS skins, mpv profiles with GLSL shaders.
+
+## Domain-Specific Rules
+
+### Formatters (`Formatter/**/*.json`)
+- Preserve AIOStreams expression syntax: `{tools.removeLine}`, `{? ?}`, `::pluck`, `::where`, `::unique`, `::lsort`, `::sort`
+- Maintain EN/PT-BR parity
+- Valid UTF-8 JSON, 2-space indent, zero duplicate keys
+- Reference: https://aiostreams.org/reference/custom-formatter/
+
+### SEL (`SEL/**/*.json`)
+- 3-tier hierarchy: Tier 1 (10000), Tier 2 (5000), Tier 3 (1000)
+- Anchor regex to avoid false positives on titles
+- Reference: https://aiostreams.org/reference/stream-expressions/
+
+### CSS Skins (`CSS Skins/**/*.css`)
+- Netflix: ≤ 262,144 bytes, exactly 1 `@font-face` (Netflix Sans Regular 400)
+- Apple TV: Custom palette (Accent #1f1f1f, Background #050a0d)
+- Reference: https://aiostreams.org/reference/web-app-css/
+
+### mpvconf (`mpvconf/**/*`)
+- Lua 5.4 compilation (`luac -p`)
+- GLSL shaders: preserve attribution, proper HOOK/BIND/DESC
+- Reference: https://mpv.io/manual/stable/ + https://deepwiki.com/dyphire/mpv-config/2.1-mpv-configuration-(mpv.conf)
+
+## Validation
+```bash
+.\.github\scripts\validate-all.ps1
+```
+
+## Token Efficiency
+- Root AGENTS.md (~1,187 tokens) always loaded
+- Domain AGENTS.md loaded only when relevant
+- .github/instructions/*.instructions.md with applyTo inject only matching rules
+- Large files excluded from search/indexing

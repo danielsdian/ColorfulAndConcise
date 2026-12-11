@@ -9,9 +9,9 @@ body:
       label: Affected Component
       description: Select which file or module is affected.
       options:
-        - AIOStreams Formatter - English (Sterzeck_formatter.json)
-        - AIOStreams Formatter - PT-BR (Sterzeck_formatter_ptbr.json)
-        - TRaSH Guides PT-BR Rankings (trash-guides-ptbr.json)
+        - AIOStreams Formatter - English (Formatter/Sterzeck_formatter.json)
+        - AIOStreams Formatter - PT-BR (Formatter/Sterzeck_formatter_ptbr.json)
+        - TRaSH Guides PT-BR Rankings (SEL/trash-guides-ptbr.json)
         - CSS Skin - Netflix (CSS Skins/netflix.css)
         - CSS Skin - Apple TV (CSS Skins/apple-tv.css)
         - mpv Configuration / Shaders / Lua (mpvconf/)

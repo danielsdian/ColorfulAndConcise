@@ -6,8 +6,8 @@ Thank you for your interest in contributing to **Colorful & Concise**! Contribut
 
 Before making changes, please keep edits aligned with the project's existing layout:
 
-- **Formatters (root):** `Sterzeck_formatter.json` and `Sterzeck_formatter_ptbr.json`
-- **TRaSH Guides PT-BR (root):** `trash-guides-ptbr.json`
+- **Formatters (`Formatter/`):** `Sterzeck_formatter.json` and `Sterzeck_formatter_ptbr.json`
+- **TRaSH Guides PT-BR (`SEL/`):** `trash-guides-ptbr.json`
 - **CSS Skins (`CSS Skins/`):** `netflix.css` and related theme assets
 - **mpv Configurations (`mpvconf/`):** Hardware-specific `mpv.conf`, `input.conf`, Lua scripts, and GLSL shaders
 
