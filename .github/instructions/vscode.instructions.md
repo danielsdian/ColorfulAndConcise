@@ -2,7 +2,7 @@
 applyTo: ".vscode/**/*,.mcp.json"
 ---
 
-Follow [`AGENTS.md`](../AGENTS.md) §5 for VS Code setup with OpenRouter Free auto-router and Playwright/Edge test prerequisites. Key points:
+Follow [`AGENTS.md`](../../AGENTS.md) §5 for VS Code setup with OpenRouter Free auto-router and Playwright/Edge test prerequisites. Key points:
 - Model: `openrouter/free` via custom endpoint `https://openrouter.ai/api/v1` (key in `OPENROUTER_API_KEY` or VS Code secret storage, never committed)
 - `toolCalling: true` required in `chatLanguageModels.json` for Agent mode
 - Free-model fallback: use Ask/Edit with `openrouter/free` or pin a tool-capable free model (BYOK Google AI Studio / Groq)
