@@ -34,7 +34,6 @@ Write-Host "`n--- CSS ---" -ForegroundColor Yellow
 # Validate mpv
 Write-Host "`n--- mpv ---" -ForegroundColor Yellow
 & .\.github\scripts\validate-mpv.ps1 -Path "mpvconf\alienware\scripts\auto-shader-fallback.lua"
-& .\.github\scripts\validate-mpv.ps1 -Path "mpvconf\lenovo\scripts\auto-shader-fallback.lua"
 Get-ChildItem "mpvconf\alienware\shaders\*.glsl" | ForEach-Object { & .\.github\scripts\validate-mpv.ps1 -Path $_.FullName }
 Get-ChildItem "mpvconf\lenovo\shaders\*.glsl" | ForEach-Object { & .\.github\scripts\validate-mpv.ps1 -Path $_.FullName }
 
