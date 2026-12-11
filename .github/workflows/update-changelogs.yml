@@ -2,6 +2,11 @@ name: Auto Update Changelogs
 
 on:
   workflow_dispatch:
+    inputs:
+      before_sha:
+        description: "Optional starting commit SHA for recovering missed changelog entries"
+        required: false
+        type: string
   push:
     branches:
       - main
@@ -26,7 +31,7 @@ jobs:
 
       - name: Generate changelog entries
         env:
-          BEFORE_SHA: ${{ github.event.before }}
+          BEFORE_SHA: ${{ github.event.before || inputs.before_sha }}
           AFTER_SHA: ${{ github.sha }}
         run: |
           python3 - << 'EOF'
