@@ -38,7 +38,9 @@ Transforms raw torrent and Usenet release names into structured, scannable metad
 Custom dark theme (`CSS Skins/netflix.css`) designed for **AIOStreams / SELection**:
 
 * **Dark Crimson Aesthetic:** Combines deep charcoal surfaces with high-contrast Crimson accents (`#E50914`) for clear visual hierarchy.
-* **Navigation & Layout Optimization:** Tailored for `top-tabs` navigation, landscape catalog cards, and clean metadata spacing across desktop browsers and mobile viewports.
+* **Netflix-Inspired Layout:** Uses top-tab navigation, landscape catalog rows, and responsive spacing across desktop and mobile viewports. The dark palette pairs best with the **Crimson** app theme.
+* **Full-Bleed Hero & Title Artwork:** Artwork fills the rounded hero or title card. When available, the trailer replaces the artwork inside that same area.
+* **Player Styling:** Adds a red timeline, centered title and episode details, clean OSD controls, and unboxed subtitles where the web player supports CSS subtitles.
 
 ### 3. PT-BR Release Group Rankings
 
@@ -96,14 +98,15 @@ Complete `mpv` configuration profiles tailored for **AIOStreams Desktop** (`0.26
 
 ### 2. Netflix CSS Skin
 
-1. In your **AIOStreams / SELection** appearance settings, set the navigation layout to **`top-tabs`** for best visual alignment.
-2. Load or paste the raw stylesheet URL below into your **Custom CSS** field:
+1. Open the [Netflix Theme on AIOStreams Community](https://community.aiostreams.org/i/ghdgxvxa9c/netflix-theme), or add the stylesheet URL through **Settings → Theme → CSS from the community / URL**:
 
 ```text
-[https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/CSS%20Skins/netflix.css](https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/CSS%20Skins/netflix.css)
+https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/CSS%20Skins/netflix.css
 ```
 
-3. Save and refresh the interface.
+2. If prompted, click **Keep** within 15 seconds. Add `?safe` to the URL to bypass the confirmation.
+3. For the closest match, open **Settings → Interface → Navigation**, set **On wide screens** to **Top tabs**, then set **Top bar** to **Bar**. Choose the **Crimson** palette. Landscape rows fit the design best, though poster layouts also work.
+4. When a linked Community update is available, click **Update** on the theme page.
 
 ### 3. PT-BR Ranked Stream Expressions
 
