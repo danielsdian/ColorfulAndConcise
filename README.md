@@ -15,8 +15,8 @@ From decluttering stream metadata, styling web player interfaces, and ranking Br
 | `Formatter/Sterzeck_formatter.json` | Custom AIOStreams stream formatter in **English** ([Changelog](Formatter/Sterzeck_formatter_changelog.md)). |
 | `Formatter/Sterzeck_formatter_ptbr.json` | Custom AIOStreams stream formatter localized for **Brazilian Portuguese (PT-BR)** ([Changelog](Formatter/Sterzeck_formatter_ptbr_changelog.md)). |
 | `SEL/trash-guides-ptbr.json` | Tiered **Ranked Stream Expressions** prioritizing PT-BR release groups, dual-audio encodes, and fansubs ([Changelog](SEL/trash-guides-ptbr_changelog.md)). |
-| `CSS Skins/netflix.css` | Netflix-inspired dark **Crimson** CSS skin for AIOStreams / SELection ([Changelog](CSS%20Skins/netflix_changelog.md)). |
-| `CSS Skins/apple-tv.css` | Apple TV-inspired charcoal CSS skin for AIOStreams / SELection. |
+| `CSS Skins/netflix.css` | Netflix-inspired dark **Crimson** CSS skin for AIOStreams / SELection ([Changelog](CSS Skins/netflix_changelog.md)). |
+| `CSS Skins/apple-tv.css` | Apple TV-inspired charcoal CSS skin for AIOStreams / SELection ([Changelog](CSS Skins/apple-tv_changelog.md)). |
 | `mpvconf/alienware/` | Dedicated GPU (`RTX 4070 8GB`) `mpv` / `libmpv` configuration with GLSL shaders, conditional display profiles, and Lua frame-drop supervisor. |
 | `mpvconf/lenovo/` | Lightweight `mpv.conf` profile tuned for laptops with integrated graphics. |
 | `LICENSE` | MIT License. |
@@ -96,11 +96,31 @@ Each skin is tuned for a specific AIOStreams app palette and catalog card shape.
 * **Catalog shape:** match the primary shape in the table — **Landscape** for Netflix on desktop, **Poster** for Netflix on mobile and for Apple TV. The skins also style the secondary shape, but artwork cropping and row density follow the primary reference.
 * **Navigation:** set **Settings → Interface → Navigation → On wide screens** to **Top tabs**, then **Top bar** to **Bar** for every skin.
 
-When a new skin is added, extend this table with its palette, catalog shape, and navigation instead of guessing ? and mirror the same row in [`CSS Skins/AGENTS.md`](CSS%20Skins/AGENTS.md).
+When a new skin is added, extend this table with its palette, catalog shape, and navigation instead of guessing — and mirror the same row in [`CSS Skins/AGENTS.md`](CSS%20Skins/AGENTS.md).
+
+Domain-specific agent rules live in:
+- [`Formatter/AGENTS.md`](Formatter/AGENTS.md) — AIOStreams formatter syntax and EN/PT-BR parity
+- [`SEL/AGENTS.md`](SEL/AGENTS.md) — PT-BR release group tier hierarchy and regex rules
+- [`CSS Skins/AGENTS.md`](CSS%20Skins/AGENTS.md) — CSS skin compatibility matrix and validation
+- [`mpvconf/AGENTS.md`](mpvconf/AGENTS.md) — mpv profiles, Lua scripts, and GLSL shaders
 
 ---
 
-## 🚀 Installation & Setup
+## 📚 Reference & Agent Architecture
+
+This repository uses a modular agent architecture optimized for free-tier AI models (Codex, Copilot, OpenRouter Free):
+
+* **Root `AGENTS.md`** (~1,187 tokens) — Global rules always loaded
+* **Domain `AGENTS.md` files** — Expert knowledge per domain, loaded only when relevant:
+  - [`Formatter/AGENTS.md`](Formatter/AGENTS.md)
+  - [`SEL/AGENTS.md`](SEL/AGENTS.md)
+  - [`CSS Skins/AGENTS.md`](CSS%20Skins/AGENTS.md)
+  - [`mpvconf/AGENTS.md`](mpvconf/AGENTS.md)
+* **`.github/instructions/*.instructions.md`** with `applyTo` — Domain rules inject only for matching files, saving ~50% tokens
+* **`.github/scripts/`** — Validation scripts (`validate-all.ps1`, `validate-formatters.ps1`, etc.)
+* **`.codex` + `.cursorrules`** — Tool-specific configs for Codex and Cursor
+
+See [Domain Routing Guide](.github/instructions/domain-routing.instructions.md) for how to engage expert agents selectively.
 
 ### 1. AIOStreams Formatter
 
