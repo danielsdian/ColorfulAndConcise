@@ -695,7 +695,7 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-page="item"] {
 
 body:has([data-ui="item-trailer"]) [data-page="item"] {
   background: transparent !important;
-  overflow: visible !important;
+  overflow: hidden !important;
 }
 
 body:has([data-ui="item-trailer"]) [data-page="item"] [data-ui="item-body"] {
@@ -706,18 +706,30 @@ body:has([data-ui="item-trailer"]) [data-page="item"] [data-ui="item-body"] {
   display: none;
 }
 
-[data-page="item"] [data-ui="item-backdrop"] {
-  left: 0 !important;
+html:is([data-nav="top"], [data-nav="tv-top"]) [data-page="item"] [data-ui="item-backdrop"] {
+  left: -2.5rem !important;
   right: 0 !important;
   top: 0 !important;
-  width: 100% !important;
+  width: calc(100% + 2.5rem) !important;
   aspect-ratio: 16 / 7.5 !important;
   height: auto !important;
   min-height: 17.5rem !important;
   max-height: 21.5rem !important;
   overflow: hidden !important;
+  border-radius: inherit !important;
   mask-image: none !important;
   -webkit-mask-image: none !important;
+}
+
+html:has([data-page="item"]) :is([data-ui="item-trailer"], [data-ui="trailer-preview-embed"]) {
+  top: 1.5rem !important;
+  left: 50% !important;
+  right: auto !important;
+  width: min(68rem, 100vw) !important;
+  height: min(21.5rem, max(17.5rem, 56.25vw)) !important;
+  transform: translateX(-50%) !important;
+  overflow: hidden !important;
+  border-radius: 0.75rem !important;
 }
 
 [data-page="item"] [data-ui="item-backdrop"] :is([data-ui="backdrop-frame"], img) {
@@ -771,6 +783,18 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-page="item"] [data-ui="item
 
   [data-page="item"] [data-ui="item-body"] {
     padding-inline: 1.25rem !important;
+  }
+
+  html:is([data-nav="top"], [data-nav="tv-top"]) [data-page="item"] [data-ui="item-backdrop"] {
+    left: 0 !important;
+    width: 100% !important;
+  }
+
+  html:has([data-page="item"]) :is([data-ui="item-trailer"], [data-ui="trailer-preview-embed"]) {
+    top: 4.25rem !important;
+    width: 100vw !important;
+    height: 17.5rem !important;
+    border-radius: 0 !important;
   }
 
   [data-ui="item-actions"] {
