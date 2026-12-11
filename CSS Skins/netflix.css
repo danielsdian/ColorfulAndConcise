@@ -753,9 +753,14 @@ body:has([data-ui="item-trailer"]) [data-page="item"] [data-ui="item-body"] {
   background: linear-gradient(180deg, transparent 0%, rgb(20 20 20 / 0.28) 38%, rgb(20 20 20 / 0.92) 78%, var(--nflx-surface) 100%) !important;
 }
 
-[data-page="item"] [data-ui="item-body"],
-[data-page="item"] [data-ui="item-header"] {
+[data-page="item"] [data-ui="item-body"] {
   padding-inline: 2.25rem !important;
+}
+
+html:is([data-nav="top"], [data-nav="tv-top"]) [data-page="item"] [data-ui="item-header"] {
+  align-items: flex-start !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
 }
 
 [data-page="item"] [data-ui="item-body"] {
@@ -782,8 +787,7 @@ body:has([data-ui="item-trailer"]) [data-page="item"] [data-ui="item-body"] {
     padding-top: 4.25rem !important;
   }
 
-  [data-page="item"] [data-ui="item-body"],
-  [data-page="item"] [data-ui="item-header"] {
+  [data-page="item"] [data-ui="item-body"] {
     padding-inline: 1.25rem !important;
   }
 
