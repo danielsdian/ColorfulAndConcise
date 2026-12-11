@@ -281,14 +281,6 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
   border-radius: 4px !important;
 }
 
-[data-ui="top-tabs-end"]::after {
-  content: "â–¾";
-  font-size: 0.75rem;
-  color: #ffffff;
-  margin-left: -0.25rem;
-  pointer-events: none;
-}
-
 /* ==========================================================================
    05. Pills, Menus & Shared Popovers
    ========================================================================== */
