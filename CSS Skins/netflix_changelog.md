@@ -1,3 +1,7 @@
+## 1.0.9
+
+- Update netflix.css.
+
 ## 1.0.8
 
 - Fixed Player and Hero.
