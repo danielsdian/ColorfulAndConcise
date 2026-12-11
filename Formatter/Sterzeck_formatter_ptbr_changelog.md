@@ -1,3 +1,7 @@
+## 1.1.0
+
+- Initial release of PT-BR formatter and SEL rankings.
+
 ## 1.0.0
 
 - Lançamento inicial da edição em Português (PT-BR) na AIOStreams Community.
