@@ -96,7 +96,7 @@ Each skin is tuned for a specific AIOStreams app palette and catalog card shape.
 * **Catalog shape:** match the primary shape in the table — **Landscape** for Netflix on desktop, **Poster** for Netflix on mobile and for Apple TV. The skins also style the secondary shape, but artwork cropping and row density follow the primary reference.
 * **Navigation:** set **Settings → Interface → Navigation → On wide screens** to **Top tabs**, then **Top bar** to **Bar** for every skin.
 
-When a new skin is added, extend this table with its palette, catalog shape, and navigation instead of guessing — and mirror the same row in `AGENTS.md` §4.
+When a new skin is added, extend this table with its palette, catalog shape, and navigation instead of guessing ? and mirror the same row in [`CSS Skins/AGENTS.md`](CSS%20Skins/AGENTS.md).
 
 ---
 

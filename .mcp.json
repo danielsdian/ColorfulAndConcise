@@ -9,7 +9,7 @@
         "--browser",
         "msedge",
         "--user-data-dir",
-        "C:\\Users\\danie\\.playwright-mcp-profile"
+        "${userHome}\\.playwright-mcp-profile"
       ]
     }
   }

@@ -1,0 +1,38 @@
+# CSS Skins Instructions
+
+These rules apply to all files in this directory.
+
+### CSS Skin Compatibility Matrix (all skins)
+
+Every skin must record its recommended app palette and catalog card shape here and in the README "CSS Skin Compatibility Guide" — do not leave users guessing.
+
+| Skin | App palette | Catalog shape | Navigation |
+| :---- | :---- | :---- | :---- |
+| Netflix (`netflix.css`) | Crimson preset `#E50914` on `#141414`, surfaces `#181818`/`#232323` | Landscape on desktop (wide, 16:9); Poster on mobile (2:3) | Top tabs, Top bar: Bar |
+| Apple TV (`apple-tv.css`) | Custom, no preset: Accent `#1f1f1f`, Background `#050a0d` | Poster primary (2:3, generous radius); Landscape secondary (wide, 3:2) | Top tabs, Top bar: Bar |
+| Future skins (Prime Video, HBO/Max, …) | Record the exact preset or custom Accent/Background hex values used for validation | Record the primary shape from the service references (poster vs. landscape) plus any secondary shape | Top tabs, Top bar: Bar unless the service differs |
+
+When adding a skin: add its row to this matrix and to the README guide, state the palette/shape in the CSS header comment, and validate live with that exact combination (see §5/§6).
+
+### Netflix CSS Skin (`CSS Skins/netflix.css`)
+- **Goal: emulate the real Netflix UI as faithfully as possible** — palette (`#141414` background, `#181818/#232323` surfaces, `#E50914` red), typography, hero, rows/cards, title page, player/OSD, and dialogs should match Netflix's look and behavior, not merely "look dark". When in doubt, compare against Netflix itself and prefer the Netflix-faithful choice over a generic dark theme.
+- Design targets AIOStreams / SELection with **`top-tabs`** navigation (Top bar style: **Bar**) and a dark **Crimson (`#E50914`)** palette.
+- **Recommended setup:** Crimson preset palette + **Landscape** catalogs on desktop (wide 16:9 cards) and **Poster** catalogs on mobile (2:3 cards) — see the compatibility matrix above.
+- Verify selector specificity and avoid clipping interactive controls on both desktop and mobile viewports.
+- Preserve the app's native profile/menu indicator. Do not add synthetic symbols with `::before`/`::after` to `[data-ui="top-tabs-end"]`; verify any Unicode text in the CSS remains valid UTF-8 to avoid mojibake.
+- Keep Netflix Sans to one embedded Regular (400) Base64 `@font-face` so `CSS Skins/netflix.css` remains below the AIOStreams Community upload limit of **262,144 bytes**. Let the browser synthesize heavier weights, keep `--nflx-font` pointed at `"Netflix Sans"`, and do not add filesystem font URLs or duplicate font faces.
+- Only add or replace embedded font files when the license explicitly permits web embedding and redistribution with this repository. Preserve the licensed source files/terms when available. Do not embed `NetflixSans-Icon.ttf`, change `[data-ui="brand-logo"]`, or otherwise replace the original AIOStreams logo with Netflix branding.
+- Backdrops fill the hero or title card edge-to-edge and clip to its rounded corners. Show the static artwork first, then keep the autoplay trailer inside that same media area when it replaces the artwork; do not let a title trailer cover the whole page.
+- When reviewing typography changes, inject the CSS in Edge and verify that `document.fonts` loads the embedded 400 face and the computed page font uses `"Netflix Sans"`. Compare typography and wrapping against the Netflix references on desktop and mobile.
+- Before live validation in SELection (see §6), open Settings → Interface → Navigation and set **On wide screens** to **Top tabs**, then **Top bar** to **Bar**. The Top bar choice appears after selecting Top tabs. This preference is kept on the device, so use the designated test browser/profile and avoid changing the maintainer's normal profile when possible.
+- Validate changes live in the SELection web app before considering them done.
+- **Visual comparison:** reference screenshots of the real Netflix UI live in `CSS Skins/References/Netflix/`. When validating, capture SELection screenshots (skin injected, saved under `%TEMP%` per §5) and compare them side-by-side with those references — palette, hero treatment, card shape/radius, typography, spacing, and player/OSD. Report concrete divergences (e.g. hero corner radius, button shape) rather than a generic "looks close".
+
+### Apple TV CSS Skin (`CSS Skins/apple-tv.css`)
+- Emulate the saved Apple TV references in `CSS Skins/References/Apple TV/`: charcoal `#1f1f1f` page surfaces, a black top bar with centered navigation and an outlined `Buscar` field, white accents, a full-width featured backdrop, and generously rounded catalog cards. Preserve the app's native settings and profile actions.
+- **Recommended setup:** custom theme with no preset — Accent `#1f1f1f`, Background `#050a0d` (Settings → Theme) — plus **Poster** catalogs as the primary shape (2:3 cards, generous radius); Landscape (wide 3:2) is secondary — see the compatibility matrix above.
+- Use the platform system font stack. Do not add embedded fonts or other third-party assets unless their licenses explicitly allow web embedding and redistribution.
+- Keep the original AIOStreams brand and all playback controls. Preserve wide-card metadata such as progress and episode details.
+- For live review, open the maintainer-provided SELection test URL in Edge with the persistent test profile at `%USERPROFILE%\.playwright-mcp-profile`; don't put the private server URL or login credentials in CSS or committed docs. If the profile's session has expired, authenticate in the browser and keep the credentials out of scripts and files.
+- Set **On wide screens** to **Top tabs** and **Top bar** to **Bar** in that test profile. Inject the local stylesheet only for the review; after client-side navigation settles, inject it again if the app replaced the page's style element. Never save the test CSS to the account.
+- Compare the home hero and scrolled catalog rows at desktop (`1920x1080`) and mobile (`390x844`); check that title artwork, logos, actions, and navigation stay inside the viewport. Compare the title page and player/OSD against their Apple TV references as well. Use a safe test stream for player review when available; otherwise, play real content only with maintainer authorization. If no compatible stream is available, report the player as unvalidated. Save review screenshots only under `%TEMP%`; keep only intentional references in `CSS Skins/References/Apple TV/`.

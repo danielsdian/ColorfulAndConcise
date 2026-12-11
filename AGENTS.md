@@ -36,57 +36,17 @@ This file defines architecture rules, conventions, and guardrails for AI coding 
 ## 4. Domain-Specific Rules
 
 ### AIOStreams Formatters (`Sterzeck_formatter*.json`)
+
 - Preserve AIOStreams expression syntax (`{tools.removeLine}`, optional groups `{? ?}`, array modifiers `::pluck`, `::where`, `::unique`, `::lsort`).
 - Keep structural and feature parity between English (`Sterzeck_formatter.json`) and Brazilian Portuguese (`Sterzeck_formatter_ptbr.json`) whenever adding or modifying tags.
 - Ensure valid UTF-8 JSON with 2-space indentation and zero duplicate keys (enforced by `.github/workflows/validate.yml`).
 
 ### PT-BR Release Group Rankings (`trash-guides-ptbr.json`)
-- Maintain the 3-tier scoring hierarchy:
-  - **Tier 1 (`10000`):** Curated Brazilian P2P/private tracker groups, dual-audio encoders, and PT-BR anime fansubs.
-  - **Tier 2 (`5000`):** Trusted international/multi-language release groups with reliable PT-BR support.
-  - **Tier 3 (`1000`):** Common public web re-encodes kept as fallback.
+
+- Maintain the 3-tier scoring hierarchy: Tier 1 (`10000`) for curated Brazilian P2P/private tracker groups, dual-audio encoders, and PT-BR anime fansubs; Tier 2 (`5000`) for trusted international/multi-language groups with reliable PT-BR support; Tier 3 (`1000`) for common public web re-encodes kept as fallback.
 - Anchor regex patterns carefully so release group tags do not falsely match movie/show titles.
 
-### CSS Skin Compatibility Matrix (all skins)
-
-Every skin must record its recommended app palette and catalog card shape here and in the README "CSS Skin Compatibility Guide" — do not leave users guessing.
-
-| Skin | App palette | Catalog shape | Navigation |
-| :---- | :---- | :---- | :---- |
-| Netflix (`netflix.css`) | Crimson preset `#E50914` on `#141414`, surfaces `#181818`/`#232323` | Landscape on desktop (wide, 16:9); Poster on mobile (2:3) | Top tabs, Top bar: Bar |
-| Apple TV (`apple-tv.css`) | Custom, no preset: Accent `#1f1f1f`, Background `#050a0d` | Poster primary (2:3, generous radius); Landscape secondary (wide, 3:2) | Top tabs, Top bar: Bar |
-| Future skins (Prime Video, HBO/Max, …) | Record the exact preset or custom Accent/Background hex values used for validation | Record the primary shape from the service references (poster vs. landscape) plus any secondary shape | Top tabs, Top bar: Bar unless the service differs |
-
-When adding a skin: add its row to this matrix and to the README guide, state the palette/shape in the CSS header comment, and validate live with that exact combination (see §5/§6).
-
-### Netflix CSS Skin (`CSS Skins/netflix.css`)
-- **Goal: emulate the real Netflix UI as faithfully as possible** — palette (`#141414` background, `#181818/#232323` surfaces, `#E50914` red), typography, hero, rows/cards, title page, player/OSD, and dialogs should match Netflix's look and behavior, not merely "look dark". When in doubt, compare against Netflix itself and prefer the Netflix-faithful choice over a generic dark theme.
-- Design targets AIOStreams / SELection with **`top-tabs`** navigation (Top bar style: **Bar**) and a dark **Crimson (`#E50914`)** palette.
-- **Recommended setup:** Crimson preset palette + **Landscape** catalogs on desktop (wide 16:9 cards) and **Poster** catalogs on mobile (2:3 cards) — see the compatibility matrix above.
-- Verify selector specificity and avoid clipping interactive controls on both desktop and mobile viewports.
-- Preserve the app's native profile/menu indicator. Do not add synthetic symbols with `::before`/`::after` to `[data-ui="top-tabs-end"]`; verify any Unicode text in the CSS remains valid UTF-8 to avoid mojibake.
-- Keep Netflix Sans to one embedded Regular (400) Base64 `@font-face` so `CSS Skins/netflix.css` remains below the AIOStreams Community upload limit of **262,144 bytes**. Let the browser synthesize heavier weights, keep `--nflx-font` pointed at `"Netflix Sans"`, and do not add filesystem font URLs or duplicate font faces.
-- Only add or replace embedded font files when the license explicitly permits web embedding and redistribution with this repository. Preserve the licensed source files/terms when available. Do not embed `NetflixSans-Icon.ttf`, change `[data-ui="brand-logo"]`, or otherwise replace the original AIOStreams logo with Netflix branding.
-- Backdrops fill the hero or title card edge-to-edge and clip to its rounded corners. Show the static artwork first, then keep the autoplay trailer inside that same media area when it replaces the artwork; do not let a title trailer cover the whole page.
-- When reviewing typography changes, inject the CSS in Edge and verify that `document.fonts` loads the embedded 400 face and the computed page font uses `"Netflix Sans"`. Compare typography and wrapping against the Netflix references on desktop and mobile.
-- Before live validation in SELection (see §6), open Settings → Interface → Navigation and set **On wide screens** to **Top tabs**, then **Top bar** to **Bar**. The Top bar choice appears after selecting Top tabs. This preference is kept on the device, so use the designated test browser/profile and avoid changing the maintainer's normal profile when possible.
-- Validate changes live in the SELection web app before considering them done.
-- **Visual comparison:** reference screenshots of the real Netflix UI live in `CSS Skins/References/Netflix/`. When validating, capture SELection screenshots (skin injected, saved under `%TEMP%` per §5) and compare them side-by-side with those references — palette, hero treatment, card shape/radius, typography, spacing, and player/OSD. Report concrete divergences (e.g. hero corner radius, button shape) rather than a generic "looks close".
-
-### Apple TV CSS Skin (`CSS Skins/apple-tv.css`)
-- Emulate the saved Apple TV references in `CSS Skins/References/Apple TV/`: charcoal `#1f1f1f` page surfaces, a black top bar with centered navigation and an outlined `Buscar` field, white accents, a full-width featured backdrop, and generously rounded catalog cards. Preserve the app's native settings and profile actions.
-- **Recommended setup:** custom theme with no preset — Accent `#1f1f1f`, Background `#050a0d` (Settings → Theme) — plus **Poster** catalogs as the primary shape (2:3 cards, generous radius); Landscape (wide 3:2) is secondary — see the compatibility matrix above.
-- Use the platform system font stack. Do not add embedded fonts or other third-party assets unless their licenses explicitly allow web embedding and redistribution.
-- Keep the original AIOStreams brand and all playback controls. Preserve wide-card metadata such as progress and episode details.
-- For live review, open the maintainer-provided SELection test URL in Edge with the persistent test profile at `C:\Users\danie\.playwright-mcp-profile`; don't put the private server URL or login credentials in CSS or committed docs. If the profile's session has expired, authenticate in the browser and keep the credentials out of scripts and files.
-- Set **On wide screens** to **Top tabs** and **Top bar** to **Bar** in that test profile. Inject the local stylesheet only for the review; after client-side navigation settles, inject it again if the app replaced the page's style element. Never save the test CSS to the account.
-- Compare the home hero and scrolled catalog rows at desktop (`1920x1080`) and mobile (`390x844`); check that title artwork, logos, actions, and navigation stay inside the viewport. Compare the title page and player/OSD against their Apple TV references as well. Use a safe test stream for player review when available; otherwise, play real content only with maintainer authorization. If no compatible stream is available, report the player as unvalidated. Save review screenshots only under `%TEMP%`; keep only intentional references in `CSS Skins/References/Apple TV/`.
-
-### mpv / libmpv Profiles (`mpvconf/`)
-- Consult the official mpv manual (<https://mpv.io/manual/stable/>) before changing options, conditional profiles, or shaders (see §2) — do not guess option names or values.
-- **`mpvconf/alienware/`:** Tuned for dedicated GPU (`RTX 4070 8GB`, `vo=gpu-next`, `gpu-api=d3d11`), custom GLSL shader chain (`01_CfL_Prediction.glsl` → `02_FSRCNNX_x2_16-0-4-1.glsl` → `03_SSimDownscaler.glsl`), multi-display conditional profiles, and `scripts/auto-shader-fallback.lua`.
-- **`mpvconf/lenovo/`:** Keep lightweight for integrated graphics without heavy neural shader overhead.
-- All `.lua` scripts must compile cleanly under **Lua 5.4** (`luac -p`).
+For files under `CSS Skins/`, follow [`CSS Skins/AGENTS.md`](CSS%20Skins/AGENTS.md) and `.github/instructions/css-skins.instructions.md`. For files under `mpvconf/`, follow [`mpvconf/AGENTS.md`](mpvconf/AGENTS.md) and `.github/instructions/mpvconf.instructions.md`.
 
 ## 5. VS Code Setup — OpenRouter Free Auto-Router & Test Prerequisites
 
@@ -95,14 +55,16 @@ When adding a skin: add its row to this matrix and to the README guide, state th
 ### OpenRouter Free Auto-Router (`openrouter/free`)
 
 - The free auto-router model is **`openrouter/free`** on OpenRouter's OpenAI-compatible API: `POST https://openrouter.ai/api/v1/chat/completions` with header `Authorization: Bearer $OPENROUTER_API_KEY`. Model page: <https://openrouter.ai/openrouter/free>; create a key at <https://openrouter.ai/settings/keys>. Never commit the key — keep it in the environment variable `OPENROUTER_API_KEY` (user/machine scope) or in VS Code's secret storage.
-- **VS Code (Copilot Chat custom endpoint):** open the model picker in Copilot Chat → **Manage Models… / Configure Custom Endpoint** (customendpoint provider) → set the endpoint to `https://openrouter.ai/api/v1` and the model id to `openrouter/free`, then select it as the chat model. Equivalent manual config (User `settings.json`, not committed): `"chat.customEndpoint": { "openrouter": { "url": "https://openrouter.ai/api/v1", "apiKey": "${env:OPENROUTER_API_KEY}", "models": ["openrouter/free"] } }` — exact key names vary by VS Code/Copilot version; prefer the model-picker UI and verify with a test prompt. Do not hard-code keys in workspace `.vscode/settings.json`.
-- Notes: `openrouter/free` routes each request to an available free model (no fixed model, no own price); expect variable latency/quality and possible `429` rate limits — retry with backoff. It is not available via EU in-region routing.
+- **VS Code BYOK:** configure the provider through **Chat: Manage Language Models** / **Manage Models** and the Custom Endpoint flow. Current VS Code versions store model definitions in the user `chatLanguageModels.json`; the exact UI and file location can vary by version. Keep keys in VS Code secret storage or `OPENROUTER_API_KEY`, never workspace settings.
+- **Agent tool use:** `toolCalling: true` is needed in the model definition, and the selected model/provider must support it. `openrouter/free` can route according to requested capabilities, including tool calling, but the selected model may vary. For reliable autonomous tasks, use a fixed model with confirmed tool support; use Ask/Edit when tool calling is unavailable.
+- **Free-model fallback:** not every model the `openrouter/free` router picks supports function calling, so Agent mode (file edits, Playwright MCP) can silently degrade. When Agent mode misbehaves, switch to **Ask/Edit** with `openrouter/free`, or pin a free model with confirmed tool support (e.g. via BYOK on Google AI Studio or Groq) for autonomous tasks.
+- Notes: `openrouter/free` routes each request to an available free model (no fixed model, no own price); expect variable latency/quality and possible `429` rate limits — retry with backoff. 
 
 ### Prerequisites for live UI tests (Playwright + Edge)
 
-- **Microsoft Edge** must be installed (this machine: `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`). Chrome is **not** required — the Playwright MCP is configured for Edge in [`.mcp.json`](./.mcp.json) (`--browser msedge`); without that flag it looks for Chrome and fails. If Edge is missing, install it before running browser tests.
+- **Microsoft Edge** must be installed (default path: `%ProgramFiles(x86)%\Microsoft\Edge\Application\msedge.exe`). Chrome is **not** required — the Playwright MCP is configured for Edge in [`.mcp.json`](./.mcp.json) (`--browser msedge`); without that flag it looks for Chrome and fails. If Edge is missing, install it before running browser tests.
 - **Node.js LTS + npm** (for `npx playwright` / `@playwright/mcp`): verify with `node --version` and `npm --version`. If missing, install Node.js LTS from <https://nodejs.org/>.
-- **Playwright MCP server:** declared in [`.mcp.json`](./.mcp.json) (`npx -y @playwright/mcp@latest --browser msedge --user-data-dir C:\Users\danie\.playwright-mcp-profile`). The persistent profile keeps the Authelia/Jellyfin login between runs — do not delete it casually. After editing `.mcp.json`, restart the MCP server / reload the window for the change to take effect.
+- **Playwright MCP server:** declared in [`.mcp.json`](./.mcp.json) (`npx -y @playwright/mcp@latest --browser msedge --user-data-dir ${userHome}\.playwright-mcp-profile`). The persistent profile keeps the Authelia/Jellyfin login between runs — do not delete it casually. After editing `.mcp.json`, restart the MCP server / reload the window for the change to take effect.
 - **Playwright npm package (ad-hoc scripts):** `npm install --no-save playwright` in the repo root, run the script, then remove `node_modules/`, `package-lock.json`, and the temp script. Use `channel: 'msedge'` with `launchPersistentContext` and the same profile dir above; do **not** run `npx playwright install chrome` (no admin rights needed for Edge).
 - **VS Code extensions:** recommended in [`.vscode/extensions.json`](./.vscode/extensions.json). Install any missing recommendation before lint/test work. Classification for this repo:
   - **Required:** `EditorConfig.EditorConfig` (enforces `.editorconfig`: UTF-8/LF/2-space, 4-space Lua), `DavidAnson.vscode-markdownlint` (13 `.md` files; CI checks links), `redhat.vscode-yaml` (8 workflow YAML files), `sumneko.lua` (Lua 5.4 + `mp` global for `mpvconf/**/*.lua`), `ms-playwright.playwright` (live SELection/CSS tests on Edge).
