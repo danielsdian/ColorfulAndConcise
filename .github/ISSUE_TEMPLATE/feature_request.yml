@@ -11,7 +11,8 @@ body:
       options:
         - New PT-BR Release Group (trash-guides-ptbr.json)
         - Formatter Layout or Regex (EN / PT-BR)
-        - CSS Skin Improvement (CSS Skins/netflix.css)
+        - CSS Skin Improvement - Netflix (CSS Skins/netflix.css)
+        - CSS Skin Improvement - Apple TV (CSS Skins/apple-tv.css)
         - mpv Configuration / Lua Script / Shader
         - Other
     validations:

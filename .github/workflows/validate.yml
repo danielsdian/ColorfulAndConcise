@@ -160,7 +160,7 @@ jobs:
 
       - name: Validate CSS Skins
         run: |
-          npm install --no-save --prefix /tmp css-tree
+          npm install --no-save --prefix /tmp css-tree@3.1.0
           NODE_PATH=/tmp/node_modules node <<'EOF'
           const fs = require("fs");
           const path = require("path");
@@ -184,6 +184,28 @@ jobs:
             } catch (err) {
               console.error(`ERROR in ${fullPath}: ${err.message}`);
               errors++;
+            }
+          }
+
+          // Netflix skin constraints (AGENTS.md §4): stay below the AIOStreams
+          // Community upload limit and keep a single embedded Regular @font-face.
+          const netflixPath = path.join(cssDir, "netflix.css");
+          if (fs.existsSync(netflixPath)) {
+            const netflixContent = fs.readFileSync(netflixPath, "utf8");
+            const netflixBytes = Buffer.byteLength(netflixContent, "utf8");
+            const limit = 262144;
+            if (netflixBytes > limit) {
+              console.error(`ERROR in ${netflixPath}: ${netflixBytes} bytes exceeds the ${limit}-byte AIOStreams Community upload limit`);
+              errors++;
+            } else {
+              console.log(`OK: ${netflixPath} is ${netflixBytes}/${limit} bytes`);
+            }
+            const fontFaceCount = (netflixContent.match(/@font-face/g) || []).length;
+            if (fontFaceCount !== 1) {
+              console.error(`ERROR in ${netflixPath}: expected exactly 1 @font-face block, found ${fontFaceCount}`);
+              errors++;
+            } else {
+              console.log(`OK: ${netflixPath} has exactly 1 @font-face block`);
             }
           }
 

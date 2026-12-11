@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       before_sha:
-        description: "Optional starting commit SHA for recovering missed changelog entries"
+        description: "Optional starting commit SHA for recovering missed changelog entries (e.g., abc1234)"
         required: false
         type: string
   push:
@@ -15,6 +15,7 @@ on:
       - 'Sterzeck_formatter_ptbr.json'
       - 'trash-guides-ptbr.json'
       - 'CSS Skins/netflix.css'
+      - 'CSS Skins/apple-tv.css'
 
 permissions:
   contents: write
@@ -44,6 +45,7 @@ jobs:
               "Sterzeck_formatter_ptbr.json": "Sterzeck_formatter_ptbr_changelog.md",
               "trash-guides-ptbr.json": "trash-guides-ptbr_changelog.md",
               "CSS Skins/netflix.css": "CSS Skins/netflix_changelog.md",
+              "CSS Skins/apple-tv.css": "CSS Skins/apple-tv_changelog.md",
           }
 
           before = os.environ.get("BEFORE_SHA", "")
@@ -51,7 +53,7 @@ jobs:
           rev_range = f"{before}..{after}" if before and set(before) != {"0"} else f"{after}~1..{after}"
 
           for target_file, md_file in TARGETS.items():
-              if not os.path.exists(md_file):
+              if not os.path.exists(md_file) and target_file != "CSS Skins/apple-tv.css":
                   continue
 
               log_output = subprocess.check_output(
@@ -67,8 +69,11 @@ jobs:
               if not commits:
                   continue
 
-              with open(md_file, "r", encoding="utf-8") as f:
-                  content = f.read().lstrip()
+              if os.path.exists(md_file):
+                  with open(md_file, "r", encoding="utf-8") as f:
+                      content = f.read().lstrip()
+              else:
+                  content = ""
 
               match = re.search(r"^##\s+(\d+)\.(\d+)\.(\d+)", content, re.MULTILINE)
               if match:
@@ -118,6 +123,6 @@ jobs:
           token: ${{ secrets.CHANGELOG_APP_TOKEN }}
           branch: automation/update-changelogs
           delete-branch: true
-          title: "docs(changelog): atualiza changelogs automaticamente"
-          commit-message: "docs(changelog): atualiza changelogs automaticamente"
-          body: "Atualização automática dos changelogs gerados a partir das mudanças nos arquivos ativos."
+          title: "docs(changelog): automatically updates changelogs"
+          commit-message: "docs(changelog): automatically updates changelogs"
+          body: "Automatic changelog updates generated from changes to active files."

@@ -13,6 +13,7 @@ body:
         - AIOStreams Formatter - PT-BR (Sterzeck_formatter_ptbr.json)
         - TRaSH Guides PT-BR Rankings (trash-guides-ptbr.json)
         - CSS Skin - Netflix (CSS Skins/netflix.css)
+        - CSS Skin - Apple TV (CSS Skins/apple-tv.css)
         - mpv Configuration / Shaders / Lua (mpvconf/)
         - Other / Documentation
     validations:

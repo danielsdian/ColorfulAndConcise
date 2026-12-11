@@ -40,7 +40,13 @@ local function is_high_fps()
     if type(estimated_fps) ~= "number" then
         estimated_fps = 24
     end
-    return math.max(container_fps or 24, estimated_fps) >= 48
+    local fps = math.max(container_fps or 24, estimated_fps)
+    -- Hysteresis: enter high_fps at >=48, exit only below 46 to avoid tier flapping
+    -- when the estimated FPS hovers around the threshold.
+    if current_tier == "high_fps" then
+        return fps >= 46
+    end
+    return fps >= 48
 end
 
 local function reset_drop_counter()

@@ -16,6 +16,7 @@ From decluttering stream metadata, styling web player interfaces, and ranking Br
 | `Sterzeck_formatter_ptbr.json` | Custom AIOStreams stream formatter localized for **Brazilian Portuguese (PT-BR)** ([Changelog](Sterzeck_formatter_ptbr_changelog.md)). |
 | `trash-guides-ptbr.json` | Tiered **Ranked Stream Expressions** prioritizing PT-BR release groups, dual-audio encodes, and fansubs ([Changelog](trash-guides-ptbr_changelog.md)). |
 | `CSS Skins/netflix.css` | Netflix-inspired dark **Crimson** CSS skin for AIOStreams / SELection ([Changelog](CSS%20Skins/netflix_changelog.md)). |
+| `CSS Skins/apple-tv.css` | Apple TV-inspired charcoal CSS skin for AIOStreams / SELection. |
 | `mpvconf/alienware/` | Dedicated GPU (`RTX 4070 8GB`) `mpv` / `libmpv` configuration with GLSL shaders, conditional display profiles, and Lua frame-drop supervisor. |
 | `mpvconf/lenovo/` | Lightweight `mpv.conf` profile tuned for laptops with integrated graphics. |
 | `LICENSE` | MIT License. |
@@ -42,7 +43,16 @@ Custom dark theme (`CSS Skins/netflix.css`) designed for **AIOStreams / SELectio
 * **Full-Bleed Hero & Title Artwork:** Artwork fills the rounded hero or title card. When available, the trailer replaces the artwork inside that same area.
 * **Player Styling:** Adds a red timeline, centered title and episode details, clean OSD controls, and unboxed subtitles where the web player supports CSS subtitles.
 
-### 3. PT-BR Release Group Rankings
+### 3. Apple TV-Inspired CSS Skin
+
+Custom dark theme (`CSS Skins/apple-tv.css`) designed for **AIOStreams / SELection**:
+
+* **Apple TV Palette:** Uses charcoal page surfaces, a black glass navigation bar, bright white controls, and the system font stack.
+* **Full-Bleed Featured Artwork:** Gives the home hero and title backdrops an edge-to-edge presentation.
+* **Rounded Catalog Cards:** Uses generous image corners and wide rows inspired by the Apple TV catalog.
+* **Player Styling:** Keeps the OSD minimal with white playback accents and rounded actions.
+
+### 4. PT-BR Release Group Rankings
 
 Curated **Ranked Stream Expressions** (`trash-guides-ptbr.json`) adapted from [marcosviniciusi/trash-guides-ptbr](https://github.com/marcosviniciusi/trash-guides-ptbr) and expanded with community indexer data, designed to elevate high-quality Brazilian Portuguese releases and fansubs over low-bitrate web re-encodes:
 
@@ -50,7 +60,7 @@ Curated **Ranked Stream Expressions** (`trash-guides-ptbr.json`) adapted from [m
 * **Tier 2 (`Score: 5000`):** Trusted international and multi-language release groups with reliable PT-BR or multi-subtitle support (`ToonsHub`, `Yatogam1`, `Tsundere-Raws`, `Erai-raws`, `SubsPlease`, `EMBER`, `Judas`, `ASW`, `VARYG`).
 * **Tier 3 (`Score: 1000`):** Common public web re-encodes (`BLudV`, `Wolverdon`, `LaPumia`, `Comando`, `Brazukas`, `StarckFilmes`, etc.), kept accessible as a fallback without outranking higher-tier sources.
 
-### 4. Hardware-Adaptive mpv / libmpv Pipeline
+### 5. Hardware-Adaptive mpv / libmpv Pipeline
 
 Complete `mpv` configuration profiles tailored for **AIOStreams Desktop** (`0.26.1+` / `libmpv` + `mpv 0.42.0-dev`):
 
@@ -61,8 +71,11 @@ Complete `mpv` configuration profiles tailored for **AIOStreams Desktop** (`0.26
 * **`mpvconf/lenovo/` (Integrated GPU / Lightweight):**
   * Streamlined `mpv.conf` tuned for lower-power laptops without heavy neural shader overhead.
 * **Third-Party GLSL Shader Credits (`mpvconf/alienware/shaders/`):**
-  * `02_ArtCNN_C4F32.glsl` (and `02_ArtCNN_C4F16.glsl`) — ArtCNN upscaling shaders by **Joao Chrisostomo & Kacper Michajłow**, distributed under the MIT License (see the header of each shader file for the full license text).
-  * `02_FSRCNNX_x2_16-0-4-1.glsl` — FSRCNNX neural upscaling shader by **igv** (Copyright © 2017–2021), distributed under the GNU Lesser General Public License v3.0 (see the header of the shader file for the full license text).
+  * `01_CfL_Prediction.glsl` — Chroma-from-Luma prediction shader by **Artoriuz** ([Artoriuz/glsl-chroma-from-luma-prediction](https://github.com/Artoriuz/glsl-chroma-from-luma-prediction)).
+  * `02_ArtCNN_C4F32.glsl` (and `02_ArtCNN_C4F16.glsl`) — ArtCNN upscaling shaders by **Artoriuz** ([Artoriuz/ArtCNN](https://github.com/Artoriuz/ArtCNN)), distributed under the MIT License (see the header of each shader file for the full license text).
+  * `02_FSRCNNX_x2_16-0-4-1.glsl` — FSRCNNX neural upscaling shader by **igv** ([igv/FSRCNN-TensorFlow](https://github.com/igv/FSRCNN-TensorFlow)), distributed under the GNU Lesser General Public License v3.0 (see the header of the shader file for the full license text).
+  * `02_SGSR.glsl` — Qualcomm Snapdragon Game Super Resolution (GSR) v1 for mpv by **agyild** ([agyild's Gist](https://gist.github.com/agyild/7715b6b1f38427839d58f80884902cab)).
+  * `03_SSimDownscaler.glsl` — SSimDownscaler perceptual downscaling shader from **iwalton3/default-shader-pack** ([SSimDownscaler.glsl](https://github.com/iwalton3/default-shader-pack/blob/master/shaders/SSimDownscaler.glsl)).
 
 ---
 
@@ -108,7 +121,19 @@ https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/CSS%20Skin
 3. For the closest match, open **Settings → Interface → Navigation**, set **On wide screens** to **Top tabs**, then set **Top bar** to **Bar**. Choose the **Crimson** palette. Landscape rows fit the design best, though poster layouts also work.
 4. When a linked Community update is available, click **Update** on the theme page.
 
-### 3. PT-BR Ranked Stream Expressions
+### 3. Apple TV CSS Skin
+
+In **AIOStreams**, open **Settings → Theme → CSS from the community / URL** and add the stylesheet URL:
+
+```text
+https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/CSS%20Skins/apple-tv.css
+```
+
+1. If prompted, click **Keep** within 15 seconds. Add `?safe` to the URL to bypass the confirmation.
+2. For the closest match, open **Settings → Interface → Navigation**, set **On wide screens** to **Top tabs**, then set **Top bar** to **Bar**.
+3. When a linked CSS update is available, click **Update** on the theme page.
+
+### 4. PT-BR Ranked Stream Expressions
 
 1. In **AIOStreams**, navigate to **Filters → Stream Expressions → Ranked Stream Expressions** (or **Synced URLs**).
 2. Search for **TRaSH Guides PT-BR (Release Groups)** on **AIOStreams Community** or add the raw GitHub URL below to keep the PT-BR release group rankings automatically synced:
@@ -119,9 +144,9 @@ https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/CSS%20Skin
 
 3. Ensure `Stream Expression Score` is enabled in your **Sorting** criteria, then save your configuration.
 
-### 4. mpv Configuration (AIOStreams Desktop)
+### 5. mpv Configuration (AIOStreams Desktop)
 
-1. Copy the files from `mpvconf/alienware/` (including `mpv.conf`, `input.conf`, `scripts/`, and `shaders/`) or `mpvconf/lenovo/` into your **AIOStreams Desktop** `mpv` configuration directory.
+1. Copy the files from `mpvconf/alienware/` (including `mpv.conf`, `input.conf`, `scripts/`, and `shaders/`) or `mpvconf/lenovo/` (including `mpv.conf`, `input.conf`, and `shaders/`) into your **AIOStreams Desktop** `mpv` configuration directory.
 2. In **AIOStreams Desktop Settings**, keep built-in **Super Resolution** and **Anime upscaling** disabled so they do not conflict with the custom GLSL shader chain.
 3. *(NVIDIA Control Panel)* Set **Monitor Technology = Fixed Refresh** for `aiostreams-desktop.exe` to prevent VRR brightness flicker during 24/25fps cinema playback.
 
@@ -147,7 +172,7 @@ https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/CSS%20Skin
 
 * **AIOStreams Expression Engine:** Combines `{tools.removeLine}`, optional groups (`{? ?}`), and array modifiers (`::pluck`, `::where`, `::unique`, `::lsort`) to keep stream cards compact across mobile and TV interfaces.
 * **Adaptive Lua Supervisor (`auto-shader-fallback.lua`):** Tracks `frame-drop-count` deltas outside `2.5s` seek/buffering grace windows, detects `≥48fps` streams via `estimated-vf-fps`, and syncs manual shader switches via `shader-baseline-updated` messages so user-selected chains (`Ctrl+Shift+1/2/3`) remain the active fallback baseline.
-* **Automated CI & Changelogs:** Pull Requests and pushes to `main` are automatically validated for JSON syntax, duplicate keys, and YAML structure via `.github/workflows/validate.yml`, while `*_changelog.md` files are maintained automatically by `.github/workflows/update-changelogs.yml`.
+* **Automated CI & Changelogs:** Pull Requests and pushes to `main` are automatically validated for JSON syntax, duplicate keys, and YAML structure via `.github/workflows/validate.yml`, while `*_changelog.md` files are maintained automatically by `.github/workflows/update-changelogs.yml`. The changelog workflow supports manual recovery via `workflow_dispatch` with an optional `before_sha` input (the commit immediately before the first missed source change) to include the full missed range.
 
 ---
 
@@ -155,7 +180,7 @@ https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/CSS%20Skin
 
 * [**marcosviniciusi/trash-guides-ptbr**](https://github.com/marcosviniciusi/trash-guides-ptbr)**:** Primary reference and source dataset for the Brazilian Portuguese release groups, encoders, and fansubs categorized in `trash-guides-ptbr.json`.
 * [**Viren070/AIOStreams**](https://github.com/Viren070/AIOStreams)**:** Core add-on platform, custom formatter engine, and Stream Expression syntax.
-* **GLSL shaders (`mpvconf/alienware/shaders/`):** `02_ArtCNN_C4F32.glsl` / `02_ArtCNN_C4F16.glsl` by Joao Chrisostomo & Kacper Michajłow (MIT License); `02_FSRCNNX_x2_16-0-4-1.glsl` by igv (GNU LGPL v3.0). Full copyright and license notices are preserved in each shader file header.
+* **GLSL shaders (`mpvconf/alienware/shaders/`):** `01_CfL_Prediction.glsl` by [Artoriuz](https://github.com/Artoriuz/glsl-chroma-from-luma-prediction); `02_ArtCNN_C4F32.glsl` / `02_ArtCNN_C4F16.glsl` by [Artoriuz/ArtCNN](https://github.com/Artoriuz/ArtCNN) (MIT License); `02_FSRCNNX_x2_16-0-4-1.glsl` by [igv/FSRCNN-TensorFlow](https://github.com/igv/FSRCNN-TensorFlow) (GNU LGPL v3.0); `02_SGSR.glsl` by [agyild](https://gist.github.com/agyild/7715b6b1f38427839d58f80884902cab) (Qualcomm Snapdragon GSR v1); `03_SSimDownscaler.glsl` from [iwalton3/default-shader-pack](https://github.com/iwalton3/default-shader-pack/blob/master/shaders/SSimDownscaler.glsl). Full copyright and license notices are preserved in each shader file header.
 
 ---
 
