@@ -15,8 +15,8 @@ From decluttering stream metadata, styling web player interfaces, and ranking Br
 | `Formatter/Sterzeck_formatter.json` | Custom AIOStreams stream formatter in **English** ([Changelog](Formatter/Sterzeck_formatter_changelog.md)). |
 | `Formatter/Sterzeck_formatter_ptbr.json` | Custom AIOStreams stream formatter localized for **Brazilian Portuguese (PT-BR)** ([Changelog](Formatter/Sterzeck_formatter_ptbr_changelog.md)). |
 | `SEL/trash-guides-ptbr.json` | Tiered **Ranked Stream Expressions** prioritizing PT-BR release groups, dual-audio encodes, and fansubs ([Changelog](SEL/trash-guides-ptbr_changelog.md)). |
-| `CSS Skins/netflix.css` | Netflix-inspired dark **Crimson** CSS skin for AIOStreams / SELection ([Changelog](CSS Skins/netflix_changelog.md)). |
-| `CSS Skins/apple-tv.css` | Apple TV-inspired charcoal CSS skin for AIOStreams / SELection ([Changelog](CSS Skins/apple-tv_changelog.md)). |
+| `CSS Skins/netflix.css` | Netflix-inspired dark **Crimson** CSS skin for AIOStreams / SELection ([Changelog](CSS%20Skins/netflix_changelog.md)). |
+| `CSS Skins/apple-tv.css` | Apple TV-inspired charcoal CSS skin for AIOStreams / SELection ([Changelog](CSS%20Skins/apple-tv_changelog.md)). |
 | `mpvconf/alienware/` | Dedicated GPU (`RTX 4070 8GB`) `mpv` / `libmpv` configuration with GLSL shaders, conditional display profiles, and Lua frame-drop supervisor. |
 | `mpvconf/lenovo/` | Lightweight `mpv.conf` profile tuned for laptops with integrated graphics. |
 | `LICENSE` | MIT License. |
