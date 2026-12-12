@@ -5,6 +5,10 @@ on:
     branches: [main]
   push:
     branches: [main]
+  schedule:
+    # Weekly external link check: Mondays 09:00 UTC (06:00 America/Sao_Paulo).
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -12,6 +16,8 @@ permissions:
 jobs:
   validate:
     name: Validate JSON & YAML
+    # Scheduled runs only re-check external links (job below).
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -61,6 +67,18 @@ jobs:
         if: ${{ !cancelled() }}
         run: python .github/scripts/validate.py mpv
 
-      - name: Validate Markdown links
+      - name: Validate local Markdown links
         if: ${{ !cancelled() }}
         run: python .github/scripts/validate.py links
+
+  external-links:
+    name: Check external Markdown links
+    # Network-dependent, so kept off push/PR to avoid flaky failures.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Validate external Markdown links
+        run: python3 .github/scripts/validate.py external-links

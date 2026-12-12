@@ -6,10 +6,13 @@ check that passes locally passes in CI (and vice versa).
 
 Usage (from anywhere inside the repository):
 
-    python .github/scripts/validate.py                  # every check
+    python .github/scripts/validate.py                  # same as CI on push/PR
     python .github/scripts/validate.py formatters sel   # only these checks
-    python .github/scripts/validate.py --offline        # skip external URLs
+    python .github/scripts/validate.py external-links   # same as the weekly CI job
     python .github/scripts/validate.py --list           # list the checks
+
+The default run is every offline check. `external-links` needs the network,
+so it only runs when named (CI runs it weekly and on workflow_dispatch).
 
 Optional tools: `node`/`npm` (CSS syntax via css-tree), `luac` 5.4 (Lua
 syntax) and PyYAML (`pip install -r .github/scripts/requirements.txt`).
@@ -317,7 +320,7 @@ def _css_tree_node_path() -> str | None:
 
 
 def check_css(r: Reporter, args) -> None:
-    """CSS skins: css-tree syntax, Netflix size limit, @font-face rules."""
+    """CSS skins: css-tree syntax, no Netflix Sans, Netflix size and @font-face."""
     skins = sorted((ROOT / "CSS Skins").glob("*.css"))
 
     node = shutil.which("node")
@@ -343,9 +346,17 @@ def check_css(r: Reporter, args) -> None:
         if result.returncode not in (0, 1):
             r.error(f"css-syntax.js failed: {result.stderr.strip()}")
 
+    # Netflix Sans (Netflix/Dalton Maag) has no redistribution license: no skin
+    # may declare it as a font-family (comments are ignored) or embed its icon font.
     for path in skins:
-        if "NetflixSans-Icon" in read_text(path):
+        content = read_text(path)
+        code = re.sub(r"/\*[\s\S]*?\*/", "", content)
+        if re.search(r"font-family\s*:[^;{}]*netflix[\s_-]*sans", code, re.IGNORECASE):
+            r.error("proprietary Netflix Sans must not be used or embedded; use the OFL-licensed Inter face", path)
+        elif "NetflixSans-Icon" in content:
             r.error("NetflixSans-Icon font must not be embedded", path)
+        else:
+            r.ok(f"{rel(path)} uses no proprietary Netflix Sans font")
 
     netflix = ROOT / "CSS Skins/netflix.css"
     if netflix.exists():
@@ -399,19 +410,20 @@ def check_mpv(r: Reporter, args) -> None:
             r.ok(f"{rel(path)} (HOOK/BIND/DESC + license header)")
 
 
-def check_links(r: Reporter, args) -> None:
-    """Markdown: local link targets exist; external URLs respond."""
-    before = r.errors
-    md_files = files_with_ext(".md")
-    link_re = re.compile(r"\[([^\[\]]*(?:\[[^\[\]]*\][^\[\]]*)*)\]\(([^)]+)\)")
-    # Allows balanced parentheses, e.g. .../2.1-mpv-configuration-(mpv.conf)
-    url_re = re.compile(r"https?://(?:[^\s<>()\"']|\([^\s<>()\"']*\))+")
-    fence_re = re.compile(r"```[\s\S]*?```|`[^`\n]*`")
-    external: set[str] = set()
+MD_LINK_RE = re.compile(r"\[([^\[\]]*(?:\[[^\[\]]*\][^\[\]]*)*)\]\(([^)]+)\)")
+# Allows balanced parentheses, e.g. .../2.1-mpv-configuration-(mpv.conf)
+MD_URL_RE = re.compile(r"https?://(?:[^\s<>()\"']|\([^\s<>()\"']*\))+")
+MD_CODE_RE = re.compile(r"```[\s\S]*?```|`[^`\n]*`")
 
+
+def scan_markdown() -> tuple[list[pathlib.Path], list[tuple[pathlib.Path, str]], set[str]]:
+    """Return (Markdown files, broken local links, external URLs)."""
+    md_files = files_with_ext(".md")
+    broken: list[tuple[pathlib.Path, str]] = []
+    external: set[str] = set()
     for md in md_files:
-        text = fence_re.sub("", read_text(md))
-        for match in link_re.finditer(text):
+        text = MD_CODE_RE.sub("", read_text(md))
+        for match in MD_LINK_RE.finditer(text):
             target = re.sub(r"""\s+["'].*$""", "", match.group(2).strip()).strip("<>")
             if not target or target.startswith(("mailto:", "#")):
                 continue
@@ -420,14 +432,24 @@ def check_links(r: Reporter, args) -> None:
                 continue
             file_part = target.split("#", 1)[0]
             if file_part and not (md.parent / urllib.parse.unquote(file_part)).resolve().exists():
-                r.error(f"broken local link '{target}'", md)
-        for match in url_re.finditer(text):
+                broken.append((md, target))
+        for match in MD_URL_RE.finditer(text):
             external.add(match.group(0).rstrip(".,;:"))
+    return md_files, broken, external
 
-    if args.offline:
-        if r.errors == before:
-            r.ok(f"Local links across {len(md_files)} Markdown files ({len(external)} external URLs skipped: --offline)")
-        return
+
+def check_links(r: Reporter, args) -> None:
+    """Markdown: every relative link points to an existing file (offline)."""
+    md_files, broken, external = scan_markdown()
+    for md, target in broken:
+        r.error(f"broken local link '{target}'", md)
+    if not broken:
+        r.ok(f"Local links across {len(md_files)} Markdown files ({len(external)} external URLs: see external-links)")
+
+
+def check_external_links(r: Reporter, args) -> None:
+    """Markdown: every external http(s) URL responds (network; weekly in CI)."""
+    md_files, _, external = scan_markdown()
 
     def probe(url):
         req = urllib.request.Request(url, headers={
@@ -441,9 +463,10 @@ def check_links(r: Reporter, args) -> None:
             if exc.code in (401, 403, 429):  # alive, but blocks bots / rate-limits
                 return url, exc.code, None
             return url, exc.code, str(exc)
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:  # noqa: BLE001 - report any network failure
             return url, None, str(exc)
 
+    before = r.errors
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
         for url, status, err in pool.map(probe, sorted(external)):
             if err:
@@ -451,7 +474,7 @@ def check_links(r: Reporter, args) -> None:
             else:
                 print(f"OK ({status}): {url}")
     if r.errors == before:
-        r.ok(f"Local and {len(external)} external links across {len(md_files)} Markdown files")
+        r.ok(f"{len(external)} external links across {len(md_files)} Markdown files")
 
 
 CHECKS: dict[str, Callable[[Reporter, argparse.Namespace], None]] = {
@@ -463,7 +486,10 @@ CHECKS: dict[str, Callable[[Reporter, argparse.Namespace], None]] = {
     "css": check_css,
     "mpv": check_mpv,
     "links": check_links,
+    "external-links": check_external_links,
 }
+# Network-dependent checks: run only when named (CI: weekly + workflow_dispatch).
+OPT_IN_CHECKS = {"external-links"}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -472,15 +498,18 @@ def main(argv: list[str] | None = None) -> int:
             stream.reconfigure(encoding="utf-8", errors="replace")
 
     parser = argparse.ArgumentParser(description="Validate ColorfulAndConcise files (CI and local).")
-    parser.add_argument("checks", nargs="*", metavar="CHECK", help=f"checks to run (default: all): {', '.join(CHECKS)}")
-    parser.add_argument("--offline", action="store_true", help="skip external URL checks in Markdown")
+    parser.add_argument(
+        "checks", nargs="*", metavar="CHECK",
+        help=f"checks to run (default: all except {', '.join(sorted(OPT_IN_CHECKS))}): {', '.join(CHECKS)}",
+    )
     parser.add_argument("--strict", action="store_true", help="treat missing tools as errors (default in CI)")
     parser.add_argument("--list", action="store_true", help="list available checks and exit")
     args = parser.parse_args(argv)
 
     if args.list:
         for name, fn in CHECKS.items():
-            print(f"{name:<11} {fn.__doc__.strip().splitlines()[0]}")
+            note = "  [only when named]" if name in OPT_IN_CHECKS else ""
+            print(f"{name:<15} {fn.__doc__.strip().splitlines()[0]}{note}")
         return 0
 
     unknown = [c for c in args.checks if c not in CHECKS]
@@ -489,7 +518,8 @@ def main(argv: list[str] | None = None) -> int:
 
     os.chdir(ROOT)
     reporter = Reporter(strict=args.strict or IN_CI)
-    for name in args.checks or list(CHECKS):
+    selected = args.checks or [name for name in CHECKS if name not in OPT_IN_CHECKS]
+    for name in selected:
         if IN_CI:
             print(f"::group::{name}")
         else:

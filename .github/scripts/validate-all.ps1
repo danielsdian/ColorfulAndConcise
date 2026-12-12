@@ -8,7 +8,7 @@ used by .github/workflows/validate.yml. All arguments are forwarded, e.g.:
 
   pwsh -File .\.github\scripts\validate-all.ps1
   pwsh -File .\.github\scripts\validate-all.ps1 formatters sel
-  pwsh -File .\.github\scripts\validate-all.ps1 --offline
+  pwsh -File .\.github\scripts\validate-all.ps1 external-links
   pwsh -File .\.github\scripts\validate-all.ps1 --list
 #>
 
