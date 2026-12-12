@@ -137,6 +137,19 @@ def test_css_ignores_netflix_sans_in_comments(repo, no_node):
     assert run(validate.check_css).errors == 0
 
 
+@pytest.mark.parametrize("snippet", [
+    "html { scroll-behavior: auto; }",
+    "/* IE behavior */",
+    "a { width: expression(1); }",
+    "a { -moz-binding: url(x.xml); }",
+    'a { background: url("javascript:x"); }',
+])
+def test_css_rejects_script_running_css_anywhere(repo, no_node, snippet):
+    write(repo, "CSS Skins/apple-tv.css", snippet + "\n")
+    write(repo, "CSS Skins/netflix.css", NETFLIX_OK)
+    assert run(validate.check_css).errors == 1
+
+
 def test_css_requires_exactly_one_font_face_in_netflix(repo, no_node):
     write(repo, "CSS Skins/netflix.css", NETFLIX_OK + '@font-face { font-family: "Inter"; }\n')
     assert run(validate.check_css).errors == 1

@@ -323,8 +323,11 @@ def _css_tree_node_path() -> str | None:
     return str(modules)
 
 
+LEGACY_SCRIPT_CSS = re.compile(r"behavior|expression\s*\(|-moz-binding|javascript:", re.IGNORECASE)
+
+
 def check_css(r: Reporter, args) -> None:
-    """CSS skins: css-tree syntax, no Netflix Sans, Netflix size and @font-face."""
+    """CSS skins: css-tree syntax, no Netflix Sans, no script-running CSS, Netflix size and @font-face."""
     skins = sorted((ROOT / "CSS Skins").glob("*.css"))
 
     node = shutil.which("node")
@@ -363,6 +366,16 @@ def check_css(r: Reporter, args) -> None:
             r.error("NetflixSans-Icon font must not be embedded", path)
         else:
             r.ok(f"{rel(path)} uses no proprietary Netflix Sans font")
+
+    # AIOStreams Community rejects an upload that contains a legacy
+    # script-running CSS feature, and its check matches the word anywhere:
+    # "scroll-behavior" or a comment saying "behavior" fails as "behavior".
+    for path in skins:
+        found = sorted({m.group(0).lower() for m in LEGACY_SCRIPT_CSS.finditer(read_text(path))})
+        if found:
+            r.error(f"AIOStreams Community rejects script-running CSS ({', '.join(found)}), even inside a longer name or a comment", path)
+        else:
+            r.ok(f"{rel(path)} has no script-running CSS (behavior, expression(), -moz-binding, javascript:)")
 
     netflix = ROOT / "CSS Skins/netflix.css"
     if netflix.exists():
