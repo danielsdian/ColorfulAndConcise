@@ -1,3 +1,7 @@
+## 1.1.1
+
+- Translate every AIOStreams language in the PT-BR formatter.
+
 ## 1.1.0
 
 - Initial release of PT-BR formatter and SEL rankings.
