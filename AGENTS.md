@@ -53,7 +53,7 @@ Claude Code, Codex and Cursor read these `AGENTS.md` files natively; Gemini CLI 
 
 Validate locally before committing with `python .github/scripts/validate.py` (Windows: `pwsh -File .\.github\scripts\validate-all.ps1`, a thin wrapper around it). With no arguments it runs every offline check, exactly like CI on push/PR. Run a subset with `python .github/scripts/validate.py formatters sel`, check external URLs (the weekly CI job) with `python .github/scripts/validate.py external-links`, and list the checks with `--list`. CI runs this same script, so do not add checks to `validate.yml` or to PowerShell — add them to `validate.py`.
 
-- Optional tools: Lua 5.4 (`luac`), Node.js/npm (CSS syntax via `css-tree`, auto-installed to the temp folder on first run), PyYAML and pytest (`pip install -r .github/scripts/requirements.txt`). Locally a missing tool only skips its check with a warning; CI installs all of them and treats a missing tool as an error.
+- Optional tools: Lua 5.4 (`luac`), Node.js/npm (CSS syntax via `css-tree`, auto-installed to the temp folder on first run), PyYAML and pytest (`pip install --require-hashes -r .github/scripts/requirements.txt`). That file is a hash-locked output: change versions in `.github/scripts/requirements.in` and regenerate it with the `uv pip compile` command in its header. Locally a missing tool only skips its check with a warning; CI installs all of them and treats a missing tool as an error.
 
 ## 5. Tools for AI Agents
 
