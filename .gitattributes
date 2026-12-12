@@ -19,3 +19,8 @@
 # third-party GLSL shaders out of the language stats.
 *_changelog.md linguist-generated=true
 mpvconf/**/*.glsl linguist-vendored=true
+
+# Linguist skips files under .github/ by default; count the validation and
+# changelog scripts so CodeQL default setup detects Python and scans them.
+.github/scripts/*.py linguist-detectable=true linguist-documentation=false
+.github/scripts/tests/*.py linguist-detectable=true linguist-documentation=false
