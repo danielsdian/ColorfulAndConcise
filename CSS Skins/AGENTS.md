@@ -20,7 +20,7 @@ When adding a skin: drop `<name>.css` at the top level of `CSS Skins/` — valid
 
 ## Accessibility (all skins)
 
-- Every skin ends its styles with the shared accessibility block: a visible `:focus-visible` outline on every control (catalog cards keep their own focus ring) and a `@media (prefers-reduced-motion: reduce)` block that stops transitions, animations, smooth scrolling, and hover/focus zooms. Keep it after the other rules so it wins (in `netflix.css` it closes section 11, before the font). Never add `outline: 0` or `outline: none` to a `:focus-visible` state, and add any new `transform` hover/focus effect to the reduced-motion block. See `ACCESSIBILITY.md`.
+- Every skin ends its styles with the shared accessibility block: a visible `:focus-visible` outline on every control (catalog cards keep their own focus ring) and a `@media (prefers-reduced-motion: reduce)` block that stops transitions, animations, and hover/focus zooms. Keep it after the other rules so it wins (in `netflix.css` it closes section 11, before the font). Never add `outline: 0` or `outline: none` to a `:focus-visible` state, and add any new `transform` hover/focus effect to the reduced-motion block. Never write the word `behavior` anywhere in a skin, not even in `scroll-behavior` or a comment: AIOStreams Community rejects the upload as script-running CSS (`validate.py css` enforces this, along with `expression()`, `-moz-binding` and `javascript:`). See `ACCESSIBILITY.md`.
 
 ## Netflix CSS Skin (`CSS Skins/netflix.css`)
 
