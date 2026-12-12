@@ -38,7 +38,7 @@
 
   --apple-white: #ffffff;
   --apple-white-hover: #e5e5e5;
-  --apple-surface: #1f1f1f;
+  --apple-surface: #292929;
   --apple-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", "Segoe UI", Roboto, sans-serif;
   --apple-ease: cubic-bezier(0.32, 0.94, 0.6, 1);
 }
@@ -669,7 +669,7 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs-pages"] [data-
 [data-ui="poster-card-image"],
 [data-ui="wide-card-image"],
 [data-ui="episode-image"] {
-  border-radius: 6px !important;
+  border-radius: 1rem !important;
   overflow: hidden;
   transition: transform 250ms var(--apple-ease), box-shadow 250ms var(--apple-ease);
 }
@@ -678,7 +678,7 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs-pages"] [data-
   [data-ui="poster-card-image"],
   [data-ui="wide-card-image"],
   [data-ui="episode-image"] {
-    border-radius: 8px !important;
+    border-radius: 1.125rem !important;
   }
 }
 
@@ -712,13 +712,13 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs-pages"] [data-
 
 [data-ui="focus-ring"] {
   border-color: #ffffff;
-  border-radius: 8px;
+  border-radius: 1.125rem;
 }
 
 [data-ui="card-preview"] {
   background-color: var(--apple-surface);
   border: 1px solid rgb(255 255 255 / 0.08);
-  border-radius: 12px;
+  border-radius: 1.25rem;
   box-shadow: 0 18px 40px rgb(0 0 0 / 0.85);
 }
 
@@ -819,10 +819,6 @@ html:has([data-page="item"]) :is([data-ui="item-trailer"], [data-ui="trailer-pre
 
 [data-page="item"] [data-ui="item-backdrop-shade"][data-name="bottom"] {
   background: linear-gradient(180deg, transparent 0%, rgb(31 31 31 / 0.24) 38%, rgb(31 31 31 / 0.94) 78%, var(--apple-surface) 100%) !important;
-}
-
-[data-page="item"] [data-ui="item-body"] {
-  padding-inline: 1rem !important;
 }
 
 html:is([data-nav="top"], [data-nav="tv-top"]) [data-page="item"] [data-ui="item-header"] {
@@ -1527,19 +1523,11 @@ select {
   color: #ffffff !important;
 }
 
-/* Apple TV details: charcoal canvas, generous card corners and neutral playback accents. */
-:root {
-  --apple-surface: #292929;
-  --apple-white: #ffffff;
-  --apple-white-hover: #e5e5e5;
-}
-
-[data-ui="poster-card-image"],
-[data-ui="wide-card-image"],
-[data-ui="episode-image"] {
-  border-radius: 1rem !important;
-}
-
+/* ==========================================================================
+   Apple TV Refinements (kept last on purpose: these rules override the
+   shared layout above, so edit card corners and surface colours in their
+   own sections, not here)
+   ========================================================================== */
 [data-ui="wide-card-image"] {
   aspect-ratio: 3 / 2 !important;
 }
@@ -1579,22 +1567,6 @@ select {
 
 [data-ui="person-card-image"] {
   border-radius: 50% !important;
-}
-
-@media (min-width: 1280px) {
-  [data-ui="poster-card-image"],
-  [data-ui="wide-card-image"],
-  [data-ui="episode-image"] {
-    border-radius: 1.125rem !important;
-  }
-}
-
-[data-ui="focus-ring"] {
-  border-radius: 1.125rem;
-}
-
-[data-ui="card-preview"] {
-  border-radius: 1.25rem;
 }
 
 [data-ui="hero"] {

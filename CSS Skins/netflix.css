@@ -742,19 +742,16 @@ html:has([data-page="item"]) :is([data-ui="item-trailer"], [data-ui="trailer-pre
 }
 
 [data-page="item"] [data-ui="item-body"] {
+  position: relative !important;
+  z-index: 2 !important;
   padding-inline: 2.25rem !important;
+  padding-bottom: 3rem !important;
 }
 
 html:is([data-nav="top"], [data-nav="tv-top"]) [data-page="item"] [data-ui="item-header"] {
   align-items: flex-start !important;
   padding-left: 0 !important;
   padding-right: 0 !important;
-}
-
-[data-page="item"] [data-ui="item-body"] {
-  position: relative !important;
-  z-index: 2 !important;
-  padding-bottom: 3rem !important;
 }
 
 [data-page="item"] [data-ui="item-header"] {
