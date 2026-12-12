@@ -1,0 +1,172 @@
+"""Tests for validate.py: each check run against a small temporary repository."""
+
+from __future__ import annotations
+
+import json
+import pathlib
+
+import pytest
+
+import validate
+
+
+@pytest.fixture
+def repo(tmp_path, monkeypatch):
+    """A temporary ROOT without git, so tracked_files() walks the folder."""
+    monkeypatch.setattr(validate, "ROOT", tmp_path)
+    return tmp_path
+
+
+def write(root: pathlib.Path, rel: str, text: str) -> pathlib.Path:
+    path = root / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(text.encode("utf-8"))
+    return path
+
+
+def run(check, strict=False) -> validate.Reporter:
+    reporter = validate.Reporter(strict=strict)
+    check(reporter, None)
+    return reporter
+
+
+# --- hygiene ----------------------------------------------------------------
+
+def test_hygiene_accepts_clean_files(repo):
+    write(repo, "a.json", "{}\n")
+    write(repo, "b.md", "Line with a Markdown break  \n")
+    assert run(validate.check_hygiene).errors == 0
+
+
+@pytest.mark.parametrize("text", ["{}", "{}\r\n", "﻿{}\n", "{} \n"])
+def test_hygiene_rejects_missing_newline_crlf_bom_and_trailing_space(repo, text):
+    write(repo, "a.json", text)
+    assert run(validate.check_hygiene).errors == 1
+
+
+# --- json -------------------------------------------------------------------
+
+def test_json_accepts_canonical_layout(repo):
+    write(repo, "a.json", json.dumps({"a": [1, 2]}, indent=2) + "\n")
+    assert run(validate.check_json).errors == 0
+
+
+@pytest.mark.parametrize("text", ['{"a": 1, "a": 2}\n', '{"a":1}\n', "{\n    \"a\": 1\n}\n", "{oops}\n"])
+def test_json_rejects_duplicates_layout_and_syntax(repo, text):
+    write(repo, "a.json", text)
+    assert run(validate.check_json).errors == 1
+
+
+# --- sel --------------------------------------------------------------------
+
+def sel(*tiers):
+    return json.dumps(
+        [{"score": score, "expression": " || ".join(f"releaseGroup('{g}')" for g in groups)} for score, groups in tiers],
+        indent=2,
+    ) + "\n"
+
+
+def test_sel_accepts_valid_tiers(repo):
+    write(repo, "SEL/trash-guides-ptbr.json", sel((10000, ["Alpha"]), (5000, ["Beta"]), (1000, ["Gamma"])))
+    assert run(validate.check_sel).errors == 0
+
+
+def test_sel_rejects_wrong_scores(repo):
+    write(repo, "SEL/trash-guides-ptbr.json", sel((10000, ["Alpha"]), (4000, ["Beta"]), (1000, ["Gamma"])))
+    assert run(validate.check_sel).errors == 1
+
+
+def test_sel_rejects_groups_repeated_in_or_across_tiers(repo):
+    write(repo, "SEL/trash-guides-ptbr.json", sel((10000, ["Alpha", "alpha"]), (5000, ["Beta"]), (1000, ["BETA"])))
+    assert run(validate.check_sel).errors == 2
+
+
+def test_sel_warns_about_short_tier_one_groups(repo):
+    write(repo, "SEL/trash-guides-ptbr.json", sel((10000, ["AB"]), (5000, ["Beta"]), (1000, ["Gamma"])))
+    reporter = run(validate.check_sel)
+    assert (reporter.errors, reporter.warnings) == (0, 1)
+
+
+# --- formatters -------------------------------------------------------------
+
+def formatter(*sections):
+    body = "".join(f"{{tools.removeLine}}{name}\n{{stream.{token}}}\n" for name, token in sections)
+    return json.dumps({"name": "x", "description": body}, indent=2) + "\n"
+
+
+def test_formatters_accept_matching_translations(repo):
+    write(repo, "Formatter/Sterzeck_formatter.json", formatter(("Video", "resolution")))
+    write(repo, "Formatter/Sterzeck_formatter_ptbr.json", formatter(("Vídeo", "resolution")))
+    assert run(validate.check_formatters).errors == 0
+
+
+def test_formatters_reject_missing_token(repo):
+    write(repo, "Formatter/Sterzeck_formatter.json", formatter(("Video", "resolution")))
+    write(repo, "Formatter/Sterzeck_formatter_ptbr.json", formatter(("Vídeo", "quality")))
+    assert run(validate.check_formatters).errors == 2
+
+
+# --- css (Netflix Sans guard and Netflix limits; syntax needs node) ----------
+
+@pytest.fixture
+def no_node(monkeypatch):
+    monkeypatch.setattr(validate.shutil, "which", lambda name: None)
+
+
+NETFLIX_OK = '@font-face { font-family: "Inter"; }\n:root { --nflx-font: "Inter", sans-serif; }\n'
+
+
+def test_css_accepts_inter(repo, no_node):
+    write(repo, "CSS Skins/netflix.css", NETFLIX_OK)
+    reporter = run(validate.check_css)
+    assert (reporter.errors, reporter.warnings) == (0, 1)  # the warning is "node missing"
+
+
+@pytest.mark.parametrize("declaration", [
+    'body { font-family: "Netflix Sans", sans-serif; }',
+    'body { font: 400 16px Netflix_Sans; }',
+    ':root { --nflx-font: "NetflixSans", sans-serif; }',
+])
+def test_css_rejects_netflix_sans_in_any_declaration(repo, no_node, declaration):
+    write(repo, "CSS Skins/netflix.css", NETFLIX_OK + declaration + "\n")
+    assert run(validate.check_css).errors == 1
+
+
+def test_css_ignores_netflix_sans_in_comments(repo, no_node):
+    write(repo, "CSS Skins/netflix.css", "/* Inter stands in for Netflix Sans */\n" + NETFLIX_OK)
+    assert run(validate.check_css).errors == 0
+
+
+def test_css_requires_exactly_one_font_face_in_netflix(repo, no_node):
+    write(repo, "CSS Skins/netflix.css", NETFLIX_OK + '@font-face { font-family: "Inter"; }\n')
+    assert run(validate.check_css).errors == 1
+
+
+def test_css_enforces_netflix_size_limit(repo, no_node, monkeypatch):
+    monkeypatch.setattr(validate, "NETFLIX_CSS_LIMIT", 10)
+    write(repo, "CSS Skins/netflix.css", NETFLIX_OK)
+    assert run(validate.check_css).errors == 1
+
+
+def test_missing_tool_is_an_error_when_strict(repo, no_node):
+    write(repo, "CSS Skins/netflix.css", NETFLIX_OK)
+    assert run(validate.check_css, strict=True).errors == 1
+
+
+# --- links ------------------------------------------------------------------
+
+def test_links_find_broken_local_links_but_skip_code_and_urls(repo):
+    write(repo, "docs/ok.md", "x\n")
+    write(repo, "README.md", (
+        "[ok](docs/ok.md) [space](CSS%20Skins/a.css) [anchor](#top) [web](https://example.com)\n"
+        "`[code](missing.md)`\n[broken](missing.md)\n"
+    ))
+    write(repo, "CSS Skins/a.css", "a {}\n")
+    _, broken, external = validate.scan_markdown()
+    assert [target for _, target in broken] == ["missing.md"]
+    assert "https://example.com" in external
+
+
+def test_cli_rejects_unknown_check():
+    with pytest.raises(SystemExit):
+        validate.main(["nope"])
