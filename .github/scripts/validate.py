@@ -348,11 +348,13 @@ def check_css(r: Reporter, args) -> None:
             r.error(f"css-syntax.js failed: {result.stderr.strip()}")
 
     # Netflix Sans (Netflix/Dalton Maag) has no redistribution license: no skin
-    # may declare it as a font-family (comments are ignored) or embed its icon font.
+    # may reference it in a declaration (comments are ignored) or embed its icon font.
     for path in skins:
         content = read_text(path)
         code = re.sub(r"/\*[\s\S]*?\*/", "", content)
-        if re.search(r"font-family\s*:[^;{}]*netflix[\s_-]*sans", code, re.IGNORECASE):
+        # Any declaration value naming it (font-family, font shorthand or a
+        # custom property such as --nflx-font) counts, not only font-family.
+        if re.search(r":[^;{}]*netflix[\s_-]*sans", code, re.IGNORECASE):
             r.error("proprietary Netflix Sans must not be used or embedded; use the OFL-licensed Inter face", path)
         elif "NetflixSans-Icon" in content:
             r.error("NetflixSans-Icon font must not be embedded", path)

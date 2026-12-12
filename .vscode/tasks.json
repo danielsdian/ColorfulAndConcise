@@ -238,6 +238,29 @@
         "panel": "dedicated",
         "clear": true
       }
+    },
+    {
+      "label": "Preview changelog entries",
+      "detail": "What Auto Update Changelogs would add right now (no files written)",
+      "type": "shell",
+      "command": "python3",
+      "args": [
+        ".github/scripts/update_changelogs.py",
+        "--dry-run"
+      ],
+      "windows": {
+        "command": "python",
+        "args": [
+          ".github/scripts/update_changelogs.py",
+          "--dry-run"
+        ]
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
     }
   ]
 }

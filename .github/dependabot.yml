@@ -3,11 +3,11 @@ updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
-    # Wait a week after a release before proposing it (supply-chain safety).
+      interval: "daily"
+    # Wait a day after a release before proposing it (supply-chain safety).
     cooldown:
-      default-days: 7
-    # One weekly PR for all action updates instead of one PR per action.
+      default-days: 1
+    # One PR for all action updates instead of one PR per action.
     groups:
       github-actions:
         patterns:
@@ -17,8 +17,8 @@ updates:
   - package-ecosystem: "pip"
     directory: "/.github/scripts"
     schedule:
-      interval: "weekly"
+      interval: "daily"
     cooldown:
-      default-days: 7
+      default-days: 1
     commit-message:
       prefix: "ci"

@@ -45,6 +45,18 @@ Custom dark theme (`CSS Skins/netflix.css`) designed for **AIOStreams / SELectio
 * **Typography:** Inter (SIL OFL 1.1) stands in for the proprietary Netflix Sans, with a size adjustment that keeps line wrapping close to the original.
 * **Player Styling:** Adds a red timeline, centered title and episode details, clean OSD controls, and unboxed subtitles where the web player supports CSS subtitles.
 
+![Netflix skin: home hero on desktop](CSS%20Skins/Screenshots/Netflix/Netflix%20Desktop%20Hero.jpeg)
+
+<details>
+<summary>More Netflix skin screenshots (catalog, title page, player)</summary>
+
+![Netflix skin: catalog rows](CSS%20Skins/Screenshots/Netflix/Netflix%20Desktop%20Catalog.jpeg)
+![Netflix skin: title page](CSS%20Skins/Screenshots/Netflix/Netflix%20Desktop%20Title.jpeg)
+![Netflix skin: player](CSS%20Skins/Screenshots/Netflix/Netflix%20Desktop%20Player.jpeg)
+![Netflix skin: player while buffering](CSS%20Skins/Screenshots/Netflix/Netflix%20Desktop%20Player%20Buffering.jpeg)
+
+</details>
+
 ### 3. Apple TV-Inspired CSS Skin
 
 Custom dark theme (`CSS Skins/apple-tv.css`) designed for **AIOStreams / SELection**:
@@ -176,7 +188,9 @@ https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/CSS%20Skin
 
 ---
 
-## 🎮 mpv Keybindings (Alienware Profile)
+## 🎮 mpv Keybindings
+
+### Alienware Profile
 
 `mpvconf/alienware/input.conf` provides instant runtime shader switching and A/B testing without restarting playback:
 
@@ -190,6 +204,16 @@ https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/CSS%20Skin
 | `Ctrl+Shift+7` | **Reset Auto-Fallback** | Restores the optimal shader tier (`Full` or `High FPS`) after a frame-drop downgrade. |
 | `Ctrl+Shift+8` | **Toggle Auto-Fallback** | Enables or disables `auto-shader-fallback.lua` runtime monitoring. |
 | `Ctrl+Shift+0` | **HDR Diagnostics** | Shows the active tone mapping, target peak, gamma, HDR10+ detection and Dolby Vision profile (confirms `[auto-hdr10plus]`). |
+
+### Lenovo Profile
+
+`mpvconf/lenovo/input.conf` has no shader switching (the Lenovo chain is fixed) and uses its own keys for the A/B comparison:
+
+| Shortcut | Action | Description |
+| :---- | :---- | :---- |
+| `Ctrl+Shift+R` | **Purist Baseline (A/B)** | Applies `[purist-reference]` (no shaders, no deband). |
+| `Ctrl+Shift+U` | **Restore Custom Pipeline** | Restores the custom shader and post-processing chain. |
+| `Ctrl+Shift+0` | **HDR Diagnostics** | Same overlay as the Alienware profile (confirms `[auto-hdr10plus]`). |
 
 ---
 
@@ -229,7 +253,8 @@ See [Domain Routing Guide](.github/instructions/domain-routing.instructions.md) 
 
 ## 🤝 Community, Security & Contributing
 
-* **Questions & Show-and-Tell:** Join [GitHub Discussions](https://github.com/danielsdian/ColorfulAndConcise/discussions) to ask setup questions, share screenshots, or suggest new PT-BR release groups.
+* **Questions & Show-and-Tell:** Join [GitHub Discussions](https://github.com/danielsdian/ColorfulAndConcise/discussions) to ask setup questions, share screenshots, or suggest new PT-BR release groups ([where to get help](SUPPORT.md)).
 * **Contributing:** Read our [Contributing Guidelines](CONTRIBUTING.md) and [Code of Conduct](CODE_OF_CONDUCT.md) before opening a Pull Request.
 * **Accessibility & Security:** Review our [Accessibility Statement](ACCESSIBILITY.md) or report vulnerabilities privately via our [Security Policy](SECURITY.md).
+* **AI Coding Assistants:** [`AGENTS.md`](AGENTS.md) and one `AGENTS.md` per folder hold the rules for Claude Code, Codex, Copilot, Cursor and Gemini CLI (via `.gemini/settings.json`).
 * **License:** Original content is distributed under the [MIT License](LICENSE); bundled third-party files keep their own licenses (see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)).

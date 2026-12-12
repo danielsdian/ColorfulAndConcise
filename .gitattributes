@@ -7,3 +7,15 @@
 *.md text eol=lf
 *.yml text eol=lf
 *.yaml text eol=lf
+
+# Binary assets: never diff or normalize.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.woff2 binary
+*.ttf binary
+
+# GitHub Linguist: collapse generated changelogs in diffs and keep the
+# third-party GLSL shaders out of the language stats.
+*_changelog.md linguist-generated=true
+mpvconf/**/*.glsl linguist-vendored=true

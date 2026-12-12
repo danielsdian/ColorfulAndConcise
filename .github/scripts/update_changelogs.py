@@ -1,0 +1,141 @@
+#!/usr/bin/env python3
+"""Generate changelog entries from commits to the active source files.
+
+Used by `.github/workflows/update-changelogs.yml`, which opens a pull request
+with the result. Run it locally to preview what the workflow would write:
+
+    python .github/scripts/update_changelogs.py --dry-run
+    python .github/scripts/update_changelogs.py --dry-run --before abc1234
+
+Each changelog's range starts at the commit that last updated it (or at
+`--before`, which applies to every changelog), so entries from earlier pushes
+are regenerated instead of dropped while the changelog PR is still open.
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import pathlib
+import re
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+
+# Fixed targets: only update an existing changelog.
+FIXED_TARGETS = {
+    "Formatter/Sterzeck_formatter.json": "Formatter/Sterzeck_formatter_changelog.md",
+    "Formatter/Sterzeck_formatter_ptbr.json": "Formatter/Sterzeck_formatter_ptbr_changelog.md",
+    "SEL/trash-guides-ptbr.json": "SEL/trash-guides-ptbr_changelog.md",
+}
+
+
+def git(*args: str) -> str:
+    return subprocess.check_output(["git", *args], text=True, cwd=ROOT).strip()
+
+
+def targets() -> tuple[dict[str, str], set[str]]:
+    """All source -> changelog pairs, and the sources whose changelog may be created.
+
+    CSS skins are discovered automatically: every top-level
+    "CSS Skins/<name>.css" is active and maps to
+    "CSS Skins/<name>_changelog.md", created on its first change.
+    """
+    skins = {
+        css.relative_to(ROOT).as_posix(): css.with_name(css.stem + "_changelog.md").relative_to(ROOT).as_posix()
+        for css in sorted((ROOT / "CSS Skins").glob("*.css"))
+    }
+    return {**FIXED_TARGETS, **skins}, set(skins)
+
+
+def start_commit(md_file: str, after: str, manual_before: str, push_before: str) -> str:
+    """First commit (exclusive) of a changelog's pending range."""
+    if manual_before:
+        return manual_before
+    if (ROOT / md_file).exists():
+        last = git("log", "-1", "--format=%H", after, "--", md_file)
+        if last:
+            return last
+    if push_before and set(push_before) != {"0"}:
+        return push_before
+    return f"{after}~1"
+
+
+def next_version(content: str, commits: list[str]) -> str:
+    match = re.search(r"^##\s+(\d+)\.(\d+)\.(\d+)", content, re.MULTILINE)
+    major, minor, patch = map(int, match.groups()) if match else (1, 0, 0)
+
+    explicit = None
+    for c in commits:
+        m = re.search(r"\[v?(\d+\.\d+\.\d+)\]", c)
+        if m:
+            explicit = m.group(1)
+    if explicit:
+        return explicit
+    if any(re.match(r"^[a-z]+(\([^)]+\))?!:", c, re.I) or "BREAKING" in c for c in commits):
+        return f"{major + 1}.0.0"
+    if any(re.match(r"^feat(\([^)]+\))?:", c, re.I) for c in commits):
+        return f"{major}.{minor + 1}.0"
+    return f"{major}.{minor}.{patch + 1}"
+
+
+def bullet(subject: str) -> str | None:
+    clean = re.sub(r"\[v?\d+\.\d+\.\d+\]\s*", "", subject).strip()
+    clean = re.sub(r"^(feat|fix|chore|refactor|perf|docs)(\([^)]+\))?!?:\s*", "", clean, flags=re.I).strip()
+    if not clean:
+        return None
+    clean = clean[0].upper() + clean[1:]
+    if not clean.endswith("."):
+        clean += "."
+    return f"- {clean}"
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--before", default=os.environ.get("MANUAL_BEFORE_SHA", ""),
+                        help="start every changelog at this commit (default: the commit that last updated it)")
+    parser.add_argument("--after", default=os.environ.get("AFTER_SHA") or "HEAD",
+                        help="last commit to include (default: HEAD)")
+    parser.add_argument("--dry-run", action="store_true", help="print the new sections instead of writing them")
+    args = parser.parse_args(argv)
+
+    manual_before = args.before.strip()
+    push_before = os.environ.get("PUSH_BEFORE_SHA", "").strip()
+    all_targets, create_if_missing = targets()
+    changed = 0
+
+    for target_file, md_file in all_targets.items():
+        md_path = ROOT / md_file
+        if not md_path.exists() and target_file not in create_if_missing:
+            continue
+
+        # Merge commits (e.g. "Merge branch 'main' into ...") are not changes
+        # of their own and must not become entries.
+        log_output = git(
+            "log", "--reverse", "--no-merges", "--format=%s",
+            f"{start_commit(md_file, args.after, manual_before, push_before)}..{args.after}", "--", target_file,
+        )
+        commits = [line.strip() for line in log_output.splitlines() if line.strip() and "[skip ci]" not in line]
+        if not commits:
+            continue
+
+        content = md_path.read_text(encoding="utf-8").lstrip() if md_path.exists() else ""
+        bullets = [b for b in map(bullet, commits) if b]
+        if not bullets:
+            continue
+
+        new_section = f"## {next_version(content, commits)}\n\n" + "\n".join(bullets) + "\n\n"
+        changed += 1
+        if args.dry_run:
+            print(f"--- {md_file}\n{new_section}", end="")
+        else:
+            md_path.write_text((new_section + content).rstrip("\n") + "\n", encoding="utf-8", newline="\n")
+
+    if args.dry_run and not changed:
+        print("No pending changelog entries.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
