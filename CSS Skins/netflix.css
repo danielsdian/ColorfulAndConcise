@@ -18,7 +18,7 @@
    08. Title Item Page
    09. Version / Stream Selection Dialog
    10. Netflix-Style Video Player & OSD Controls
-   11. Search, Form Controls & Notifications
+   11. Search, Form Controls, Notifications & Accessibility
    12. Embedded Font (Inter, Base64 WOFF2; kept last so the CSS above
        reads without the ~48 KB data line)
    ========================================================================== */
@@ -742,19 +742,16 @@ html:has([data-page="item"]) :is([data-ui="item-trailer"], [data-ui="trailer-pre
 }
 
 [data-page="item"] [data-ui="item-body"] {
+  position: relative !important;
+  z-index: 2 !important;
   padding-inline: 2.25rem !important;
+  padding-bottom: 3rem !important;
 }
 
 html:is([data-nav="top"], [data-nav="tv-top"]) [data-page="item"] [data-ui="item-header"] {
   align-items: flex-start !important;
   padding-left: 0 !important;
   padding-right: 0 !important;
-}
-
-[data-page="item"] [data-ui="item-body"] {
-  position: relative !important;
-  z-index: 2 !important;
-  padding-bottom: 3rem !important;
 }
 
 [data-page="item"] [data-ui="item-header"] {
@@ -1401,7 +1398,7 @@ video::cue {
 }
 
 /* ==========================================================================
-   11. Search, Form Controls & Notifications
+   11. Search, Form Controls, Notifications & Accessibility
    ========================================================================== */
 [data-ui="search-input"] {
   background-color: #161616 !important;
@@ -1427,6 +1424,30 @@ video::cue {
   border: 1px solid rgb(255 255 255 / 0.1) !important;
   border-radius: 10px !important;
   color: #ffffff !important;
+}
+
+/* Accessibility: a visible keyboard focus ring on every control (cards keep
+   their own focus ring) and less motion when the system asks for it. */
+:is(a, button, summary, [role="button"], [role="tab"], [role="menuitem"], [role="option"], [role="slider"], [tabindex]:not([tabindex="-1"])):focus-visible:not(:is([data-ui="poster-card"], [data-ui="wide-card"]) *) {
+  outline: 2px solid #ffffff !important;
+  outline-offset: 2px !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  :is([data-ui="poster-card"], [data-ui="wide-card"]):is(:hover, :focus-visible) :is([data-ui="poster-card-image"], [data-ui="wide-card-image"]),
+  :is([data-ui="player-button"], [data-ui="player-middle-button"]):is(:hover, :focus-visible),
+  [data-ui="seek-bar"]:is(:hover, :focus-visible) [data-ui="seek-bar-thumb"] {
+    transform: none !important;
+  }
 }
 
 /* ==========================================================================

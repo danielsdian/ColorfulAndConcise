@@ -18,6 +18,10 @@ Every skin must record its recommended app palette and catalog card shape here a
 
 When adding a skin: drop `<name>.css` at the top level of `CSS Skins/` — validation and changelog generation pick it up automatically (`<name>_changelog.md` is created on its first change on `main`; do not create it by hand). Then add its row to this matrix and to the README guide, state the palette/shape in the CSS header comment, and validate live with that exact combination (see the live-validation steps below). Also add it to the README file table and install section, `.github/PULL_REQUEST_TEMPLATE.md`, and the skin dropdowns in `.github/ISSUE_TEMPLATE/bug_report.yml` and `feature_request.yml`. Screenshots of the skin itself (not of the real service) go in `CSS Skins/Screenshots/<Skin>/` as `.jpeg` (`.png` is gitignored outside `References/`) and are shown in the skin's README section; reference prints of the real service stay in `CSS Skins/References/<Skin>/`. Non-skin CSS must not live at the top level of `CSS Skins/` (use a subfolder), or it will be treated as a skin.
 
+## Accessibility (all skins)
+
+- Every skin ends its styles with the shared accessibility block: a visible `:focus-visible` outline on every control (catalog cards keep their own focus ring) and a `@media (prefers-reduced-motion: reduce)` block that stops transitions, animations, smooth scrolling, and hover/focus zooms. Keep it after the other rules so it wins (in `netflix.css` it closes section 11, before the font). Never add `outline: 0` or `outline: none` to a `:focus-visible` state, and add any new `transform` hover/focus effect to the reduced-motion block. See `ACCESSIBILITY.md`.
+
 ## Netflix CSS Skin (`CSS Skins/netflix.css`)
 
 - **Goal: emulate the real Netflix UI as faithfully as possible** — palette (`#141414` background, `#181818/#232323` surfaces, `#E50914` red), typography, hero, rows/cards, title page, player/OSD, and dialogs should match Netflix's look and behavior, not merely "look dark". When in doubt, compare against Netflix itself and prefer the Netflix-faithful choice over a generic dark theme.
