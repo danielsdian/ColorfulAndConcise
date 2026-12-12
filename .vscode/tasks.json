@@ -3,12 +3,11 @@
   "tasks": [
     {
       "label": "Validate repository",
-      "detail": "Same checks as CI on push/PR, without external URLs (Ctrl+Shift+B)",
+      "detail": "Every offline check, the same as CI on push/PR (Ctrl+Shift+B)",
       "type": "shell",
       "command": "python3",
       "args": [
-        ".github/scripts/validate.py",
-        "--offline"
+        ".github/scripts/validate.py"
       ],
       "windows": {
         "command": "powershell",
@@ -17,8 +16,7 @@
           "-ExecutionPolicy",
           "Bypass",
           "-File",
-          ".github/scripts/validate-all.ps1",
-          "--offline"
+          ".github/scripts/validate-all.ps1"
         ]
       },
       "problemMatcher": [
@@ -185,12 +183,12 @@
     },
     {
       "label": "Check external links",
-      "detail": "Every http(s) URL in the Markdown files (network)",
+      "detail": "Every http(s) URL in the Markdown files (network; weekly in CI)",
       "type": "shell",
       "command": "python3",
       "args": [
         ".github/scripts/validate.py",
-        "links"
+        "external-links"
       ],
       "windows": {
         "command": "powershell",
@@ -200,7 +198,7 @@
           "Bypass",
           "-File",
           ".github/scripts/validate-all.ps1",
-          "links"
+          "external-links"
         ]
       },
       "problemMatcher": [
