@@ -176,7 +176,9 @@ https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/CSS%20Skin
 
 ---
 
-## 🎮 mpv Keybindings (Alienware Profile)
+## 🎮 mpv Keybindings
+
+### Alienware Profile
 
 `mpvconf/alienware/input.conf` provides instant runtime shader switching and A/B testing without restarting playback:
 
@@ -190,6 +192,16 @@ https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/CSS%20Skin
 | `Ctrl+Shift+7` | **Reset Auto-Fallback** | Restores the optimal shader tier (`Full` or `High FPS`) after a frame-drop downgrade. |
 | `Ctrl+Shift+8` | **Toggle Auto-Fallback** | Enables or disables `auto-shader-fallback.lua` runtime monitoring. |
 | `Ctrl+Shift+0` | **HDR Diagnostics** | Shows the active tone mapping, target peak, gamma, HDR10+ detection and Dolby Vision profile (confirms `[auto-hdr10plus]`). |
+
+### Lenovo Profile
+
+`mpvconf/lenovo/input.conf` has no shader switching (the Lenovo chain is fixed) and uses its own keys for the A/B comparison:
+
+| Shortcut | Action | Description |
+| :---- | :---- | :---- |
+| `Ctrl+Shift+R` | **Purist Baseline (A/B)** | Applies `[purist-reference]` (no shaders, no deband). |
+| `Ctrl+Shift+U` | **Restore Custom Pipeline** | Restores the custom shader and post-processing chain. |
+| `Ctrl+Shift+0` | **HDR Diagnostics** | Same overlay as the Alienware profile (confirms `[auto-hdr10plus]`). |
 
 ---
 
