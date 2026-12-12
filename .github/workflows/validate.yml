@@ -5,6 +5,10 @@ on:
     branches: [main]
   push:
     branches: [main]
+  schedule:
+    # Weekly external link check: Mondays 09:00 UTC (06:00 America/Sao_Paulo).
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -12,288 +16,69 @@ permissions:
 jobs:
   validate:
     name: Validate JSON & YAML
+    # Scheduled runs only re-check external links (job below).
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Validate JSON files
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: .github/scripts/requirements.txt
+
+      - name: Install validation tools
         run: |
-          python3 - <<'EOF'
-          import json
-          import pathlib
-          import sys
-
-          def check_duplicate_keys(pairs):
-              seen = set()
-              for key, _ in pairs:
-                  if key in seen:
-                      raise ValueError(f"Duplicate key found: '{key}'")
-                  seen.add(key)
-              return dict(pairs)
-
-          json_files = sorted(pathlib.Path(".").rglob("*.json"))
-          if not json_files:
-              print("No JSON files found.")
-              sys.exit(0)
-
-          errors = 0
-          for path in json_files:
-              try:
-                  content = path.read_text(encoding="utf-8")
-                  json.loads(content, object_pairs_hook=check_duplicate_keys)
-                  print(f"OK: {path}")
-              except Exception as exc:
-                  print(f"ERROR in {path}: {exc}", file=sys.stderr)
-                  errors += 1
-
-          if errors:
-              sys.exit(1)
-          EOF
-
-      - name: Validate formatter parity and PT-BR tiers
-        run: |
-          python3 - <<'EOF'
-          import collections
-          import json
-          import pathlib
-          import re
-          import sys
-
-          errors = 0
-
-          def fail(msg):
-              global errors
-              print(f"ERROR: {msg}", file=sys.stderr)
-              errors += 1
-
-          # --- Formatter parity (EN vs PT-BR) ---
-          # Same section keys and same {stream.*}/{service.*} tokens.
-          # Translated text and ::replace counts are intentionally ignored.
-          en = json.loads(pathlib.Path("Formatter/Sterzeck_formatter.json").read_text(encoding="utf-8"))
-          pt = json.loads(pathlib.Path("Formatter/Sterzeck_formatter_ptbr.json").read_text(encoding="utf-8"))
-
-          if set(en.keys()) != set(pt.keys()):
-              fail(f"Formatter keys differ: EN={sorted(en)} PT-BR={sorted(pt)}")
-
-          def section_headers(data):
-              headers = []
-              for value in data.values():
-                  headers.extend(re.findall(r"\{tools\.removeLine\}([^\n{]+)", value))
-              return headers
-
-          en_headers = section_headers(en)
-          pt_headers = section_headers(pt)
-          if len(en_headers) != len(pt_headers):
-              fail(f"Section count differs: EN={len(en_headers)} PT-BR={len(pt_headers)}")
-
-          def tokens(data):
-              counter = collections.Counter()
-              for value in data.values():
-                  for m in re.finditer(r"\{(stream|service)\.([A-Za-z0-9_]+)", value):
-                      counter[f"{m.group(1)}.{m.group(2)}"] += 1
-              return counter
-
-          en_tokens = tokens(en)
-          pt_tokens = tokens(pt)
-          if en_tokens != pt_tokens:
-              only_en = dict(en_tokens - pt_tokens)
-              only_pt = dict(pt_tokens - en_tokens)
-              if only_en:
-                  fail(f"Tokens only in EN formatter: {only_en}")
-              if only_pt:
-                  fail(f"Tokens only in PT-BR formatter: {only_pt}")
-              for key in sorted(set(en_tokens) | set(pt_tokens)):
-                  if en_tokens[key] != pt_tokens[key]:
-                      fail(f"Token count differs for {key}: EN={en_tokens[key]} PT-BR={pt_tokens[key]}")
-
-          if not errors:
-              print(f"OK: Formatter parity ({len(en_headers)} sections, {sum(en_tokens.values())} tokens)")
-
-          # --- trash-guides-ptbr.json tier hierarchy ---
-          tiers = json.loads(pathlib.Path("SEL/trash-guides-ptbr.json").read_text(encoding="utf-8"))
-          expected_scores = [10000, 5000, 1000]
-          actual_scores = [item.get("score") for item in tiers]
-          if actual_scores != expected_scores:
-              fail(f"trash-guides-ptbr.json scores must be {expected_scores}, got {actual_scores}")
-
-          tier_groups = []
-          for idx, item in enumerate(tiers):
-              groups = re.findall(r"'([^']+)'", item.get("expression", ""))
-              lowered = [g.lower() for g in groups]
-              dupes = [g for g, n in collections.Counter(lowered).items() if n > 1]
-              if dupes:
-                  fail(f"Tier {idx} (score={item.get('score')}) has duplicate groups: {sorted(dupes)}")
-              tier_groups.append(set(lowered))
-
-          for i in range(len(tier_groups)):
-              for j in range(i + 1, len(tier_groups)):
-                  overlap = tier_groups[i] & tier_groups[j]
-                  if overlap:
-                      fail(f"Groups duplicated across tiers {i} and {j}: {sorted(overlap)}")
-
-          if not errors:
-              print("OK: trash-guides-ptbr.json tier hierarchy (10000/5000/1000, no cross-tier duplicates)")
-
-          # --- Warning only: short Tier 1 groups (<= 3 chars) ---
-          # Many legitimate PT-BR groups have 2-3 letters, so this never fails the build.
-          if tiers:
-              tier1_groups = re.findall(r"'([^']+)'", tiers[0].get("expression", ""))
-              short_groups = sorted({g for g in tier1_groups if len(g) <= 3})
-              if short_groups:
-                  print(
-                      "::warning::Tier 1 (score=10000) contains "
-                      f"{len(short_groups)} group(s) with <= 3 characters: {', '.join(short_groups)}. "
-                      "Review for false-positive risk in titles (warning only, build not failed)."
-                  )
-
-          if errors:
-              sys.exit(1)
-          EOF
-
-      - name: Validate GitHub YAML files
-        run: |
-          find .github -type f \( -name "*.yml" -o -name "*.yaml" \) -print0 | while IFS= read -r -d '' file; do
-            yq eval '.' "$file" > /dev/null
-            echo "OK: $file"
-          done
-
-      - name: Validate CSS Skins
-        run: |
-          npm install --no-save --prefix /tmp css-tree@3.1.0
-          NODE_PATH=/tmp/node_modules node <<'EOF'
-          const fs = require("fs");
-          const path = require("path");
-          const csstree = require("css-tree");
-
-          const cssDir = "CSS Skins";
-          const files = fs.readdirSync(cssDir).filter((f) => f.endsWith(".css"));
-          let errors = 0;
-
-          for (const file of files) {
-            const fullPath = path.join(cssDir, file);
-            try {
-              const content = fs.readFileSync(fullPath, "utf8");
-              csstree.parse(content, {
-                filename: fullPath,
-                onParseError(err) {
-                  throw err;
-                }
-              });
-              console.log(`OK: ${fullPath}`);
-            } catch (err) {
-              console.error(`ERROR in ${fullPath}: ${err.message}`);
-              errors++;
-            }
-          }
-
-          // Netflix skin constraints (AGENTS.md §4): stay below the AIOStreams
-          // Community upload limit and keep a single embedded Regular @font-face.
-          const netflixPath = path.join(cssDir, "netflix.css");
-          if (fs.existsSync(netflixPath)) {
-            const netflixContent = fs.readFileSync(netflixPath, "utf8");
-            const netflixBytes = Buffer.byteLength(netflixContent, "utf8");
-            const limit = 262144;
-            if (netflixBytes > limit) {
-              console.error(`ERROR in ${netflixPath}: ${netflixBytes} bytes exceeds the ${limit}-byte AIOStreams Community upload limit`);
-              errors++;
-            } else {
-              console.log(`OK: ${netflixPath} is ${netflixBytes}/${limit} bytes`);
-            }
-            const fontFaceCount = (netflixContent.match(/@font-face/g) || []).length;
-            if (fontFaceCount !== 1) {
-              console.error(`ERROR in ${netflixPath}: expected exactly 1 @font-face block, found ${fontFaceCount}`);
-              errors++;
-            } else {
-              console.log(`OK: ${netflixPath} has exactly 1 @font-face block`);
-            }
-          }
-
-          if (errors > 0) process.exit(1);
-          EOF
-
-      - name: Validate mpv Lua scripts
-        run: |
+          python -m pip install -r .github/scripts/requirements.txt
           sudo apt-get update -qq
           sudo apt-get install -y -qq lua5.4
-          find mpvconf -type f -name "*.lua" -print0 | while IFS= read -r -d '' file; do
-            luac -p "$file"
-            echo "OK: $file"
-          done
 
-      - name: Validate Markdown links
-        run: |
-          python3 - <<'EOF'
-          import concurrent.futures
-          import pathlib
-          import re
-          import sys
-          import urllib.error
-          import urllib.parse
-          import urllib.request
+      # Every check lives in .github/scripts/validate.py so local runs
+      # (python .github/scripts/validate.py) and CI stay identical. Each step
+      # runs even if an earlier one failed, so one run reports every problem.
+      - name: Text hygiene (UTF-8, LF, final newline)
+        if: ${{ !cancelled() }}
+        run: python .github/scripts/validate.py hygiene
 
-          md_files = sorted(
-              p for p in pathlib.Path(".").rglob("*.md")
-              if ".git" not in p.parts
-          )
+      - name: Validate JSON files
+        if: ${{ !cancelled() }}
+        run: python .github/scripts/validate.py json
 
-          link_re = re.compile(r"\[([^\[\]]*(?:\[[^\[\]]*\][^\[\]]*)*)\]\(([^)]+)\)")
-          url_re = re.compile(r"https?://[^\s<>)\"']+")
-          fence_re = re.compile(r"```[\s\S]*?```|`[^`\n]*`")
+      - name: Validate formatter parity
+        if: ${{ !cancelled() }}
+        run: python .github/scripts/validate.py formatters
 
-          external_urls = set()
-          errors = 0
+      - name: Validate PT-BR SEL tiers
+        if: ${{ !cancelled() }}
+        run: python .github/scripts/validate.py sel
 
-          for md_path in md_files:
-              text = fence_re.sub("", md_path.read_text(encoding="utf-8"))
+      - name: Validate GitHub YAML files
+        if: ${{ !cancelled() }}
+        run: python .github/scripts/validate.py yaml
 
-              for match in link_re.finditer(text):
-                  raw = match.group(2).strip()
-                  target = re.sub(r"""\s+["'].*$""", "", raw).strip("<>")
-                  if not target or target.startswith(("mailto:", "#")):
-                      continue
-                  if target.startswith(("http://", "https://")):
-                      external_urls.add(target)
-                      continue
-                  file_part = target.split("#", 1)[0]
-                  if not file_part:
-                      continue
-                  decoded = urllib.parse.unquote(file_part)
-                  resolved = (md_path.parent / decoded).resolve()
-                  if not resolved.exists():
-                      print(f"ERROR in {md_path}: broken local link '{target}'", file=sys.stderr)
-                      errors += 1
+      - name: Validate CSS Skins
+        if: ${{ !cancelled() }}
+        run: python .github/scripts/validate.py css
 
-              for match in url_re.finditer(text):
-                  external_urls.add(match.group(0).rstrip(".,;:"))
+      - name: Validate mpv Lua scripts and GLSL shaders
+        if: ${{ !cancelled() }}
+        run: python .github/scripts/validate.py mpv
 
-          def check_url(url):
-              req = urllib.request.Request(
-                  url,
-                  headers={
-                      "User-Agent": "Mozilla/5.0 (compatible; LinkChecker/1.0)",
-                      "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-                  },
-              )
-              try:
-                  with urllib.request.urlopen(req, timeout=15) as resp:
-                      return url, resp.status, None
-              except urllib.error.HTTPError as exc:
-                  if exc.code in (200, 206, 401, 403, 429):
-                      return url, exc.code, None
-                  return url, exc.code, str(exc)
-              except Exception as exc:
-                  return url, None, str(exc)
+      - name: Validate local Markdown links
+        if: ${{ !cancelled() }}
+        run: python .github/scripts/validate.py links
 
-          with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
-              for url, status, err in pool.map(check_url, sorted(external_urls)):
-                  if err:
-                      print(f"ERROR checking {url}: {err}", file=sys.stderr)
-                      errors += 1
-                  else:
-                      print(f"OK ({status}): {url}")
+  external-links:
+    name: Check external Markdown links
+    # Network-dependent, so kept off push/PR to avoid flaky failures.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
 
-          if errors:
-              sys.exit(1)
-          print(f"OK: Verified local and {len(external_urls)} external links across {len(md_files)} Markdown files.")
-          EOF
+      - name: Validate external Markdown links
+        run: python3 .github/scripts/validate.py external-links

@@ -14,8 +14,8 @@ on:
       - 'Formatter/Sterzeck_formatter.json'
       - 'Formatter/Sterzeck_formatter_ptbr.json'
       - 'SEL/trash-guides-ptbr.json'
-      - 'CSS Skins/netflix.css'
-      - 'CSS Skins/apple-tv.css'
+      # Every top-level .css in CSS Skins/ is an active skin (no per-skin list).
+      - 'CSS Skins/*.css'
 
 permissions:
   contents: write
@@ -40,20 +40,31 @@ jobs:
           import re
           import subprocess
 
+          import glob
+
+          # Fixed targets: only update an existing changelog.
           TARGETS = {
               "Formatter/Sterzeck_formatter.json": "Formatter/Sterzeck_formatter_changelog.md",
               "Formatter/Sterzeck_formatter_ptbr.json": "Formatter/Sterzeck_formatter_ptbr_changelog.md",
               "SEL/trash-guides-ptbr.json": "SEL/trash-guides-ptbr_changelog.md",
-              "CSS Skins/netflix.css": "CSS Skins/netflix_changelog.md",
-              "CSS Skins/apple-tv.css": "CSS Skins/apple-tv_changelog.md",
           }
+
+          # CSS skins are discovered automatically: every top-level
+          # "CSS Skins/<name>.css" is active and maps to
+          # "CSS Skins/<name>_changelog.md", created on its first change.
+          SKIN_TARGETS = {
+              css: os.path.splitext(css)[0] + "_changelog.md"
+              for css in sorted(glob.glob("CSS Skins/*.css"))
+          }
+          CREATE_IF_MISSING = set(SKIN_TARGETS)
+          TARGETS.update(SKIN_TARGETS)
 
           before = os.environ.get("BEFORE_SHA", "")
           after = os.environ.get("AFTER_SHA", "HEAD")
           rev_range = f"{before}..{after}" if before and set(before) != {"0"} else f"{after}~1..{after}"
 
           for target_file, md_file in TARGETS.items():
-              if not os.path.exists(md_file) and target_file != "CSS Skins/apple-tv.css":
+              if not os.path.exists(md_file) and target_file not in CREATE_IF_MISSING:
                   continue
 
               log_output = subprocess.check_output(

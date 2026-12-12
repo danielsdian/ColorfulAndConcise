@@ -2,14 +2,16 @@
   "mcpServers": {
     "playwright": {
       "type": "stdio",
-      "command": "npx",
+      "command": "cmd",
       "args": [
+        "/c",
+        "npx",
         "-y",
-        "@playwright/mcp@latest",
+        "@playwright/mcp@0.0.87",
         "--browser",
         "msedge",
         "--user-data-dir",
-        "${userHome}\\.playwright-mcp-profile"
+        "${USERPROFILE}\\.playwright-mcp-profile"
       ]
     }
   }

@@ -14,3 +14,9 @@ updates:
           - "*"
     commit-message:
       prefix: "ci"
+  - package-ecosystem: "pip"
+    directory: "/.github/scripts"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "ci"
