@@ -32,6 +32,18 @@ Every change must keep the automated checks green, and new functionality must co
 
 Run the whole suite with `python .github/scripts/validate.py` (or the VS Code task described above); `python .github/scripts/validate.py tests` runs only the pytest suite. CI runs the same checks on every pull request and blocks the merge if any of them fails.
 
+## Code Review
+
+Every pull request is reviewed by the maintainer before merge (see [`CODEOWNERS`](.github/CODEOWNERS) and [GOVERNANCE.md](GOVERNANCE.md)). A change is acceptable when:
+
+- **CI is green:** every required check in `validate.yml` passes on the latest commit.
+- **It is correct:** formatter and SEL regex were tested against varied release names; skins were checked in AIOStreams / SELection on desktop and mobile; `mpv` changes load without console errors on the stated hardware.
+- **It is safe:** no script-running CSS, no external resource loads, no new third-party code without its license and origin in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), and nothing that weakens the points in the [Security Assurance Case](ASSURANCE_CASE.md).
+- **It is complete:** tests follow the Testing Policy above, documentation (README, `AGENTS.md`) matches the change, the PR template checklist is filled in, and visual changes include before/after screenshots.
+- **It is focused:** one topic per pull request, with a Conventional Commits title.
+
+Reviewers comment on the pull request; the author addresses each comment or explains why not. The maintainer merges with squash merge once the points above hold.
+
 ## Static Analysis and Security Checks
 
 - **CI checks (`validate.yml`):** CSS syntax via `css-tree`, Lua syntax via `luac`, JSON and YAML parsing, Markdown linting with `markdownlint-cli2`, and project-specific rules (for example, rejecting script-running CSS such as `behavior`).

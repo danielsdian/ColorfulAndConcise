@@ -20,3 +20,8 @@ Please **do not** report security vulnerabilities through public GitHub issues. 
 - **Acknowledgment:** You will receive an initial response within **72 hours** confirming receipt of your report.
 - **Evaluation & Updates:** Reports are reviewed to verify reproducibility and impact, with status updates provided at least once a week until resolution.
 - **Resolution:** If accepted, a fix is merged into `main` through a pull request (the branch is protected) and credited if desired. If declined, you will receive a clear explanation of why the behavior is expected or out of scope.
+- **Disclosure and credit:** Once a fix is merged, the vulnerability is disclosed in a GitHub Security Advisory and in the affected component's changelog. Reporters are credited by name (or handle) in the advisory unless they ask to stay anonymous.
+
+## Security Documentation
+
+The project's threat model, trust boundaries, secure design and countered weaknesses are described in the [Security Assurance Case](ASSURANCE_CASE.md), which also records the latest security review.
