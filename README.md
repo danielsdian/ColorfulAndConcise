@@ -33,6 +33,7 @@ Transforms raw torrent and Usenet release names into structured, scannable metad
 * **Zero Empty Lines (`{tools.removeLine}`):** Organizes stream information into clean, logical sections without blank-line gaps when tags are absent.
 * **Stream Source & Quality Badges:** Displays cached/uncached status (`⚡` / `⏳`), stream protocol (`Debrid`, `Usenet`, `P2P`, `HTTP`, `YouTube`, `Live`), SeaDex rankings (`🥇` / `🥈`), and nSe star ratings.
 * **PT-BR Dubbed & Dual-Audio Detection:** Automatically flags dual-audio PT-BR releases (`👥 🇧🇷`) and dubbed-only tracks (`🇧🇷 Só Dublado` / `🇧🇷 Dub Only`), alongside localized special editions, forced/SDH subtitles, full season packs, and NZB health statuses.
+* **Dolby Vision Profile:** Shows the probed Dolby Vision profile (`🔷 DV P5` / `DV P7` / `DV P8`) next to the visual tags, so you can tell before playback whether a TV or the `mpv` pipeline handles the stream.
 * **Probed Audio & Clean Runtimes:** Extracts real probed audio codec tags (`::pluck('tags')`) with automatic fallback and deduplication (`::unique`), compact runtimes (`1h 47m` / `23m`), binary file sizes (`GiB` / `MiB`), bitrates (`ᴹᵇᵖˢ` / `ᴷᵇᵖˢ`), anime absolute episode numbers (`🌸`), and `<48h` release indicators (`🔥`).
 
 ### 2. Netflix-Inspired CSS Skin
