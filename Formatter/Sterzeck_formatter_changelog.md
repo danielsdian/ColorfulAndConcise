@@ -1,3 +1,8 @@
+## 1.1.0
+
+- Detect PT-BR dual audio, dub-only and dubbed releases correctly.
+- Show the Dolby Vision profile (DV P5/P7/P8) when media info reports it.
+
 ## 1.0.0
 
 - Initial release on AIOStreams Community.
