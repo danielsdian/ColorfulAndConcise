@@ -1,3 +1,10 @@
+## 1.0.10
+
+- Keep title backdrop and trailer in card.
+- Adjustements to Readme and CSS Skins for better compatibility with Apple TV interface.
+- Replace proprietary Netflix Sans with OFL-licensed Inter in Netflix skin.
+- Move the embedded Inter font to the end of the Netflix skin.
+
 ## 1.0.9
 
 - Update netflix.css.
@@ -33,4 +40,3 @@
 ## 1.0.1
 
 - Refine Netflix player controls styling.
-
