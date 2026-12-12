@@ -22,6 +22,16 @@ Before making changes, please keep edits aligned with the project's existing lay
 4. **Do not edit changelog files manually:** Files matching `*_changelog.md` (including `CSS Skins/<skin>_changelog.md`, created automatically for every `.css` skin in `CSS Skins/`) are updated automatically by the `update-changelogs.yml` GitHub Actions workflow on push to `main`.
 5. **Open a Pull Request** targeting `main` with a clear summary of your changes and before/after screenshots whenever visual output is affected. Use a [Conventional Commits](https://www.conventionalcommits.org/) title (`fix: …`, `feat: …`): with squash merge it becomes the changelog entry for formatter, SEL and skin changes.
 
+## Developer Certificate of Origin (DCO)
+
+Every commit must be signed off to certify the [Developer Certificate of Origin 1.1](https://developercertificate.org/): that you wrote the change or otherwise have the right to submit it under the project's license. Sign off by committing with `git commit -s`, which adds a trailer like:
+
+```text
+Signed-off-by: Your Name <you@example.com>
+```
+
+CI rejects pull requests with unsigned commits (`python .github/scripts/validate.py dco` runs the same check locally). To fix existing commits on your branch, run `git rebase --signoff origin/main` and force-push the branch. Commits made in the GitHub web interface, Dependabot pull requests and the automated changelog pull request are signed off automatically.
+
 ## Testing Policy
 
 Every change must keep the automated checks green, and new functionality must come with automated checks that cover it:
@@ -49,6 +59,14 @@ Reviewers comment on the pull request; the author addresses each comment or expl
 - **CI checks (`validate.yml`):** CSS syntax via `css-tree`, Lua syntax via `luac`, JSON and YAML parsing, Markdown linting with `markdownlint-cli2`, and project-specific rules (for example, rejecting script-running CSS such as `behavior`).
 - **CodeQL:** GitHub code scanning analyzes the workflows on every pull request and weekly; findings appear under the repository's Security tab and must be fixed or triaged before merge.
 - **OpenSSF Scorecard and Dependabot:** `scorecard.yml` scores the repository's supply-chain practices weekly, and Dependabot keeps pinned actions and hash-locked Python tools up to date.
+
+## Dependencies
+
+The shipped files (formatters, SEL, skins, `mpv` profiles) have no package dependencies; they run inside AIOStreams and `mpv`. Dependencies exist only for tooling and bundled third-party files:
+
+- **Selection:** prefer the standard tool for the job (official GitHub Actions, PyPI packages already common in the ecosystem) and add nothing that the checks do not need. New third-party code needs an OSI-approved license.
+- **Obtaining:** GitHub Actions are pinned by full commit SHA in `.github/workflows/`; Python tools (PyYAML, pytest) are declared in `.github/scripts/requirements.in` and installed from the hash-locked `.github/scripts/requirements.txt` with `pip install --require-hashes`; `css-tree` and `markdownlint-cli2` are fetched from npm by the scripts that use them.
+- **Tracking:** Dependabot (`.github/dependabot.yml`) proposes updates daily for actions and Python tools, with a one-day cooldown, and Dependabot security updates are enabled. Bundled shaders and the embedded Inter font record their upstream source and license in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); they are updated by hand when upstream changes.
 
 ## Reporting Bugs or Suggesting Improvements
 

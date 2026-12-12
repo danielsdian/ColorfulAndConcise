@@ -9,10 +9,13 @@ Usage (from anywhere inside the repository):
     python .github/scripts/validate.py                  # same as CI on push/PR
     python .github/scripts/validate.py formatters sel   # only these checks
     python .github/scripts/validate.py external-links   # same as the weekly CI job
+    python .github/scripts/validate.py dco              # DCO sign-off since origin/main
     python .github/scripts/validate.py --list           # list the checks
 
 The default run is every offline check. `external-links` needs the network,
 so it only runs when named (CI runs it weekly and on workflow_dispatch).
+`dco` compares HEAD with a base branch (`DCO_BASE`, default `origin/main`), so
+it also runs only when named (CI runs it on every pull request).
 
 Optional tools: `node`/`npm` (CSS syntax via css-tree), `luac` 5.4 (Lua
 syntax), PyYAML and pytest (`pip install -r .github/scripts/requirements.txt`).
@@ -517,6 +520,43 @@ def check_tests(r: Reporter, args) -> None:
         r.error(f"script tests failed: {summary}")
 
 
+SIGNOFF_RE = re.compile(r"^Signed-off-by: .+ <[^<>@\s]+@[^<>\s]+>\s*$", re.MULTILINE)
+
+
+def has_signoff(message: str) -> bool:
+    """True when a commit message carries a DCO `Signed-off-by: Name <email>` trailer."""
+    return bool(SIGNOFF_RE.search(message))
+
+
+def check_dco(r: Reporter, args) -> None:
+    """DCO: every non-merge commit since DCO_BASE (default origin/main) is signed off."""
+    base = os.environ.get("DCO_BASE", "origin/main")
+    listing = subprocess.run(
+        ["git", "rev-list", "--no-merges", f"{base}..HEAD"],
+        cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
+    )
+    if listing.returncode != 0:
+        r.missing_tool(f"cannot list commits since {base}: {listing.stderr.strip() or 'git failed'}")
+        return
+    shas = listing.stdout.split()
+    unsigned = []
+    for sha in shas:
+        message = subprocess.run(
+            ["git", "log", "-1", "--format=%B", sha],
+            cwd=ROOT, capture_output=True, text=True, encoding="utf-8", check=True,
+        ).stdout
+        if not has_signoff(message):
+            subject = message.strip().splitlines()[0] if message.strip() else "(no message)"
+            unsigned.append(f"{sha[:7]} {subject}")
+    if unsigned:
+        r.error(
+            "commits without a DCO sign-off (use `git commit -s`, or `git rebase --signoff "
+            f"{base}` to fix existing ones): " + "; ".join(unsigned)
+        )
+    else:
+        r.ok(f"DCO sign-off on {len(shas)} commit(s) since {base}")
+
+
 CHECKS: dict[str, Callable[[Reporter, argparse.Namespace], None]] = {
     "hygiene": check_hygiene,
     "json": check_json,
@@ -528,9 +568,11 @@ CHECKS: dict[str, Callable[[Reporter, argparse.Namespace], None]] = {
     "links": check_links,
     "tests": check_tests,
     "external-links": check_external_links,
+    "dco": check_dco,
 }
-# Network-dependent checks: run only when named (CI: weekly + workflow_dispatch).
-OPT_IN_CHECKS = {"external-links"}
+# Run only when named: external-links needs the network (CI: weekly +
+# workflow_dispatch); dco needs a base branch to compare with (CI: pull requests).
+OPT_IN_CHECKS = {"external-links", "dco"}
 
 
 def main(argv: list[str] | None = None) -> int:

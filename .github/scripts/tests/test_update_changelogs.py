@@ -88,3 +88,21 @@ def test_fixed_targets_need_an_existing_changelog(repo):
     assert uc.main([]) == 0
 
     assert not (root / "SEL/trash-guides-ptbr_changelog.md").exists()
+
+
+@pytest.mark.parametrize("value, ok", [
+    ("abc1234", True),
+    ("0" * 40, True),
+    ("abc12", False),
+    ("--output=/tmp/x", False),
+    ("HEAD~1", False),
+    ("abc1234; rm -rf /", False),
+])
+def test_is_commit_sha(value, ok):
+    assert uc.is_commit_sha(value) is ok
+
+
+def test_main_rejects_non_sha_before(monkeypatch):
+    monkeypatch.delenv("PUSH_BEFORE_SHA", raising=False)
+    with pytest.raises(SystemExit):
+        uc.main(["--dry-run", "--before", "--output=/tmp/x"])

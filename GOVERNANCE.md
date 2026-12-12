@@ -10,6 +10,14 @@ Colorful & Concise is a small, single-maintainer project. This document explains
 | **Contributors** | Anyone who opens an issue, discussion or pull request | Follow the [Contributing Guidelines](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md); keep the automated checks green. |
 | **AI coding assistants** | Claude Code, Copilot, Codex, Cursor, Gemini CLI | Work only under a human's direction and follow [`AGENTS.md`](AGENTS.md). Their changes go through the same pull request, CI and maintainer review as any human contribution; they never merge on their own. |
 
+## Access to Sensitive Resources
+
+| Member | Access |
+| :---- | :---- |
+| [@danielsdian](https://github.com/danielsdian) | Repository owner and admin: settings and rulesets, Actions secrets (`CHANGELOG_APP_TOKEN`), private vulnerability reports and security advisories, code scanning and Dependabot alerts, and the OpenSSF Best Practices entry. |
+
+No other person or team has write or admin access. Automated accounts act only through the permissions declared in each workflow: Dependabot opens pull requests, and GitHub Actions uses the minimal `permissions` each job declares. This list is updated in the same pull request that grants or removes access.
+
 ## Decision Making
 
 - The maintainer makes final decisions (a "benevolent dictator" model), after discussion in the relevant issue, Discussion or pull request.
@@ -19,7 +27,7 @@ Colorful & Concise is a small, single-maintainer project. This document explains
 
 ## Becoming a Maintainer
 
-Contributors who make sustained, high-quality contributions may be invited by the maintainer to become co-maintainers with write access. New maintainers are listed in the table above.
+Contributors who make sustained, high-quality contributions may be invited by the maintainer to become co-maintainers with write access. Before anyone is granted escalated permissions (write, maintain or admin access, access to secrets or to private vulnerability reports), the maintainer reviews their contribution history and conduct in the project and confirms that their GitHub account uses two-factor authentication. Access is granted with the lowest role that fits the work, recorded in [Access to Sensitive Resources](#access-to-sensitive-resources) in the same pull request, and removed when no longer needed. New maintainers are listed in the table above.
 
 ## Access Continuity
 
