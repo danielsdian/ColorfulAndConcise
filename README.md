@@ -253,7 +253,8 @@ See [Domain Routing Guide](.github/instructions/domain-routing.instructions.md) 
 
 ## 🤝 Community, Security & Contributing
 
-* **Questions & Show-and-Tell:** Join [GitHub Discussions](https://github.com/danielsdian/ColorfulAndConcise/discussions) to ask setup questions, share screenshots, or suggest new PT-BR release groups.
+* **Questions & Show-and-Tell:** Join [GitHub Discussions](https://github.com/danielsdian/ColorfulAndConcise/discussions) to ask setup questions, share screenshots, or suggest new PT-BR release groups ([where to get help](SUPPORT.md)).
 * **Contributing:** Read our [Contributing Guidelines](CONTRIBUTING.md) and [Code of Conduct](CODE_OF_CONDUCT.md) before opening a Pull Request.
 * **Accessibility & Security:** Review our [Accessibility Statement](ACCESSIBILITY.md) or report vulnerabilities privately via our [Security Policy](SECURITY.md).
+* **AI Coding Assistants:** [`AGENTS.md`](AGENTS.md) and one `AGENTS.md` per folder hold the rules for Claude Code, Codex, Copilot, Cursor and Gemini CLI (via `.gemini/settings.json`).
 * **License:** Original content is distributed under the [MIT License](LICENSE); bundled third-party files keep their own licenses (see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)).

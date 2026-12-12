@@ -39,7 +39,7 @@ This file defines architecture rules, conventions, and guardrails for AI coding 
 
 ## 4. Domain Routing & Validation
 
-Read only the domain `AGENTS.md` for the area you are editing — do not load every domain for a single task. The matching `.github/instructions/*.instructions.md` file is injected automatically by `applyTo` frontmatter.
+Claude Code, Codex and Cursor read these `AGENTS.md` files natively; Gemini CLI is pointed at them by `.gemini/settings.json`, and Copilot by `.github/copilot-instructions.md`. Keep rules here rather than in tool-specific files. Read only the domain `AGENTS.md` for the area you are editing — do not load every domain for a single task. The matching `.github/instructions/*.instructions.md` file is injected automatically by `applyTo` frontmatter.
 
 | Area | Domain rules | Instruction file |
 | :---- | :---- | :---- |
