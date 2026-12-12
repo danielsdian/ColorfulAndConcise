@@ -27,4 +27,4 @@ screens together; add a short suffix when a screen captures a distinct state.
 - Keep screenshots reasonably sized (full-window captures are fine).
 - These are reference material only — never ship them as part of the skin.
 - Test screenshots of SELection itself still go to `%TEMP%` and are deleted
-  afterwards (see `AGENTS.md` §5); only real-service reference prints live here.
+  afterwards (see `.github/instructions/vscode.instructions.md`); only real-service reference prints live here.

@@ -2,10 +2,11 @@
 
 These rules apply to all files in this directory.
 
-### Upstream Documentation
+## Upstream Documentation
+
 - Consult <https://aiostreams.org/reference/web-app-css/> for AIOStreams web app themes, custom CSS syntax, and SELection UI structure before changing selectors or theme variables.
 
-### CSS Skin Compatibility Matrix (all skins)
+## CSS Skin Compatibility Matrix (all skins)
 
 Every skin must record its recommended app palette and catalog card shape here and in the README "CSS Skin Compatibility Guide" — do not leave users guessing.
 
@@ -15,9 +16,10 @@ Every skin must record its recommended app palette and catalog card shape here a
 | Apple TV (`apple-tv.css`) | Custom, no preset: Accent `#1f1f1f`, Background `#050a0d` | Poster primary (2:3, generous radius); Landscape secondary (wide, 3:2) | Top tabs, Top bar: Bar |
 | Future skins (Prime Video, HBO/Max, …) | Record the exact preset or custom Accent/Background hex values used for validation | Record the primary shape from the service references (poster vs. landscape) plus any secondary shape | Top tabs, Top bar: Bar unless the service differs |
 
-When adding a skin: drop `<name>.css` at the top level of `CSS Skins/` — validation and changelog generation pick it up automatically (`<name>_changelog.md` is created on its first change on `main`; do not create it by hand). Then add its row to this matrix and to the README guide, state the palette/shape in the CSS header comment, and validate live with that exact combination (see §5/§6). Also add it to the README file table and install section, `.github/PULL_REQUEST_TEMPLATE.md`, and the skin dropdowns in `.github/ISSUE_TEMPLATE/bug_report.yml` and `feature_request.yml`. Non-skin CSS must not live at the top level of `CSS Skins/` (use a subfolder), or it will be treated as a skin.
+When adding a skin: drop `<name>.css` at the top level of `CSS Skins/` — validation and changelog generation pick it up automatically (`<name>_changelog.md` is created on its first change on `main`; do not create it by hand). Then add its row to this matrix and to the README guide, state the palette/shape in the CSS header comment, and validate live with that exact combination (see the live-validation steps below). Also add it to the README file table and install section, `.github/PULL_REQUEST_TEMPLATE.md`, and the skin dropdowns in `.github/ISSUE_TEMPLATE/bug_report.yml` and `feature_request.yml`. Non-skin CSS must not live at the top level of `CSS Skins/` (use a subfolder), or it will be treated as a skin.
 
-### Netflix CSS Skin (`CSS Skins/netflix.css`)
+## Netflix CSS Skin (`CSS Skins/netflix.css`)
+
 - **Goal: emulate the real Netflix UI as faithfully as possible** — palette (`#141414` background, `#181818/#232323` surfaces, `#E50914` red), typography, hero, rows/cards, title page, player/OSD, and dialogs should match Netflix's look and behavior, not merely "look dark". When in doubt, compare against Netflix itself and prefer the Netflix-faithful choice over a generic dark theme.
 - Design targets AIOStreams / SELection with **`top-tabs`** navigation (Top bar style: **Bar**) and a dark **Crimson (`#E50914`)** palette.
 - **Recommended setup:** Crimson preset palette + **Landscape** catalogs on desktop (wide 16:9 cards) and **Poster** catalogs on mobile (2:3 cards) — see the compatibility matrix above.
@@ -27,11 +29,12 @@ When adding a skin: drop `<name>.css` at the top level of `CSS Skins/` — valid
 - Never embed Netflix Sans or any other proprietary font: Netflix Sans is copyrighted by Netflix/Dalton Maag and has no license for redistribution. Only add or replace embedded font files when the license explicitly permits web embedding and redistribution with this repository, and keep its license text next to the skin (Inter's is `CSS Skins/fonts/Inter-OFL.txt`) plus a copyright comment above the `@font-face`. Do not embed `NetflixSans-Icon.ttf`, change `[data-ui="brand-logo"]`, or otherwise replace the original AIOStreams logo with Netflix branding.
 - Backdrops fill the hero or title card edge-to-edge and clip to its rounded corners. Show the static artwork first, then keep the autoplay trailer inside that same media area when it replaces the artwork; do not let a title trailer cover the whole page.
 - When reviewing typography changes, inject the CSS in Edge and verify that `document.fonts` loads the embedded Inter face (400–700) and the computed page font uses `"Inter"`. Compare typography and wrapping against the Netflix references on desktop and mobile.
-- Before live validation in SELection (see §6), open Settings → Interface → Navigation and set **On wide screens** to **Top tabs**, then **Top bar** to **Bar**. The Top bar choice appears after selecting Top tabs. This preference is kept on the device, so use the designated test browser/profile and avoid changing the maintainer's normal profile when possible.
+- Before live validation in SELection, open Settings → Interface → Navigation and set **On wide screens** to **Top tabs**, then **Top bar** to **Bar**. The Top bar choice appears after selecting Top tabs. This preference is kept on the device, so use the designated test browser/profile and avoid changing the maintainer's normal profile when possible.
 - Validate changes live in the SELection web app before considering them done.
-- **Visual comparison:** reference screenshots of the real Netflix UI live in `CSS Skins/References/Netflix/`. When validating, capture SELection screenshots (skin injected, saved under `%TEMP%` per §5) and compare them side-by-side with those references — palette, hero treatment, card shape/radius, typography, spacing, and player/OSD. Report concrete divergences (e.g. hero corner radius, button shape) rather than a generic "looks close".
+- **Visual comparison:** reference screenshots of the real Netflix UI live in `CSS Skins/References/Netflix/`. When validating, capture SELection screenshots (skin injected, saved under `%TEMP%`, as `.github/instructions/vscode.instructions.md` requires) and compare them side-by-side with those references — palette, hero treatment, card shape/radius, typography, spacing, and player/OSD. Report concrete divergences (e.g. hero corner radius, button shape) rather than a generic "looks close".
 
-### Apple TV CSS Skin (`CSS Skins/apple-tv.css`)
+## Apple TV CSS Skin (`CSS Skins/apple-tv.css`)
+
 - Emulate the saved Apple TV references in `CSS Skins/References/Apple TV/`: charcoal `#1f1f1f` page surfaces, a black top bar with centered navigation and an outlined `Buscar` field, white accents, a full-width featured backdrop, and generously rounded catalog cards. Preserve the app's native settings and profile actions.
 - **Recommended setup:** custom theme with no preset — Accent `#1f1f1f`, Background `#050a0d` (Settings → Theme) — plus **Poster** catalogs as the primary shape (2:3 cards, generous radius); Landscape (wide 3:2) is secondary — see the compatibility matrix above.
 - Use the platform system font stack. Do not add embedded fonts or other third-party assets unless their licenses explicitly allow web embedding and redistribution.

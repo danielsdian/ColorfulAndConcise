@@ -273,7 +273,8 @@ def check_sel(r: Reporter, args) -> None:
         if short:
             r.warning(
                 f"Tier 1 (score=10000) contains {len(short)} group(s) with <= 3 characters: "
-                f"{', '.join(short)}. Review for false-positive risk in titles.",
+                f"{', '.join(short)}. releaseGroup() matches the parsed group name exactly, "
+                "so make sure no unrelated group uses the same tag.",
                 path,
             )
 
