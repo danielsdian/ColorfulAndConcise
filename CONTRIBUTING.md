@@ -58,6 +58,7 @@ Reviewers comment on the pull request; the author addresses each comment or expl
 
 - **CI checks (`validate.yml`):** CSS syntax via `css-tree`, Lua syntax via `luac`, JSON and YAML parsing, Markdown linting with `markdownlint-cli2`, and project-specific rules (for example, rejecting script-running CSS such as `behavior`).
 - **CodeQL:** GitHub code scanning analyzes the workflows on every pull request and weekly; findings appear under the repository's Security tab and must be fixed or triaged before merge.
+- **Dependency review (`dependency-review.yml`):** every pull request that adds or updates a GitHub Action or Python tool with a known vulnerability of moderate severity or higher fails this check and cannot be merged.
 - **OpenSSF Scorecard and Dependabot:** `scorecard.yml` scores the repository's supply-chain practices weekly, and Dependabot keeps pinned actions and hash-locked Python tools up to date.
 
 ## Dependencies

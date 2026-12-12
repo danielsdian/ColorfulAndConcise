@@ -1,0 +1,25 @@
+name: Dependency Review
+
+# Blocks pull requests that add a dependency (GitHub Action or Python tool)
+# with a known vulnerability of moderate severity or higher, or flagged as
+# malware. Thresholds follow SECURITY.md ("Remediation Thresholds").
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  dependency-review:
+    name: Dependency review
+    runs-on: ubuntu-latest
+    steps:
+      - name: Review dependency changes
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec  # v5.0.1
+        with:
+          fail-on-severity: moderate
