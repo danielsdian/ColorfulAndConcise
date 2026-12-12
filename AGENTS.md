@@ -55,7 +55,18 @@ Validate locally before committing with `python .github/scripts/validate.py` (Wi
 
 - Optional tools: Lua 5.4 (`luac`), Node.js/npm (CSS syntax via `css-tree`, auto-installed to the temp folder on first run), PyYAML and pytest (`pip install -r .github/scripts/requirements.txt`). Locally a missing tool only skips its check with a warning; CI installs all of them and treats a missing tool as an error.
 
-## 5. Formatting & CI Checks
+## 5. Tools for AI Agents
+
+- **Command-line tools:** `git`, Python 3 with PyYAML and pytest (`pip install -r .github/scripts/requirements.txt`, or the VS Code task **Install validation tools**), Node.js/npm (CSS syntax and `npx -y markdownlint-cli2 "**/*.md"`), and Lua 5.4 (`luac`). Nothing else needs installing.
+- **Commands an agent may run freely:** `python .github/scripts/validate.py [checks]`, `python .github/scripts/update_changelogs.py --dry-run`, and `npx -y markdownlint-cli2 "**/*.md"`. They only read files (the changelog script writes only without `--dry-run`, which agents must not run: the workflow owns changelogs).
+- **MCP:** `.mcp.json` provides Playwright (Edge, dedicated profile) for live CSS skin checks in SELection. No other MCP server is needed.
+- **Docs agents may fetch:** <https://aiostreams.org/>, <https://mpv.io/manual/stable/> and the DeepWiki mpv examples linked in section 2.
+- **Per-tool configuration:**
+  - Claude Code: `.claude/settings.json` pre-approves the commands, domains and Playwright tools above, asks before editing GLSL shaders or `LICENSES/` and before `git push`, and blocks edits to `*_changelog.md` and reads of `.env`. Personal overrides go in the gitignored `.claude/settings.local.json`.
+  - VS Code (Copilot): terminal auto-approval only works in **user** settings; see `.github/instructions/vscode.instructions.md` for the snippet.
+  - Gemini CLI: `.gemini/settings.json` loads `AGENTS.md`.
+
+## 6. Formatting & CI Checks
 
 - Respect `.editorconfig` and `.gitattributes`: always use **UTF-8**, **`LF` (`\n`)** line endings, 2-space indentation (4 spaces for `.lua`), and trailing newline.
 - Markdown files (`.md`) must follow `markdownlint` conventions (fenced code blocks with language tags, `< >` around bare URLs, blank lines around lists and headings). CI lints them with the rules in `.markdownlint-cli2.jsonc`.

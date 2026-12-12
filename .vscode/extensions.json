@@ -5,14 +5,15 @@
     "redhat.vscode-yaml",
     "sumneko.lua",
     "ms-python.python",
-    "usernamehw.errorlens",
-    "eamodio.gitlens",
-    "ms-playwright.playwright",
     "github.vscode-github-actions",
     "github.vscode-pull-request-github",
+    "Anthropic.claude-code",
+    "ms-playwright.playwright",
     "ms-edgedevtools.vscode-edge-devtools",
-    "donjayamanne.githistory",
-    "mikestead.dotenv",
-    "ms-ceintl.vscode-language-pack-pt-br"
+    "usernamehw.errorlens",
+    "eamodio.gitlens"
+  ],
+  "unwantedRecommendations": [
+    "donjayamanne.githistory"
   ]
 }

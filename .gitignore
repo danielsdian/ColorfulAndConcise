@@ -38,6 +38,9 @@ package-lock.json
 *.swo
 *~
 
+# Personal Claude Code overrides (shared rules live in .claude/settings.json)
+.claude/settings.local.json
+
 # Local secrets (API keys for OpenRouter, Gemini, etc.)
 .env
 .env.*
