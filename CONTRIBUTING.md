@@ -22,6 +22,16 @@ Before making changes, please keep edits aligned with the project's existing lay
 4. **Do not edit changelog files manually:** Files matching `*_changelog.md` (including `CSS Skins/<skin>_changelog.md`, created automatically for every `.css` skin in `CSS Skins/`) are updated automatically by the `update-changelogs.yml` GitHub Actions workflow on push to `main`.
 5. **Open a Pull Request** targeting `main` with a clear summary of your changes and before/after screenshots whenever visual output is affected. Use a [Conventional Commits](https://www.conventionalcommits.org/) title (`fix: …`, `feat: …`): with squash merge it becomes the changelog entry for formatter, SEL and skin changes.
 
+## Developer Certificate of Origin (DCO)
+
+Every commit must be signed off to certify the [Developer Certificate of Origin 1.1](https://developercertificate.org/): that you wrote the change or otherwise have the right to submit it under the project's license. Sign off by committing with `git commit -s`, which adds a trailer like:
+
+```text
+Signed-off-by: Your Name <you@example.com>
+```
+
+CI rejects pull requests with unsigned commits (`python .github/scripts/validate.py dco` runs the same check locally). To fix existing commits on your branch, run `git rebase --signoff origin/main` and force-push the branch. Commits made in the GitHub web interface, Dependabot pull requests and the automated changelog pull request are signed off automatically.
+
 ## Testing Policy
 
 Every change must keep the automated checks green, and new functionality must come with automated checks that cover it:

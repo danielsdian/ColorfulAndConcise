@@ -52,4 +52,5 @@ jobs:
           delete-branch: true
           title: "docs(changelog): automatically updates changelogs"
           commit-message: "docs(changelog): automatically updates changelogs"
+          signoff: true  # DCO: every commit on main carries Signed-off-by
           body: "Automatic changelog updates generated from changes to active files."

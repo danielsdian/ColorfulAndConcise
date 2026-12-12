@@ -183,3 +183,44 @@ def test_links_find_broken_local_links_but_skip_code_and_urls(repo):
 def test_cli_rejects_unknown_check():
     with pytest.raises(SystemExit):
         validate.main(["nope"])
+
+
+# --- dco --------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("message", [
+    "fix: thing\n\nSigned-off-by: Jane Doe <jane@example.com>\n",
+    "feat: x\n\nCo-Authored-By: A <a@b.c>\nSigned-off-by: dependabot[bot] <support@github.com>",
+])
+def test_has_signoff_accepts_trailer(message):
+    assert validate.has_signoff(message)
+
+
+@pytest.mark.parametrize("message", [
+    "fix: thing\n",
+    "fix: thing\n\nSigned-off-by: Jane Doe\n",
+    "fix: mention Signed-off-by: Jane <jane@example.com> inline\n",
+])
+def test_has_signoff_rejects_missing_or_malformed_trailer(message):
+    assert not validate.has_signoff(message)
+
+
+def _git(root, *args):
+    import subprocess
+
+    subprocess.run(["git", *args], cwd=root, check=True, capture_output=True,
+                   env={"GIT_AUTHOR_NAME": "T", "GIT_AUTHOR_EMAIL": "t@example.com",
+                        "GIT_COMMITTER_NAME": "T", "GIT_COMMITTER_EMAIL": "t@example.com",
+                        "HOME": str(root), "PATH": __import__("os").environ["PATH"]})
+
+
+@pytest.mark.skipif(__import__("shutil").which("git") is None, reason="git not installed")
+def test_dco_flags_only_unsigned_commits(repo, monkeypatch):
+    _git(repo, "init", "-q", "-b", "main")
+    _git(repo, "commit", "-q", "--allow-empty", "-m", "base")
+    _git(repo, "branch", "base")
+    _git(repo, "commit", "-q", "--allow-empty", "-s", "-m", "signed")
+    monkeypatch.setenv("DCO_BASE", "base")
+    assert run(validate.check_dco).errors == 0
+    _git(repo, "commit", "-q", "--allow-empty", "-m", "unsigned")
+    assert run(validate.check_dco).errors == 1
