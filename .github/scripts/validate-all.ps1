@@ -1,41 +1,32 @@
 <#
 .SYNOPSIS
-Master validation script - runs all domain validations.
+Runs the repository validation (same checks as CI).
 
 .DESCRIPTION
-Runs all validation scripts in sequence:
-- Formatters (JSON structure, expressions)
-- SEL (tier hierarchy, regex)
-- CSS (size limits, font-face)
-- mpv (Lua 5.4, GLSL)
+Thin wrapper around .github/scripts/validate.py, the single source of truth
+used by .github/workflows/validate.yml. All arguments are forwarded, e.g.:
 
-USAGE
-.\validate-all.ps1
+  pwsh -File .\.github\scripts\validate-all.ps1
+  pwsh -File .\.github\scripts\validate-all.ps1 formatters sel
+  pwsh -File .\.github\scripts\validate-all.ps1 external-links
+  pwsh -File .\.github\scripts\validate-all.ps1 --list
 #>
 
 $ErrorActionPreference = "Stop"
+$script = Join-Path $PSScriptRoot "validate.py"
 
-Write-Host "=== Running All Validations ===" -ForegroundColor Cyan
+$python = $null
+foreach ($candidate in @("py", "python3", "python")) {
+    if (Get-Command $candidate -ErrorAction SilentlyContinue) { $python = $candidate; break }
+}
+if (-not $python) {
+    Write-Error "Python 3 not found. Install it from https://www.python.org/downloads/ and re-run."
+    exit 1
+}
 
-# Validate Formatters
-Write-Host "`n--- Formatters ---" -ForegroundColor Yellow
-& .\.github\scripts\validate-formatters.ps1 -Path "Formatter\Sterzeck_formatter.json"
-& .\.github\scripts\validate-formatters.ps1 -Path "Formatter\Sterzeck_formatter_ptbr.json"
-
-# Validate SEL
-Write-Host "`n--- SEL ---" -ForegroundColor Yellow
-& .\.github\scripts\validate-sel.ps1 -Path "SEL\trash-guides-ptbr.json"
-
-# Validate CSS
-Write-Host "`n--- CSS ---" -ForegroundColor Yellow
-& .\.github\scripts\validate-css.ps1 -Path "CSS Skins\netflix.css"
-& .\.github\scripts\validate-css.ps1 -Path "CSS Skins\apple-tv.css"
-
-# Validate mpv
-Write-Host "`n--- mpv ---" -ForegroundColor Yellow
-& .\.github\scripts\validate-mpv.ps1 -Path "mpvconf\alienware\scripts\auto-shader-fallback.lua"
-Get-ChildItem "mpvconf\alienware\shaders\*.glsl" | ForEach-Object { & .\.github\scripts\validate-mpv.ps1 -Path $_.FullName }
-Get-ChildItem "mpvconf\lenovo\shaders\*.glsl" | ForEach-Object { & .\.github\scripts\validate-mpv.ps1 -Path $_.FullName }
-
-Write-Host "`n=== All Validations Passed ===" -ForegroundColor Green
-exit 0
+if ($python -eq "py") {
+    & py -3 $script @args
+} else {
+    & $python $script @args
+}
+exit $LASTEXITCODE
