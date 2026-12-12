@@ -28,7 +28,16 @@ package-lock.json
 .vscode/*
 !.vscode/extensions.json
 !.vscode/settings.json
+!.vscode/tasks.json
 .idea/
 *.swp
 *.swo
 *~
+
+# Local secrets (API keys for OpenRouter, Gemini, etc.)
+.env
+.env.*
+!.env.example
+
+# Browser profile created by the old .mcp.json path (literal ${userHome} folder)
+/${userHome}/
