@@ -19,4 +19,4 @@ Please **do not** report security vulnerabilities through public GitHub issues. 
 
 - **Acknowledgment:** You will receive an initial response within **72 hours** confirming receipt of your report.
 - **Evaluation & Updates:** Reports are reviewed to verify reproducibility and impact, with status updates provided at least once a week until resolution.
-- **Resolution:** If accepted, a fix will be pushed directly to `main` and credited if desired. If declined, you will receive a clear explanation of why the behavior is expected or out of scope.
+- **Resolution:** If accepted, a fix is merged into `main` through a pull request (the branch is protected) and credited if desired. If declined, you will receive a clear explanation of why the behavior is expected or out of scope.

@@ -58,5 +58,5 @@ Validate locally before committing with `python .github/scripts/validate.py` (Wi
 ## 5. Formatting & CI Checks
 
 - Respect `.editorconfig` and `.gitattributes`: always use **UTF-8**, **`LF` (`\n`)** line endings, 2-space indentation (4 spaces for `.lua`), and trailing newline.
-- Markdown files (`.md`) must follow `markdownlint` conventions (fenced code blocks with language tags, `< >` around bare URLs, blank lines around lists and headings).
+- Markdown files (`.md`) must follow `markdownlint` conventions (fenced code blocks with language tags, `< >` around bare URLs, blank lines around lists and headings). CI lints them with the rules in `.markdownlint-cli2.jsonc`.
 - All changes must pass `.github/workflows/validate.yml` (`Validate JSON & YAML`), which runs every `validate.py` check: text hygiene (UTF-8, LF, final newline, no trailing spaces outside Markdown/GLSL), JSON syntax/duplicate keys/canonical 2-space layout, EN vs PT-BR formatter parity, PT-BR SEL tiers, YAML, CSS syntax plus no proprietary Netflix Sans (or `NetflixSans-Icon`) in any skin and `netflix.css` size/single `@font-face`, Lua 5.4 syntax, GLSL `HOOK`/`BIND`/`DESC` and license headers, and local Markdown links. External links are checked weekly by the scheduled `external-links` job (also runnable via `workflow_dispatch`), so a flaky third-party site never blocks a PR.

@@ -8,7 +8,7 @@ Before making changes, please keep edits aligned with the project's existing lay
 
 - **Formatters (`Formatter/`):** `Sterzeck_formatter.json` and `Sterzeck_formatter_ptbr.json`
 - **TRaSH Guides PT-BR (`SEL/`):** `trash-guides-ptbr.json`
-- **CSS Skins (`CSS Skins/`):** `netflix.css` and related theme assets
+- **CSS Skins (`CSS Skins/`):** every top-level `.css` file is a skin (`netflix.css`, `apple-tv.css`), plus reference screenshots and font licenses
 - **mpv Configurations (`mpvconf/`):** Hardware-specific `mpv.conf`, `input.conf`, Lua scripts, and GLSL shaders
 
 ## How to Contribute
@@ -16,10 +16,11 @@ Before making changes, please keep edits aligned with the project's existing lay
 1. **Fork the repository** and create a new branch from `main` (e.g., `fix/ptbr-release-regex` or `feat/netflix-css-mobile`).
 2. **Follow the formatting and testing guidelines** for the component you are updating:
    - **JSON Files:** Keep valid JSON syntax with 2-space indentation and UTF-8 encoding. Test regex expressions against varied release titles (4K Remux, WEB-DL, HDR/Dolby Vision, dual-audio, and PT-BR release groups) to prevent false positives or truncation issues.
-   - **CSS Skins:** Test visual changes in AIOStreams / SELection across desktop and mobile viewports, verifying compatibility with `top-tabs` navigation and the Crimson color palette.
+   - **CSS Skins:** Test visual changes in AIOStreams / SELection across desktop and mobile viewports, verifying compatibility with `top-tabs` navigation and the skin's recommended palette (see the README compatibility guide).
    - **mpv Configurations & Scripts:** Specify the target GPU/display environment and confirm that Lua scripts and GLSL shader paths load without console errors.
-3. **Do not edit changelog files manually:** Files matching `*_changelog.md` (including `CSS Skins/<skin>_changelog.md`, created automatically for every `.css` skin in `CSS Skins/`) are updated automatically by the `update-changelogs.yml` GitHub Actions workflow on push to `main`.
-4. **Open a Pull Request** targeting `main` with a clear summary of your changes and before/after screenshots whenever visual output is affected.
+3. **Validate locally:** in VS Code press **Ctrl+Shift+B** (task "Validate repository"), or run `pwsh -File .\.github\scripts\validate-all.ps1`. CI runs the same `validate.py` checks.
+4. **Do not edit changelog files manually:** Files matching `*_changelog.md` (including `CSS Skins/<skin>_changelog.md`, created automatically for every `.css` skin in `CSS Skins/`) are updated automatically by the `update-changelogs.yml` GitHub Actions workflow on push to `main`.
+5. **Open a Pull Request** targeting `main` with a clear summary of your changes and before/after screenshots whenever visual output is affected. Use a [Conventional Commits](https://www.conventionalcommits.org/) title (`fix: …`, `feat: …`): with squash merge it becomes the changelog entry for formatter, SEL and skin changes.
 
 ## Reporting Bugs or Suggesting Improvements
 

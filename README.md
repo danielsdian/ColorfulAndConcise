@@ -19,7 +19,8 @@ From decluttering stream metadata, styling web player interfaces, and ranking Br
 | `CSS Skins/apple-tv.css` | Apple TV-inspired charcoal CSS skin for AIOStreams / SELection ([Changelog](CSS%20Skins/apple-tv_changelog.md)). |
 | `mpvconf/alienware/` | Dedicated GPU (`RTX 4070 8GB`) `mpv` / `libmpv` configuration with GLSL shaders, conditional display profiles, and Lua frame-drop supervisor. |
 | `mpvconf/lenovo/` | Lightweight `mpv.conf` profile tuned for laptops with integrated graphics. |
-| `LICENSE` | MIT License. |
+| `LICENSE` | MIT License for the repository's original content. |
+| `THIRD_PARTY_NOTICES.md`, `LICENSES/` | Origin and license of the bundled third-party files (shaders, embedded Inter font) and their license texts. |
 
 ---
 
@@ -41,6 +42,7 @@ Custom dark theme (`CSS Skins/netflix.css`) designed for **AIOStreams / SELectio
 * **Dark Crimson Aesthetic:** Combines deep charcoal surfaces with high-contrast Crimson accents (`#E50914`) for clear visual hierarchy.
 * **Netflix-Inspired Layout:** Uses top-tab navigation, landscape catalog rows on desktop and poster rows on mobile, with responsive spacing across viewports. The dark palette pairs best with the **Crimson** app theme.
 * **Full-Bleed Hero & Title Artwork:** Artwork fills the rounded hero or title card. When available, the trailer replaces the artwork inside that same area.
+* **Typography:** Inter (SIL OFL 1.1) stands in for the proprietary Netflix Sans, with a size adjustment that keeps line wrapping close to the original.
 * **Player Styling:** Adds a red timeline, centered title and episode details, clean OSD controls, and unboxed subtitles where the web player supports CSS subtitles.
 
 ### 3. Apple TV-Inspired CSS Skin
@@ -73,10 +75,11 @@ Complete `mpv` configuration profiles tailored for **AIOStreams Desktop** (`0.26
   * Streamlined `mpv.conf` tuned for lower-power laptops without heavy neural shader overhead.
 * **Third-Party GLSL Shader Credits (`mpvconf/alienware/shaders/`):**
   * `01_CfL_Prediction.glsl` — Chroma-from-Luma prediction shader by **Artoriuz** ([Artoriuz/glsl-chroma-from-luma-prediction](https://github.com/Artoriuz/glsl-chroma-from-luma-prediction)).
-  * `02_ArtCNN_C4F32.glsl` (and `02_ArtCNN_C4F16.glsl`) — ArtCNN upscaling shaders by **Artoriuz** ([Artoriuz/ArtCNN](https://github.com/Artoriuz/ArtCNN)), distributed under the MIT License (see the header of each shader file for the full license text).
-  * `02_FSRCNNX_x2_16-0-4-1.glsl` — FSRCNNX neural upscaling shader by **igv** ([igv/FSRCNN-TensorFlow](https://github.com/igv/FSRCNN-TensorFlow)), distributed under the GNU Lesser General Public License v3.0 (see the header of the shader file for the full license text).
-  * `02_SGSR.glsl` — Qualcomm Snapdragon Game Super Resolution (GSR) v1 for mpv by **agyild** ([agyild's Gist](https://gist.github.com/agyild/7715b6b1f38427839d58f80884902cab)).
-  * `03_SSimDownscaler.glsl` — SSimDownscaler perceptual downscaling shader from **iwalton3/default-shader-pack** ([SSimDownscaler.glsl](https://github.com/iwalton3/default-shader-pack/blob/master/shaders/SSimDownscaler.glsl)).
+  * `02_ArtCNN_C4F32.glsl` (and `02_ArtCNN_C4F16.glsl`) — ArtCNN upscaling shaders by **Artoriuz** (João Chrisóstomo) and **Kacper Michajłow** ([Artoriuz/ArtCNN](https://github.com/Artoriuz/ArtCNN)), distributed under the MIT License (see the header of each shader file for the full license text).
+  * `02_FSRCNNX_x2_16-0-4-1.glsl` — FSRCNNX neural upscaling shader by **igv** ([igv/FSRCNN-TensorFlow](https://github.com/igv/FSRCNN-TensorFlow)), distributed under the GNU Lesser General Public License v3.0 (notice in the shader header; full text in [`LICENSES/LGPL-3.0-or-later.txt`](LICENSES/LGPL-3.0-or-later.txt)).
+  * `02_SGSR.glsl` — Qualcomm Snapdragon Game Super Resolution (GSR) v1 for mpv by **agyild** ([agyild's Gist](https://gist.github.com/agyild/7715b6b1f38427839d58f80884902cab)), distributed under the BSD 3-Clause License (Qualcomm Innovation Center; full text in [`LICENSES/BSD-3-Clause.txt`](LICENSES/BSD-3-Clause.txt)).
+  * `03_SSimDownscaler.glsl` — SSimDownscaler perceptual downscaling shader by **igv** ([gist](https://gist.github.com/igv/36508af3ffc84410fe39761d6969be10)), as packaged in **iwalton3/default-shader-pack** ([SSimDownscaler.glsl](https://github.com/iwalton3/default-shader-pack/blob/master/shaders/SSimDownscaler.glsl)), distributed under the GNU Lesser General Public License v3.0 (full text in [`LICENSES/LGPL-3.0-or-later.txt`](LICENSES/LGPL-3.0-or-later.txt)).
+  * Every bundled third-party file, with its copyright holder: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
 ---
 
@@ -100,23 +103,6 @@ When a new skin is added, extend this table with its palette, catalog shape, and
 
 ---
 
-## 📚 Reference & Agent Architecture
-
-This repository uses a modular agent architecture optimized for free-tier AI models (Codex, Copilot, OpenRouter Free):
-
-* **Root `AGENTS.md`** (~1,187 tokens) — Global rules always loaded
-* **Domain `AGENTS.md` files** — Expert knowledge per domain, loaded only when relevant:
-  - [`Formatter/AGENTS.md`](Formatter/AGENTS.md)
-  - [`SEL/AGENTS.md`](SEL/AGENTS.md)
-  - [`CSS Skins/AGENTS.md`](CSS%20Skins/AGENTS.md)
-  - [`mpvconf/AGENTS.md`](mpvconf/AGENTS.md)
-* **`.github/instructions/*.instructions.md`** with `applyTo` — Domain rules inject only for matching files, saving ~50% tokens
-* **`.github/scripts/`** — `validate.py`, the validation used by both CI and local runs (`python .github/scripts/validate.py`; `validate-all.ps1` is a Windows wrapper)
-
-See [Domain Routing Guide](.github/instructions/domain-routing.instructions.md) for how to engage expert agents selectively.
-
----
-
 ## 🚀 Installation & Setup
 
 ### 1. AIOStreams Formatter
@@ -133,17 +119,17 @@ See [Domain Routing Guide](.github/instructions/domain-routing.instructions.md) 
 1. Open your **AIOStreams** configuration dashboard and go to **Formatter → Custom**.
 2. Import the raw URL for your preferred language:
 
-**🇺🇸 English:**
+   **🇺🇸 English:**
 
-```text
-https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/Formatter/Sterzeck_formatter.json
-```
+   ```text
+   https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/Formatter/Sterzeck_formatter.json
+   ```
 
-**🇧🇷 Português (PT-BR):**
+   **🇧🇷 Português (PT-BR):**
 
-```text
-https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/Formatter/Sterzeck_formatter_ptbr.json
-```
+   ```text
+   https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/Formatter/Sterzeck_formatter_ptbr.json
+   ```
 
 3. Save and reinstall/sync your AIOStreams add-on.
 
@@ -151,9 +137,9 @@ https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/Formatter/
 
 1. Open the [Netflix Theme on AIOStreams Community](https://community.aiostreams.org/i/ghdgxvxa9c/netflix-theme), or add the stylesheet URL through **Settings → Theme → CSS from the community / URL**:
 
-```text
-https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/CSS%20Skins/netflix.css
-```
+   ```text
+   https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/CSS%20Skins/netflix.css
+   ```
 
 2. If prompted, click **Keep** within 15 seconds. Add `?safe` to the URL to bypass the confirmation.
 3. For the closest match, open **Settings → Interface → Navigation**, set **On wide screens** to **Top tabs**, then set **Top bar** to **Bar**. Choose the **Crimson** palette and **Landscape** catalogs on desktop (**Poster** on mobile) — see the [CSS Skin Compatibility Guide](#-css-skin-compatibility-guide).
@@ -176,9 +162,9 @@ https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/CSS%20Skin
 1. In **AIOStreams**, navigate to **Filters → Stream Expressions → Ranked Stream Expressions** (or **Synced URLs**).
 2. Search for **TRaSH Guides PT-BR (Release Groups)** on **AIOStreams Community** or add the raw GitHub URL below to keep the PT-BR release group rankings automatically synced:
 
-```text
-https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/SEL/trash-guides-ptbr.json
-```
+   ```text
+   https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/SEL/trash-guides-ptbr.json
+   ```
 
 3. Ensure `Stream Expression Score` is enabled in your **Sorting** criteria, then save your configuration.
 
@@ -186,7 +172,7 @@ https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/SEL/trash-
 
 1. Copy the files from `mpvconf/alienware/` (including `mpv.conf`, `input.conf`, `scripts/`, and `shaders/`) or `mpvconf/lenovo/` (including `mpv.conf`, `input.conf`, and `shaders/`) into your **AIOStreams Desktop** `mpv` configuration directory.
 2. In **AIOStreams Desktop Settings**, keep built-in **Super Resolution** and **Anime upscaling** disabled so they do not conflict with the custom GLSL shader chain.
-3. *(NVIDIA Control Panel)* Set **Monitor Technology = Fixed Refresh** for `aiostreams-desktop.exe` to prevent VRR brightness flicker during 24/25fps cinema playback.
+3. _(NVIDIA Control Panel)_ Set **Monitor Technology = Fixed Refresh** for `aiostreams-desktop.exe` to prevent VRR brightness flicker during 24/25fps cinema playback.
 
 ---
 
@@ -196,13 +182,14 @@ https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/SEL/trash-
 
 | Shortcut | Action | Description |
 | :---- | :---- | :---- |
-| `Ctrl+Shift+1` | **FSRCNNX 16-0-4-1** *(Default)* | Activates `CfL_Prediction` + `FSRCNNX_x2_16-0-4-1` + `SSimDownscaler`. |
+| `Ctrl+Shift+1` | **FSRCNNX 16-0-4-1** _(Default)_ | Activates `CfL_Prediction` + `FSRCNNX_x2_16-0-4-1` + `SSimDownscaler`. |
 | `Ctrl+Shift+2` | **ArtCNN C4F16** | Switches to `CfL_Prediction` + `ArtCNN_C4F16` + `SSimDownscaler`. |
 | `Ctrl+Shift+3` | **ArtCNN C4F32** | Switches to `CfL_Prediction` + `ArtCNN_C4F32` + `SSimDownscaler`. |
 | `Ctrl+Shift+5` | **Purist Baseline (A/B)** | Applies `[purist-reference]` (bilinear scaling, no shaders, no deband, no dither). |
 | `Ctrl+Shift+6` | **Restore Custom Pipeline** | Restores the active custom shader and post-processing chain. |
 | `Ctrl+Shift+7` | **Reset Auto-Fallback** | Restores the optimal shader tier (`Full` or `High FPS`) after a frame-drop downgrade. |
 | `Ctrl+Shift+8` | **Toggle Auto-Fallback** | Enables or disables `auto-shader-fallback.lua` runtime monitoring. |
+| `Ctrl+Shift+0` | **HDR Diagnostics** | Shows the active tone mapping, target peak, gamma, HDR10+ detection and Dolby Vision profile (confirms `[auto-hdr10plus]`). |
 
 ---
 
@@ -218,7 +205,25 @@ https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/SEL/trash-
 
 * [**marcosviniciusi/trash-guides-ptbr**](https://github.com/marcosviniciusi/trash-guides-ptbr)**:** Primary reference and source dataset for the Brazilian Portuguese release groups, encoders, and fansubs categorized in `SEL/trash-guides-ptbr.json`.
 * [**Viren070/AIOStreams**](https://github.com/Viren070/AIOStreams)**:** Core add-on platform, custom formatter engine, and Stream Expression syntax.
-* **GLSL shaders (`mpvconf/alienware/shaders/`):** `01_CfL_Prediction.glsl` by [Artoriuz](https://github.com/Artoriuz/glsl-chroma-from-luma-prediction); `02_ArtCNN_C4F32.glsl` / `02_ArtCNN_C4F16.glsl` by [Artoriuz/ArtCNN](https://github.com/Artoriuz/ArtCNN) (MIT License); `02_FSRCNNX_x2_16-0-4-1.glsl` by [igv/FSRCNN-TensorFlow](https://github.com/igv/FSRCNN-TensorFlow) (GNU LGPL v3.0); `02_SGSR.glsl` by [agyild](https://gist.github.com/agyild/7715b6b1f38427839d58f80884902cab) (Qualcomm Snapdragon GSR v1); `03_SSimDownscaler.glsl` from [iwalton3/default-shader-pack](https://github.com/iwalton3/default-shader-pack/blob/master/shaders/SSimDownscaler.glsl). Full copyright and license notices are preserved in each shader file header.
+* **GLSL shaders (`mpvconf/alienware/shaders/`):** `01_CfL_Prediction.glsl` by [Artoriuz](https://github.com/Artoriuz/glsl-chroma-from-luma-prediction); `02_ArtCNN_C4F32.glsl` / `02_ArtCNN_C4F16.glsl` by [Artoriuz/ArtCNN](https://github.com/Artoriuz/ArtCNN) (João Chrisóstomo and Kacper Michajłow, MIT License); `02_FSRCNNX_x2_16-0-4-1.glsl` by [igv/FSRCNN-TensorFlow](https://github.com/igv/FSRCNN-TensorFlow) (GNU LGPL v3.0); `02_SGSR.glsl` by [agyild](https://gist.github.com/agyild/7715b6b1f38427839d58f80884902cab) (Qualcomm Snapdragon GSR v1, BSD 3-Clause License); `03_SSimDownscaler.glsl` by [igv](https://gist.github.com/igv/36508af3ffc84410fe39761d6969be10), via [iwalton3/default-shader-pack](https://github.com/iwalton3/default-shader-pack/blob/master/shaders/SSimDownscaler.glsl) (GNU LGPL v3.0). Full copyright and license notices are preserved in each shader file header and listed in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+* [**Inter**](https://github.com/rsms/inter)**:** Typeface by The Inter Project Authors (SIL OFL 1.1), embedded in `CSS Skins/netflix.css`; license in [`CSS Skins/fonts/Inter-OFL.txt`](CSS%20Skins/fonts/Inter-OFL.txt).
+
+---
+
+## 📚 Reference & Agent Architecture
+
+This repository uses a modular agent architecture optimized for free-tier AI models (Codex, Copilot, OpenRouter Free):
+
+* **Root `AGENTS.md`** — Global rules always loaded
+* **Domain `AGENTS.md` files** — Expert knowledge per domain, loaded only when relevant:
+  * [`Formatter/AGENTS.md`](Formatter/AGENTS.md)
+  * [`SEL/AGENTS.md`](SEL/AGENTS.md)
+  * [`CSS Skins/AGENTS.md`](CSS%20Skins/AGENTS.md)
+  * [`mpvconf/AGENTS.md`](mpvconf/AGENTS.md)
+* **`.github/instructions/*.instructions.md`** with `applyTo` — Domain rules inject only for matching files
+* **`.github/scripts/`** — `validate.py`, the validation used by both CI and local runs (`python .github/scripts/validate.py`; `validate-all.ps1` is a Windows wrapper; in VS Code, **Ctrl+Shift+B**)
+
+See [Domain Routing Guide](.github/instructions/domain-routing.instructions.md) for how to engage expert agents selectively.
 
 ---
 
@@ -227,4 +232,4 @@ https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/SEL/trash-
 * **Questions & Show-and-Tell:** Join [GitHub Discussions](https://github.com/danielsdian/ColorfulAndConcise/discussions) to ask setup questions, share screenshots, or suggest new PT-BR release groups.
 * **Contributing:** Read our [Contributing Guidelines](CONTRIBUTING.md) and [Code of Conduct](CODE_OF_CONDUCT.md) before opening a Pull Request.
 * **Accessibility & Security:** Review our [Accessibility Statement](ACCESSIBILITY.md) or report vulnerabilities privately via our [Security Policy](SECURITY.md).
-* **License:** Distributed under the [MIT License](LICENSE).
+* **License:** Original content is distributed under the [MIT License](LICENSE); bundled third-party files keep their own licenses (see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)).

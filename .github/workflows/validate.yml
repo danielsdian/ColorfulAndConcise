@@ -71,6 +71,12 @@ jobs:
         if: ${{ !cancelled() }}
         run: python .github/scripts/validate.py links
 
+      - name: Lint Markdown
+        if: ${{ !cancelled() }}
+        uses: DavidAnson/markdownlint-cli2-action@3ce8f712b5d8f31acd8e201be6d97e3d2bb23eb7  # v25.1.0
+        with:
+          globs: "**/*.md"
+
   external-links:
     name: Check external Markdown links
     # Network-dependent, so kept off push/PR to avoid flaky failures.
