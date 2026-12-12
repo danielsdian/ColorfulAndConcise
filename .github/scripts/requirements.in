@@ -1,0 +1,5 @@
+# Top-level tools for validate.py. Pin exact versions here, then regenerate the
+# hashed lock file from the repository root:
+#   uv pip compile --universal --generate-hashes --python-version 3.10 .github/scripts/requirements.in -o .github/scripts/requirements.txt
+PyYAML==6.0.4
+pytest==9.2.0
