@@ -20,5 +20,16 @@
   ],
   "[markdown]": {
     "files.trimTrailingWhitespace": false
-  }
+  },
+  "[css]": {
+    "editor.formatOnSave": false
+  },
+  "[yaml]": {
+    "editor.formatOnSave": false
+  },
+  "[github-actions-workflow]": {
+    "editor.formatOnSave": false
+  },
+  "chat.useAgentsMdFile": true,
+  "chat.useNestedAgentsMdFiles": true
 }
