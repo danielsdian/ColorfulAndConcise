@@ -28,7 +28,7 @@ Read the domain `AGENTS.md` for the area you are editing:
 ## 3. Best Practices for Free-Tier Models
 
 - **Never open entire large files** — use `grep`/`view_range` for bounded sections.
-- **Skip base64 `@font-face`** in `netflix.css` (196 KB alone).
+- **Skip base64 `@font-face`** in `netflix.css` (~48 KB alone).
 - **Run validation locally** via scripts instead of reading workflow YAML.
 - **Prefer Ask/Edit mode** when tool calling is unreliable.
 - **Pin tool-capable free models** (BYOK Google AI Studio / Groq) for autonomous tasks.
