@@ -9,7 +9,7 @@ This file defines architecture rules, conventions, and guardrails for AI coding 
   - `SEL/trash-guides-ptbr.json` (PT-BR release group Ranked Stream Expressions)
   - `CSS Skins/netflix.css` (Dark Crimson theme for AIOStreams / SELection)
   - `CSS Skins/apple-tv.css` (charcoal and white theme inspired by Apple TV)
-  - **Rule:** every top-level `.css` file in `CSS Skins/` is an active skin. CI (`validate.yml`), the local `validate-all.ps1`, and `update-changelogs.yml` discover skins by this rule — there is no per-skin list to update in scripts or workflows.
+  - **Rule:** every top-level `.css` file in `CSS Skins/` is an active skin. `.github/scripts/validate.py` (used by CI and local runs) and `update-changelogs.yml` discover skins by this rule — there is no per-skin list to update in scripts or workflows.
   - `CSS Skins/References/` (reference screenshots of the real services, e.g. `References/Netflix/` — visual targets for the skins)
   - `mpvconf/alienware/` & `mpvconf/lenovo/` (`mpv` / `libmpv` profiles, GLSL shaders, and Lua scripts)
 - **Planned Expansion:** new CSS skins emulating other streaming services — **Prime Video, HBO (Max)**, and similar — each faithful to its real UI, with reference screenshots under `CSS Skins/References/<service>/`. Follow the same rules as the existing skins (see [`CSS Skins/AGENTS.md`](CSS%20Skins/AGENTS.md)).
@@ -51,10 +51,12 @@ Read only the domain `AGENTS.md` for the area you are editing — do not load ev
 | `.github/workflows/*.yml` | — | `.github/instructions/workflows.instructions.md` |
 | `.vscode/**/*`, `.mcp.json` | — | `.github/instructions/vscode.instructions.md` |
 
-Validate locally before committing with `pwsh -File .\.github\scripts\validate-all.ps1` (or the per-domain script in `.github/scripts/`).
+Validate locally before committing with `python .github/scripts/validate.py` (Windows: `pwsh -File .\.github\scripts\validate-all.ps1`, a thin wrapper around it). With no arguments it runs every offline check, exactly like CI on push/PR. Run a subset with `python .github/scripts/validate.py formatters sel`, check external URLs (the weekly CI job) with `python .github/scripts/validate.py external-links`, and list the checks with `--list`. CI runs this same script, so do not add checks to `validate.yml` or to PowerShell — add them to `validate.py`.
+
+- Optional tools: Lua 5.4 (`luac`), Node.js/npm (CSS syntax via `css-tree`, auto-installed to the temp folder on first run), and PyYAML (`pip install -r .github/scripts/requirements.txt`). Locally a missing tool only skips its check with a warning; CI installs all of them and treats a missing tool as an error.
 
 ## 5. Formatting & CI Checks
 
 - Respect `.editorconfig` and `.gitattributes`: always use **UTF-8**, **`LF` (`\n`)** line endings, 2-space indentation (4 spaces for `.lua`), and trailing newline.
 - Markdown files (`.md`) must follow `markdownlint` conventions (fenced code blocks with language tags, `< >` around bare URLs, blank lines around lists and headings).
-- All changes must pass `.github/workflows/validate.yml` (`Validate JSON & YAML`, including JSON duplicate-key checks and Lua 5.4 syntax validation).
+- All changes must pass `.github/workflows/validate.yml` (`Validate JSON & YAML`), which runs every `validate.py` check: text hygiene (UTF-8, LF, final newline, no trailing spaces outside Markdown/GLSL), JSON syntax/duplicate keys/canonical 2-space layout, EN vs PT-BR formatter parity, PT-BR SEL tiers, YAML, CSS syntax plus no proprietary Netflix Sans (or `NetflixSans-Icon`) in any skin and `netflix.css` size/single `@font-face`, Lua 5.4 syntax, GLSL `HOOK`/`BIND`/`DESC` and license headers, and local Markdown links. External links are checked weekly by the scheduled `external-links` job (also runnable via `workflow_dispatch`), so a flaky third-party site never blocks a PR.
