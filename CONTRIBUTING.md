@@ -22,6 +22,22 @@ Before making changes, please keep edits aligned with the project's existing lay
 4. **Do not edit changelog files manually:** Files matching `*_changelog.md` (including `CSS Skins/<skin>_changelog.md`, created automatically for every `.css` skin in `CSS Skins/`) are updated automatically by the `update-changelogs.yml` GitHub Actions workflow on push to `main`.
 5. **Open a Pull Request** targeting `main` with a clear summary of your changes and before/after screenshots whenever visual output is affected. Use a [Conventional Commits](https://www.conventionalcommits.org/) title (`fix: …`, `feat: …`): with squash merge it becomes the changelog entry for formatter, SEL and skin changes.
 
+## Testing Policy
+
+Every change must keep the automated checks green, and new functionality must come with automated checks that cover it:
+
+- **New validation rules or scripts:** when you add or change behaviour in `.github/scripts/validate.py` or `.github/scripts/update_changelogs.py`, add or update a pytest test in `.github/scripts/tests/` in the same pull request.
+- **New kinds of files:** a new skin, formatter field, SEL tier or `mpv` profile must be covered by the matching `validate.py` check (extend the check if it does not reach the new file yet).
+- **Bug fixes:** when a bug could have been caught automatically, add a test or validation rule that fails without the fix.
+
+Run the whole suite with `python .github/scripts/validate.py` (or the VS Code task described above); `python .github/scripts/validate.py tests` runs only the pytest suite. CI runs the same checks on every pull request and blocks the merge if any of them fails.
+
+## Static Analysis and Security Checks
+
+- **CI checks (`validate.yml`):** CSS syntax via `css-tree`, Lua syntax via `luac`, JSON and YAML parsing, Markdown linting with `markdownlint-cli2`, and project-specific rules (for example, rejecting script-running CSS such as `behavior`).
+- **CodeQL:** GitHub code scanning analyzes the workflows on every pull request and weekly; findings appear under the repository's Security tab and must be fixed or triaged before merge.
+- **OpenSSF Scorecard and Dependabot:** `scorecard.yml` scores the repository's supply-chain practices weekly, and Dependabot keeps pinned actions and hash-locked Python tools up to date.
+
 ## Reporting Bugs or Suggesting Improvements
 
 - **Bugs & Visual Glitches:** Open an issue using the [Bug Report](https://github.com/danielsdian/ColorfulAndConcise/issues/new?template=bug_report.yml) template with sample release names, error logs, or screenshots.
