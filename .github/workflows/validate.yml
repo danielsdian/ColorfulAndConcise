@@ -194,7 +194,8 @@ jobs:
           }
 
           // Netflix skin constraints (AGENTS.md §4): stay below the AIOStreams
-          // Community upload limit and keep a single embedded Regular @font-face.
+          // Community upload limit, keep a single embedded @font-face, and never
+          // embed the proprietary Netflix Sans font (no redistribution license).
           const netflixPath = path.join(cssDir, "netflix.css");
           if (fs.existsSync(netflixPath)) {
             const netflixContent = fs.readFileSync(netflixPath, "utf8");
@@ -212,6 +213,12 @@ jobs:
               errors++;
             } else {
               console.log(`OK: ${netflixPath} has exactly 1 @font-face block`);
+            }
+            if (/font-family:\s*"Netflix Sans"/.test(netflixContent) || /NetflixSans-Icon/.test(netflixContent)) {
+              console.error(`ERROR in ${netflixPath}: proprietary Netflix Sans fonts must not be embedded; use the OFL-licensed Inter face`);
+              errors++;
+            } else {
+              console.log(`OK: ${netflixPath} embeds no proprietary Netflix Sans font`);
             }
           }
 

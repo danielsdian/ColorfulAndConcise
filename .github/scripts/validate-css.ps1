@@ -5,7 +5,8 @@ Validates CSS skins for Netflix size limits and font-face rules.
 .DESCRIPTION
 Checks:
 - Netflix CSS size ≤ 262,144 bytes (AIOStreams Community limit)
-- Exactly 1 @font-face for Netflix Sans Regular 400
+- Exactly 1 @font-face (free Inter WOFF2 subset)
+- No proprietary Netflix Sans font embedded
 - No NetflixSans-Icon.ttf embedded
 - Valid CSS syntax (basic check)
 
@@ -39,6 +40,12 @@ if ($Path -like "*netflix.css") {
         exit 1
     }
     Write-Host "✅ Netflix @font-face count OK: 1" -ForegroundColor Green
+}
+
+# Check for proprietary Netflix Sans (no redistribution license)
+if ($cssContent -match 'font-family:\s*"Netflix Sans"') {
+    Write-Error "Proprietary Netflix Sans must not be embedded; use the OFL-licensed Inter face"
+    exit 1
 }
 
 # Check for forbidden Icon font
