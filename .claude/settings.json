@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(python .github/scripts/validate.py *)",
+      "Bash(python3 .github/scripts/validate.py *)",
+      "Bash(py -3 .github/scripts/validate.py *)",
+      "Bash(python .github/scripts/update_changelogs.py --dry-run *)",
+      "Bash(python3 .github/scripts/update_changelogs.py --dry-run *)",
+      "Bash(npx -y markdownlint-cli2 *)",
+      "PowerShell(python .github/scripts/validate.py *)",
+      "PowerShell(py -3 .github/scripts/validate.py *)",
+      "PowerShell(python .github/scripts/update_changelogs.py --dry-run *)",
+      "PowerShell(pwsh -File .github/scripts/validate-all.ps1 *)",
+      "WebFetch(domain:aiostreams.org)",
+      "WebFetch(domain:mpv.io)",
+      "WebFetch(domain:deepwiki.com)",
+      "mcp__playwright__*"
+    ],
+    "ask": [
+      "Edit(/mpvconf/**/*.glsl)",
+      "Edit(/LICENSES/**)",
+      "Bash(git push *)",
+      "PowerShell(git push *)"
+    ],
+    "deny": [
+      "Edit(/**/*_changelog.md)",
+      "Read(./.env)",
+      "Read(./.env.*)"
+    ]
+  },
+  "enabledMcpjsonServers": [
+    "playwright"
+  ]
+}

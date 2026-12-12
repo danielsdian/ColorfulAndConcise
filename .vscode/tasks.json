@@ -182,6 +182,34 @@
       }
     },
     {
+      "label": "Run script tests",
+      "detail": "pytest suite for validate.py and update_changelogs.py",
+      "type": "shell",
+      "command": "python3",
+      "args": [
+        ".github/scripts/validate.py",
+        "tests"
+      ],
+      "windows": {
+        "command": "powershell",
+        "args": [
+          "-NoProfile",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-File",
+          ".github/scripts/validate-all.ps1",
+          "tests"
+        ]
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "group": "test"
+    },
+    {
       "label": "Check external links",
       "detail": "Every http(s) URL in the Markdown files (network; weekly in CI)",
       "type": "shell",
@@ -261,6 +289,30 @@
         "panel": "dedicated",
         "clear": true
       }
+    },
+    {
+      "label": "Install validation tools",
+      "detail": "PyYAML and pytest from .github/scripts/requirements.txt (run once)",
+      "type": "shell",
+      "command": "python3",
+      "args": [
+        "-m",
+        "pip",
+        "install",
+        "-r",
+        ".github/scripts/requirements.txt"
+      ],
+      "windows": {
+        "command": "python",
+        "args": [
+          "-m",
+          "pip",
+          "install",
+          "-r",
+          ".github/scripts/requirements.txt"
+        ]
+      },
+      "problemMatcher": []
     }
   ]
 }

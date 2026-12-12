@@ -28,7 +28,7 @@ Read the domain `AGENTS.md` for the area you are editing:
 ## 3. Best Practices for Free-Tier Models
 
 - **Never open entire large files** — use `grep`/`view_range` for bounded sections.
-- **Skip base64 `@font-face`** in `netflix.css` (~48 KB alone).
+- **Skip base64 `@font-face`** in `netflix.css` (~48 KB alone, in section 12 at the end of the file).
 - **Run validation locally** via scripts instead of reading workflow YAML.
 - **Prefer Ask/Edit mode** when tool calling is unreliable.
 - **Pin tool-capable free models** (BYOK Google AI Studio / Groq) for autonomous tasks.
@@ -41,6 +41,7 @@ Read the domain `AGENTS.md` for the area you are editing:
 - `sel` — 10000/5000/1000 tier hierarchy and duplicate groups (warns on short Tier 1 groups).
 - `css` — css-tree syntax, no proprietary Netflix Sans or `NetflixSans-Icon` in any skin, `netflix.css` size limit and single `@font-face`.
 - `mpv` — Lua 5.4 syntax and GLSL `HOOK`/`BIND`/`DESC` and license headers.
+- `tests` — pytest suite in `.github/scripts/tests/` for `validate.py` and `update_changelogs.py`; add or update a test whenever you change either script.
 - `hygiene`, `yaml`, `links` — repository-wide; `external-links` (network) runs only when named, weekly in CI.
 
 Run `python .github/scripts/validate.py <checks>` (no arguments = every offline check, same as CI on push/PR). On Windows, `pwsh -File .\.github\scripts\validate-all.ps1` forwards to it.

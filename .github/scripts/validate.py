@@ -15,7 +15,7 @@ The default run is every offline check. `external-links` needs the network,
 so it only runs when named (CI runs it weekly and on workflow_dispatch).
 
 Optional tools: `node`/`npm` (CSS syntax via css-tree), `luac` 5.4 (Lua
-syntax) and PyYAML (`pip install -r .github/scripts/requirements.txt`).
+syntax), PyYAML and pytest (`pip install -r .github/scripts/requirements.txt`).
 Locally a missing tool is a warning; in CI (or with `--strict`) it is an error.
 """
 
@@ -152,6 +152,7 @@ def load_json_strict(text: str):
 def check_hygiene(r: Reporter, args) -> None:
     """UTF-8 without BOM, LF line endings, final newline, no trailing spaces."""
     count = 0
+    before = r.errors
     for path in tracked_files():
         if path.suffix.lower() not in TEXT_EXTS and path.name not in {".editorconfig", ".gitattributes", ".gitignore", "LICENSE"}:
             continue
@@ -170,12 +171,14 @@ def check_hygiene(r: Reporter, args) -> None:
             r.error("contains CR characters (use LF line endings)", path)
         if not text.endswith("\n"):
             r.error("missing final newline", path)
-        if path.suffix.lower() in NO_TRAILING_WS_EXTS:
+        # CRLF already failed above; do not report each CR again as trailing whitespace.
+        if path.suffix.lower() in NO_TRAILING_WS_EXTS and "\r" not in text:
             for n, line in enumerate(text.split("\n"), 1):
                 if line != line.rstrip():
                     r.error("trailing whitespace", path, n)
                     break
-    r.ok(f"Text hygiene (UTF-8, LF, final newline) across {count} files")
+    if r.errors == before:
+        r.ok(f"Text hygiene (UTF-8, LF, final newline) across {count} files")
 
 
 def check_json(r: Reporter, args) -> None:
@@ -481,6 +484,26 @@ def check_external_links(r: Reporter, args) -> None:
         r.ok(f"{len(external)} external links across {len(md_files)} Markdown files")
 
 
+def check_tests(r: Reporter, args) -> None:
+    """Unit tests of these scripts (pytest, .github/scripts/tests)."""
+    import importlib.util
+
+    if importlib.util.find_spec("pytest") is None:
+        r.missing_tool("pytest is not installed (pip install -r .github/scripts/requirements.txt): tests not run")
+        return
+    result = subprocess.run(
+        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", str(SCRIPTS / "tests")],
+        cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
+    )
+    output = (result.stdout + result.stderr).strip()
+    summary = output.splitlines()[-1] if output else "no output"
+    if result.returncode == 0:
+        r.ok(f"Script tests: {summary}")
+    else:
+        print(output)
+        r.error(f"script tests failed: {summary}")
+
+
 CHECKS: dict[str, Callable[[Reporter, argparse.Namespace], None]] = {
     "hygiene": check_hygiene,
     "json": check_json,
@@ -490,6 +513,7 @@ CHECKS: dict[str, Callable[[Reporter, argparse.Namespace], None]] = {
     "css": check_css,
     "mpv": check_mpv,
     "links": check_links,
+    "tests": check_tests,
     "external-links": check_external_links,
 }
 # Network-dependent checks: run only when named (CI: weekly + workflow_dispatch).
