@@ -412,8 +412,9 @@ def check_mpv(r: Reporter, args) -> None:
 
 
 MD_LINK_RE = re.compile(r"\[([^\[\]]*(?:\[[^\[\]]*\][^\[\]]*)*)\]\(([^)]+)\)")
-# Allows balanced parentheses, e.g. .../2.1-mpv-configuration-(mpv.conf)
-MD_URL_RE = re.compile(r"https?://(?:[^\s<>()\"']|\([^\s<>()\"']*\))+")
+# Allows balanced parentheses, e.g. .../2.1-mpv-configuration-(mpv.conf), and stops
+# at brackets so a link written as [url](url) is not read as one URL.
+MD_URL_RE = re.compile(r"https?://(?:[^\s<>()\[\]\"']|\([^\s<>()\[\]\"']*\))+")
 MD_CODE_RE = re.compile(r"```[\s\S]*?```|`[^`\n]*`")
 
 

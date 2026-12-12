@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       before_sha:
-        description: "Optional starting commit SHA for recovering missed changelog entries (e.g., abc1234)"
+        description: "Optional: start every changelog at this commit instead of the commit that last updated it (e.g., abc1234)"
         required: false
         type: string
   push:
@@ -17,30 +17,36 @@ on:
       # Every top-level .css in CSS Skins/ is an active skin (no per-skin list).
       - 'CSS Skins/*.css'
 
+# The pull request is created with CHANGELOG_APP_TOKEN, so GITHUB_TOKEN only reads.
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
+
+# Queue runs instead of cancelling them: each run regenerates every pending entry.
+concurrency:
+  group: update-changelogs
+  cancel-in-progress: false
 
 jobs:
   update-changelogs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Generate changelog entries
         env:
-          BEFORE_SHA: ${{ github.event.before || inputs.before_sha }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
+          MANUAL_BEFORE_SHA: ${{ inputs.before_sha }}
           AFTER_SHA: ${{ github.sha }}
         run: |
           python3 - << 'EOF'
+          import glob
           import os
           import re
           import subprocess
-
-          import glob
 
           # Fixed targets: only update an existing changelog.
           TARGETS = {
@@ -59,18 +65,43 @@ jobs:
           CREATE_IF_MISSING = set(SKIN_TARGETS)
           TARGETS.update(SKIN_TARGETS)
 
-          before = os.environ.get("BEFORE_SHA", "")
-          after = os.environ.get("AFTER_SHA", "HEAD")
-          rev_range = f"{before}..{after}" if before and set(before) != {"0"} else f"{after}~1..{after}"
+          after = os.environ.get("AFTER_SHA") or "HEAD"
+          manual_before = os.environ.get("MANUAL_BEFORE_SHA", "").strip()
+          push_before = os.environ.get("PUSH_BEFORE_SHA", "").strip()
+
+
+          def git(*args):
+              return subprocess.check_output(["git", *args], text=True).strip()
+
+
+          def start_commit(md_file):
+              """First commit (exclusive) of a changelog's pending range.
+
+              Normally the commit that last updated the changelog. The changelog
+              PR branch is rebuilt on every run, so starting there regenerates
+              entries from earlier pushes instead of dropping them.
+              """
+              if manual_before:
+                  return manual_before
+              if os.path.exists(md_file):
+                  last = git("log", "-1", "--format=%H", after, "--", md_file)
+                  if last:
+                      return last
+              if push_before and set(push_before) != {"0"}:
+                  return push_before
+              return f"{after}~1"
+
 
           for target_file, md_file in TARGETS.items():
               if not os.path.exists(md_file) and target_file not in CREATE_IF_MISSING:
                   continue
 
-              log_output = subprocess.check_output(
-                  ["git", "log", "--reverse", "--format=%s", rev_range, "--", target_file],
-                  text=True,
-              ).strip()
+              # Merge commits (e.g. "Merge branch 'main' into ...") are not
+              # changes of their own and must not become entries.
+              log_output = git(
+                  "log", "--reverse", "--no-merges", "--format=%s",
+                  f"{start_commit(md_file)}..{after}", "--", target_file,
+              )
 
               commits = [
                   line.strip()
@@ -124,12 +155,12 @@ jobs:
 
               if bullets:
                   new_section = f"## {new_version}\n\n" + "\n".join(bullets) + "\n\n"
-                  with open(md_file, "w", encoding="utf-8") as f:
-                      f.write(new_section + content)
+                  with open(md_file, "w", encoding="utf-8", newline="\n") as f:
+                      f.write((new_section + content).rstrip("\n") + "\n")
           EOF
 
       - name: Create changelog pull request
-        uses: peter-evans/create-pull-request@v8
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1  # v8.1.3
         with:
           token: ${{ secrets.CHANGELOG_APP_TOKEN }}
           branch: automation/update-changelogs
