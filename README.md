@@ -6,6 +6,8 @@
 
 From decluttering stream metadata, styling web player interfaces, and ranking Brazilian Portuguese release groups to hardware-adaptive neural upscaling and HDR tone-mapping pipelines, this repository provides everything needed for a clean, responsive, and reference-grade streaming setup.
 
+**Quick links:** [Structure](#-repository-structure) · [Features](#-features) · [Skin compatibility](#-css-skin-compatibility-guide) · [Installation](#-installation--setup) · [mpv keybindings](#-mpv-keybindings) · [Credits](#-credits--acknowledgments) · [Contributing](#-community-security--contributing)
+
 ---
 
 ## 📦 Repository Structure
@@ -18,7 +20,7 @@ From decluttering stream metadata, styling web player interfaces, and ranking Br
 | `CSS Skins/netflix.css` | Netflix-inspired dark **Crimson** CSS skin for AIOStreams / SELection ([Changelog](CSS%20Skins/netflix_changelog.md)). |
 | `CSS Skins/apple-tv.css` | Apple TV-inspired charcoal CSS skin for AIOStreams / SELection ([Changelog](CSS%20Skins/apple-tv_changelog.md)). |
 | `mpvconf/alienware/` | Dedicated GPU (`RTX 4070 8GB`) `mpv` / `libmpv` configuration with GLSL shaders, conditional display profiles, and Lua frame-drop supervisor. |
-| `mpvconf/lenovo/` | Lightweight `mpv.conf` profile tuned for laptops with integrated graphics. |
+| `mpvconf/lenovo/` | Lightweight `mpv` / `libmpv` profile for laptops with integrated graphics (CfL + SGSR shaders, 4K and high-FPS bypass). |
 | `LICENSE` | MIT License for the repository's original content. |
 | `THIRD_PARTY_NOTICES.md`, `LICENSES/` | Origin and license of the bundled third-party files (shaders, embedded Inter font) and their license texts. |
 
@@ -45,6 +47,7 @@ Custom dark theme (`CSS Skins/netflix.css`) designed for **AIOStreams / SELectio
 * **Full-Bleed Hero & Title Artwork:** Artwork fills the rounded hero or title card. When available, the trailer replaces the artwork inside that same area.
 * **Typography:** Inter (SIL OFL 1.1) stands in for the proprietary Netflix Sans, with a size adjustment that keeps line wrapping close to the original.
 * **Player Styling:** Adds a red timeline, centered title and episode details, clean OSD controls, and unboxed subtitles where the web player supports CSS subtitles.
+* **Accessible Navigation:** Draws a visible focus ring on every control reached by keyboard or remote and turns off animations and hover zooms when the system asks for reduced motion (see the [Accessibility Statement](ACCESSIBILITY.md)).
 
 ![Netflix skin: home hero on desktop](CSS%20Skins/Screenshots/Netflix/Netflix%20Desktop%20Hero.jpeg)
 
@@ -67,6 +70,7 @@ Custom dark theme (`CSS Skins/apple-tv.css`) designed for **AIOStreams / SELecti
 * **Full-Bleed Featured Artwork:** Gives the home hero and title backdrops an edge-to-edge presentation.
 * **Rounded Catalog Cards:** Uses generous image corners with poster-shaped rows as the primary layout (wide landscape rows also styled), inspired by the Apple TV catalog.
 * **Player Styling:** Keeps the OSD minimal with white playback accents and rounded actions.
+* **Accessible Navigation:** Same visible focus ring and reduced-motion support as the Netflix skin.
 
 ### 4. PT-BR Release Group Rankings
 
@@ -83,16 +87,11 @@ Complete `mpv` configuration profiles tailored for **AIOStreams Desktop** (`0.26
 * **`mpvconf/alienware/` (Dedicated GPU — RTX 4070 8GB):**
   * **Default GLSL Chain:** `01_CfL_Prediction.glsl` (Chroma from Luma) → `02_FSRCNNX_x2_16-0-4-1.glsl` (neural luma upscaling) → `03_SSimDownscaler.glsl` (perceptual downscaling), backed by `ewa_lanczos4sharpest` residual scaling and `burkes` 8-bit error-diffusion dithering.
   * **Dynamic Performance Guard (`auto-shader-fallback.lua`):** Monitors frame drops outside seek/buffering grace windows and automatically steps down shader complexity (`Full` → `ArtCNN C4F16` → `SGSR + Spline36` → `CfL Only`), while switching to a lightweight pipeline on `≥48fps` streams.
-  * **Multi-Display Conditional Profiles:** Automatically adapts tone-mapping and audio output across internal QHD+ 240Hz HDR panels, external 1080p SDR monitors (`[philips-236v4-hdr-to-sdr]`), dynamic HDR10+ metadata (`[auto-hdr10plus]`), and 4K 120Hz HDR/SDR TVs (`[lg-tv-hdr-atmos]` / `[lg-tv-sdr]`).
-* **`mpvconf/lenovo/` (Integrated GPU / Lightweight):**
-  * Streamlined `mpv.conf` tuned for lower-power laptops without heavy neural shader overhead.
-* **Third-Party GLSL Shader Credits (`mpvconf/alienware/shaders/`):**
-  * `01_CfL_Prediction.glsl` — Chroma-from-Luma prediction shader by **Artoriuz** ([Artoriuz/glsl-chroma-from-luma-prediction](https://github.com/Artoriuz/glsl-chroma-from-luma-prediction)).
-  * `02_ArtCNN_C4F32.glsl` (and `02_ArtCNN_C4F16.glsl`) — ArtCNN upscaling shaders by **Artoriuz** (João Chrisóstomo) and **Kacper Michajłow** ([Artoriuz/ArtCNN](https://github.com/Artoriuz/ArtCNN)), distributed under the MIT License (see the header of each shader file for the full license text).
-  * `02_FSRCNNX_x2_16-0-4-1.glsl` — FSRCNNX neural upscaling shader by **igv** ([igv/FSRCNN-TensorFlow](https://github.com/igv/FSRCNN-TensorFlow)), distributed under the GNU Lesser General Public License v3.0 (notice in the shader header; full text in [`LICENSES/LGPL-3.0-or-later.txt`](LICENSES/LGPL-3.0-or-later.txt)).
-  * `02_SGSR.glsl` — Qualcomm Snapdragon Game Super Resolution (GSR) v1 for mpv by **agyild** ([agyild's Gist](https://gist.github.com/agyild/7715b6b1f38427839d58f80884902cab)), distributed under the BSD 3-Clause License (Qualcomm Innovation Center; full text in [`LICENSES/BSD-3-Clause.txt`](LICENSES/BSD-3-Clause.txt)).
-  * `03_SSimDownscaler.glsl` — SSimDownscaler perceptual downscaling shader by **igv** ([gist](https://gist.github.com/igv/36508af3ffc84410fe39761d6969be10)), as packaged in **iwalton3/default-shader-pack** ([SSimDownscaler.glsl](https://github.com/iwalton3/default-shader-pack/blob/master/shaders/SSimDownscaler.glsl)), distributed under the GNU Lesser General Public License v3.0 (full text in [`LICENSES/LGPL-3.0-or-later.txt`](LICENSES/LGPL-3.0-or-later.txt)).
-  * Every bundled third-party file, with its copyright holder: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+  * **Multi-Display Conditional Profiles:** Automatically adapts HDR tone mapping to each display: the internal QHD+ 240Hz SDR panel (`[panel-hdr-to-sdr]`, 300 nits), the external 1080p SDR monitor (`[philips-236v4-hdr-to-sdr]`, 250 nits), dynamic HDR10+ metadata (`[auto-hdr10plus]`), and the 4K 120Hz TV, which receives HDR output at its own reported peak (`[lg-tv-hdr-atmos]` / `[lg-tv-sdr]`). SDR content keeps mpv's default peak.
+* **`mpvconf/lenovo/` (Integrated GPU — Intel Iris Xe):**
+  * **Lightweight GLSL Chain:** `01_CfL_Prediction.glsl` → `02_SGSR.glsl` (Snapdragon Game Super Resolution), with `spline36` scaling, single-pass debanding and blue-noise (`fruit`) dithering.
+  * **Load Guards:** `[4k-native]` and `[high-fps-guard]` drop shaders and debanding on 4K or `≥48fps` streams; `[hdr-to-sdr]` tone-maps HDR to a 210-nit SDR target, and `[auto-hdr10plus]` uses HDR10+ metadata when present.
+* **Third-party shaders:** authors and licenses are listed under [Credits & Acknowledgments](#-credits--acknowledgments) and in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
 ---
 
@@ -160,15 +159,15 @@ When a new skin is added, extend this table with its palette, catalog shape, and
 
 ### 3. Apple TV CSS Skin
 
-In **AIOStreams**, open **Settings → Theme → CSS from the community / URL** and add the stylesheet URL:
+1. In **AIOStreams**, open **Settings → Theme → CSS from the community / URL** and add the stylesheet URL:
 
-```text
-https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/CSS%20Skins/apple-tv.css
-```
+   ```text
+   https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/CSS%20Skins/apple-tv.css
+   ```
 
-1. If prompted, click **Keep** within 15 seconds. Add `?safe` to the URL to bypass the confirmation.
-2. For the closest match, open **Settings → Interface → Navigation**, set **On wide screens** to **Top tabs**, then set **Top bar** to **Bar**. In **Settings → Theme**, leave the presets unselected and set **Accent** to `#1f1f1f` and **Background** to `#050a0d`; use **Poster** catalogs (see the [CSS Skin Compatibility Guide](#-css-skin-compatibility-guide)).
-3. When a linked CSS update is available, click **Update** on the theme page.
+2. If prompted, click **Keep** within 15 seconds. Add `?safe` to the URL to bypass the confirmation.
+3. For the closest match, open **Settings → Interface → Navigation**, set **On wide screens** to **Top tabs**, then set **Top bar** to **Bar**. In **Settings → Theme**, leave the presets unselected and set **Accent** to `#1f1f1f` and **Background** to `#050a0d`; use **Poster** catalogs (see the [CSS Skin Compatibility Guide](#-css-skin-compatibility-guide)).
+4. When a linked CSS update is available, click **Update** on the theme page.
 
 ### 4. PT-BR Ranked Stream Expressions
 
@@ -222,7 +221,7 @@ https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/CSS%20Skin
 
 * **AIOStreams Expression Engine:** Combines `{tools.removeLine}`, optional groups (`{? ?}`), and array modifiers (`::pluck`, `::where`, `::unique`, `::lsort`) to keep stream cards compact across mobile and TV interfaces.
 * **Adaptive Lua Supervisor (`auto-shader-fallback.lua`):** Tracks `frame-drop-count` deltas outside `2.5s` seek/buffering grace windows, detects `≥48fps` streams via `estimated-vf-fps`, and syncs manual shader switches via `shader-baseline-updated` messages so user-selected chains (`Ctrl+Shift+1/2/3`) remain the active fallback baseline.
-* **Automated CI & Changelogs:** Pull Requests and pushes to `main` are automatically validated for JSON syntax, duplicate keys, and YAML structure via `.github/workflows/validate.yml`, while `*_changelog.md` files are maintained automatically by `.github/workflows/update-changelogs.yml`. Each changelog regenerates every entry pending since it was last updated, so pushes that land before the changelog PR is merged are not lost; to recover missed entries, run the workflow manually via `workflow_dispatch`.
+* **Automated CI & Changelogs:** Pull Requests and pushes to `main` run `.github/scripts/validate.py` (via `.github/workflows/validate.yml`): JSON syntax and layout, EN/PT-BR formatter parity, SEL tiers, YAML, CSS syntax, Lua 5.4, GLSL headers, local Markdown links, and the script tests. Meanwhile `*_changelog.md` files are maintained automatically by `.github/workflows/update-changelogs.yml`. Each changelog regenerates every entry pending since it was last updated, so pushes that land before the changelog PR is merged are not lost; to recover missed entries, run the workflow manually via `workflow_dispatch`.
 
 ---
 
@@ -237,16 +236,16 @@ https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/CSS%20Skin
 
 ## 📚 Reference & Agent Architecture
 
-This repository uses a modular agent architecture optimized for free-tier AI models (Codex, Copilot, OpenRouter Free):
+Rules for AI coding assistants (Claude Code, Codex, Copilot, Cursor and Gemini CLI) live in plain `AGENTS.md` files, so every tool reads the same guidance:
 
-* **Root `AGENTS.md`** — Global rules always loaded
-* **Domain `AGENTS.md` files** — Expert knowledge per domain, loaded only when relevant:
+* **Root [`AGENTS.md`](AGENTS.md)** — global rules, always loaded.
+* **Domain `AGENTS.md` files** — expert knowledge per domain, loaded only when relevant:
   * [`Formatter/AGENTS.md`](Formatter/AGENTS.md)
   * [`SEL/AGENTS.md`](SEL/AGENTS.md)
   * [`CSS Skins/AGENTS.md`](CSS%20Skins/AGENTS.md)
   * [`mpvconf/AGENTS.md`](mpvconf/AGENTS.md)
-* **`.github/instructions/*.instructions.md`** with `applyTo` — Domain rules inject only for matching files
-* **`.github/scripts/`** — `validate.py`, the validation used by both CI and local runs (`python .github/scripts/validate.py`; `validate-all.ps1` is a Windows wrapper; in VS Code, **Ctrl+Shift+B**)
+* **`.github/instructions/*.instructions.md`** with `applyTo` — domain rules inject only for matching files (Copilot), and `.gemini/settings.json` points Gemini CLI at `AGENTS.md`.
+* **`.github/scripts/`** — `validate.py`, the validation used by both CI and local runs (`python .github/scripts/validate.py`; `validate-all.ps1` is a Windows wrapper; in VS Code, **Ctrl+Shift+B**).
 
 See [Domain Routing Guide](.github/instructions/domain-routing.instructions.md) for how to engage expert agents selectively.
 
@@ -257,5 +256,4 @@ See [Domain Routing Guide](.github/instructions/domain-routing.instructions.md) 
 * **Questions & Show-and-Tell:** Join [GitHub Discussions](https://github.com/danielsdian/ColorfulAndConcise/discussions) to ask setup questions, share screenshots, or suggest new PT-BR release groups ([where to get help](SUPPORT.md)).
 * **Contributing:** Read our [Contributing Guidelines](CONTRIBUTING.md) and [Code of Conduct](CODE_OF_CONDUCT.md) before opening a Pull Request.
 * **Accessibility & Security:** Review our [Accessibility Statement](ACCESSIBILITY.md) or report vulnerabilities privately via our [Security Policy](SECURITY.md).
-* **AI Coding Assistants:** [`AGENTS.md`](AGENTS.md) and one `AGENTS.md` per folder hold the rules for Claude Code, Codex, Copilot, Cursor and Gemini CLI (via `.gemini/settings.json`).
 * **License:** Original content is distributed under the [MIT License](LICENSE); bundled third-party files keep their own licenses (see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)).
