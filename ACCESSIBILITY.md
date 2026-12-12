@@ -10,7 +10,7 @@ We focus on practical usability improvements across visual themes and metadata t
 
 - **Readable Contrast & Hierarchy:** Maintaining clear text contrast and visual separation on dark backgrounds in the CSS skins (`CSS Skins/netflix.css`, `CSS Skins/apple-tv.css`) and formatter layouts.
 - **Keyboard & Focus Visibility:** Preserving visible focus outlines and predictable navigation order when moving through tabs, catalogs, and web player controls with a keyboard. Both CSS skins draw a 2px white focus ring on every control reached by keyboard or remote (catalog cards keep their own ring).
-- **Reduced Motion:** When the operating system asks for reduced motion (`prefers-reduced-motion: reduce`), both CSS skins turn off transitions, animations, smooth scrolling, and the hover/focus zoom on cards and player controls.
+- **Reduced Motion:** When the operating system asks for reduced motion (`prefers-reduced-motion: reduce`), both CSS skins turn off transitions, animations, and the hover/focus zoom on cards and player controls.
 - **Scannable Metadata:** Keeping stream titles, resolution tags, audio formats, and language indicators structured in both English and Brazilian Portuguese without overlapping text on smaller screens.
 
 We use WCAG 2.1 Level AA contrast and focus guidelines as an aspirational design target when updating CSS themes, rather than a verified conformance claim.
