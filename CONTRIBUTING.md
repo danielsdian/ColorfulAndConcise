@@ -22,6 +22,34 @@ Before making changes, please keep edits aligned with the project's existing lay
 4. **Do not edit changelog files manually:** Files matching `*_changelog.md` (including `CSS Skins/<skin>_changelog.md`, created automatically for every `.css` skin in `CSS Skins/`) are updated automatically by the `update-changelogs.yml` GitHub Actions workflow on push to `main`.
 5. **Open a Pull Request** targeting `main` with a clear summary of your changes and before/after screenshots whenever visual output is affected. Use a [Conventional Commits](https://www.conventionalcommits.org/) title (`fix: …`, `feat: …`): with squash merge it becomes the changelog entry for formatter, SEL and skin changes.
 
+## Testing Policy
+
+Every change must keep the automated checks green, and new functionality must come with automated checks that cover it:
+
+- **New validation rules or scripts:** when you add or change behaviour in `.github/scripts/validate.py` or `.github/scripts/update_changelogs.py`, add or update a pytest test in `.github/scripts/tests/` in the same pull request.
+- **New kinds of files:** a new skin, formatter field, SEL tier or `mpv` profile must be covered by the matching `validate.py` check (extend the check if it does not reach the new file yet).
+- **Bug fixes:** when a bug could have been caught automatically, add a test or validation rule that fails without the fix.
+
+Run the whole suite with `python .github/scripts/validate.py` (or the VS Code task described above); `python .github/scripts/validate.py tests` runs only the pytest suite. CI runs the same checks on every pull request and blocks the merge if any of them fails.
+
+## Code Review
+
+Every pull request is reviewed by the maintainer before merge (see [`CODEOWNERS`](.github/CODEOWNERS) and [GOVERNANCE.md](GOVERNANCE.md)). A change is acceptable when:
+
+- **CI is green:** every required check in `validate.yml` passes on the latest commit.
+- **It is correct:** formatter and SEL regex were tested against varied release names; skins were checked in AIOStreams / SELection on desktop and mobile; `mpv` changes load without console errors on the stated hardware.
+- **It is safe:** no script-running CSS, no external resource loads, no new third-party code without its license and origin in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), and nothing that weakens the points in the [Security Assurance Case](ASSURANCE_CASE.md).
+- **It is complete:** tests follow the Testing Policy above, documentation (README, `AGENTS.md`) matches the change, the PR template checklist is filled in, and visual changes include before/after screenshots.
+- **It is focused:** one topic per pull request, with a Conventional Commits title.
+
+Reviewers comment on the pull request; the author addresses each comment or explains why not. The maintainer merges with squash merge once the points above hold.
+
+## Static Analysis and Security Checks
+
+- **CI checks (`validate.yml`):** CSS syntax via `css-tree`, Lua syntax via `luac`, JSON and YAML parsing, Markdown linting with `markdownlint-cli2`, and project-specific rules (for example, rejecting script-running CSS such as `behavior`).
+- **CodeQL:** GitHub code scanning analyzes the workflows on every pull request and weekly; findings appear under the repository's Security tab and must be fixed or triaged before merge.
+- **OpenSSF Scorecard and Dependabot:** `scorecard.yml` scores the repository's supply-chain practices weekly, and Dependabot keeps pinned actions and hash-locked Python tools up to date.
+
 ## Reporting Bugs or Suggesting Improvements
 
 - **Bugs & Visual Glitches:** Open an issue using the [Bug Report](https://github.com/danielsdian/ColorfulAndConcise/issues/new?template=bug_report.yml) template with sample release names, error logs, or screenshots.

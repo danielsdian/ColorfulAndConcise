@@ -1,0 +1,34 @@
+# Governance
+
+Colorful & Concise is a small, single-maintainer project. This document explains who decides what, how decisions are made, and how the project continues if the maintainer becomes unavailable.
+
+## Roles and Responsibilities
+
+| Role | Who | Responsibilities |
+| :---- | :---- | :---- |
+| **Maintainer** | [@danielsdian](https://github.com/danielsdian) (Daniel Sterzeck Dian) | Sets the direction and [roadmap](ROADMAP.md), reviews and merges every pull request (see [`CODEOWNERS`](.github/CODEOWNERS)), triages issues and Discussions, handles security reports per [SECURITY.md](SECURITY.md), manages repository settings, secrets and integrations. |
+| **Contributors** | Anyone who opens an issue, discussion or pull request | Follow the [Contributing Guidelines](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md); keep the automated checks green. |
+| **AI coding assistants** | Claude Code, Copilot, Codex, Cursor, Gemini CLI | Work only under a human's direction and follow [`AGENTS.md`](AGENTS.md). Their changes go through the same pull request, CI and maintainer review as any human contribution; they never merge on their own. |
+
+## Decision Making
+
+- The maintainer makes final decisions (a "benevolent dictator" model), after discussion in the relevant issue, Discussion or pull request.
+- Changes reach `main` only through pull requests that pass the required CI checks of the `Protect main` ruleset; force pushes and branch deletion are blocked.
+- Larger changes (a new skin, a new formatter section, a new `mpv` profile) should start as an issue or Discussion so the approach can be agreed before the work is done.
+- Disagreements are resolved by discussion on the merits; the Code of Conduct applies to every exchange.
+
+## Becoming a Maintainer
+
+Contributors who make sustained, high-quality contributions may be invited by the maintainer to become co-maintainers with write access. New maintainers are listed in the table above.
+
+## Access Continuity
+
+The project must be able to keep accepting changes, closing issues and publishing updates within a week if the maintainer is unable to continue:
+
+- **Repository ownership:** the maintainer has designated a successor through GitHub's [account successor setting](https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-personal-account-on-github/managing-access-to-your-personal-repositories/maintaining-ownership-continuity-of-your-personal-accounts-repositories), who can take over the repository if the maintainer can no longer manage it.
+- **No unique secrets:** everything needed to work on the project is in this repository. The only secret, `CHANGELOG_APP_TOKEN`, is a replaceable token: a new owner creates a new fine-grained token and stores it under the same name (see [`AGENTS.md`](AGENTS.md#3-automated-files-do-not-edit-manually)).
+- **Forkable by design:** the content is MIT-licensed and every update is served from `main`, so anyone can fork it and continue publishing with no loss of history.
+
+## Changes to This Document
+
+Changes to governance are made by pull request and approved by the maintainer.
