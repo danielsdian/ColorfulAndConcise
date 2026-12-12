@@ -10,7 +10,10 @@
   "search.exclude": {
     "**/*_changelog.md": true,
     "**/*.glsl": true,
-    "**/netflix.css": true
+    "**/netflix.css": true,
+    "CSS Skins/References/**": true,
+    "CSS Skins/Screenshots/**": true,
+    "**/__pycache__": true
   },
   "editor.formatOnSave": true,
   "json.format.enable": true,
@@ -22,7 +25,8 @@
     "files.trimTrailingWhitespace": false
   },
   "[css]": {
-    "editor.formatOnSave": false
+    "editor.formatOnSave": false,
+    "editor.wordWrap": "off"
   },
   "[yaml]": {
     "editor.formatOnSave": false
@@ -31,5 +35,36 @@
     "editor.formatOnSave": false
   },
   "chat.useAgentsMdFile": true,
-  "chat.useNestedAgentsMdFiles": true
+  "chat.useNestedAgentsMdFiles": true,
+  "files.exclude": {
+    "**/__pycache__": true,
+    "**/.pytest_cache": true
+  },
+  "files.watcherExclude": {
+    "CSS Skins/References/**": true,
+    "CSS Skins/Screenshots/**": true
+  },
+  "[json]": {
+    "editor.wordWrap": "on"
+  },
+  "python.testing.pytestEnabled": true,
+  "python.testing.unittestEnabled": false,
+  "python.testing.pytestArgs": [
+    ".github/scripts/tests",
+    "-p",
+    "no:cacheprovider"
+  ],
+  "python.analysis.extraPaths": [
+    ".github/scripts"
+  ],
+  "yaml.schemas": {
+    "https://json.schemastore.org/github-workflow.json": ".github/workflows/*.yml",
+    "https://json.schemastore.org/dependabot-2.0.json": ".github/dependabot.yml",
+    "https://json.schemastore.org/github-issue-forms.json": ".github/ISSUE_TEMPLATE/*.yml"
+  },
+  "markdownlint.lintWorkspaceGlobs": [
+    "**/*.md",
+    "!**/*_changelog.md",
+    "!**/node_modules/**"
+  ]
 }

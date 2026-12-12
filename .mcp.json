@@ -7,7 +7,7 @@
         "/c",
         "npx",
         "-y",
-        "@playwright/mcp@0.0.87",
+        "@playwright/mcp@latest",
         "--browser",
         "msedge",
         "--user-data-dir",

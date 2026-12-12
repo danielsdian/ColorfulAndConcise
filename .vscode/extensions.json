@@ -4,6 +4,7 @@
     "DavidAnson.vscode-markdownlint",
     "redhat.vscode-yaml",
     "sumneko.lua",
+    "ms-python.python",
     "usernamehw.errorlens",
     "eamodio.gitlens",
     "ms-playwright.playwright",
