@@ -18,7 +18,7 @@ Before making changes, please keep edits aligned with the project's existing lay
    - **JSON Files:** Keep valid JSON syntax with 2-space indentation and UTF-8 encoding. Test regex expressions against varied release titles (4K Remux, WEB-DL, HDR/Dolby Vision, dual-audio, and PT-BR release groups) to prevent false positives or truncation issues.
    - **CSS Skins:** Test visual changes in AIOStreams / SELection across desktop and mobile viewports, verifying compatibility with `top-tabs` navigation and the Crimson color palette.
    - **mpv Configurations & Scripts:** Specify the target GPU/display environment and confirm that Lua scripts and GLSL shader paths load without console errors.
-3. **Do not edit changelog files manually:** Files matching `*_changelog.md` (including `CSS Skins/netflix_changelog.md`) are updated automatically by the `update-changelogs.yml` GitHub Actions workflow on push to `main`.
+3. **Do not edit changelog files manually:** Files matching `*_changelog.md` (including `CSS Skins/<skin>_changelog.md`, created automatically for every `.css` skin in `CSS Skins/`) are updated automatically by the `update-changelogs.yml` GitHub Actions workflow on push to `main`.
 4. **Open a Pull Request** targeting `main` with a clear summary of your changes and before/after screenshots whenever visual output is affected.
 
 ## Reporting Bugs or Suggesting Improvements
