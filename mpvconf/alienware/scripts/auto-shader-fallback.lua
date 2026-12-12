@@ -79,6 +79,7 @@ local function restore_base_props()
     end
 end
 
+-- fbo-format only takes effect on the vo=gpu fallback; gpu-next ignores it.
 local function apply_light_props()
     mp.set_property("fbo-format", "rgba16f")
     mp.set_property("dither", "fruit")

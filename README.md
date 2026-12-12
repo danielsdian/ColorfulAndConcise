@@ -208,12 +208,12 @@ https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/CSS%20Skin
 
 ### Lenovo Profile
 
-`mpvconf/lenovo/input.conf` has no shader switching (the Lenovo chain is fixed) and uses its own keys for the A/B comparison:
+`mpvconf/lenovo/input.conf` has no shader switching (the Lenovo chain is fixed); the A/B comparison and diagnostics use the same keys as the Alienware profile:
 
 | Shortcut | Action | Description |
 | :---- | :---- | :---- |
-| `Ctrl+Shift+R` | **Purist Baseline (A/B)** | Applies `[purist-reference]` (no shaders, no deband). |
-| `Ctrl+Shift+U` | **Restore Custom Pipeline** | Restores the custom shader and post-processing chain. |
+| `Ctrl+Shift+5` | **Purist Baseline (A/B)** | Applies `[purist-reference]` (no shaders, no deband). |
+| `Ctrl+Shift+6` | **Restore Custom Pipeline** | Restores the custom shader and post-processing chain. |
 | `Ctrl+Shift+0` | **HDR Diagnostics** | Same overlay as the Alienware profile (confirms `[auto-hdr10plus]`). |
 
 ---
