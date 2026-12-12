@@ -35,11 +35,12 @@ Read the domain `AGENTS.md` for the area you are editing:
 
 ## 4. Validation Scripts
 
-Scripts live in `.github/scripts/` and validate domain-specific rules:
+`.github/scripts/validate.py` is the single validation entry point, shared by CI and local runs. Pick the checks for the domain you touched:
 
-- `validate-formatters.ps1` — Validates JSON structure and expression syntax.
-- `validate-sel.ps1` — Validates 3-tier scoring hierarchy and regex patterns.
-- `validate-css.ps1` — Validates Netflix size limits and font-face rules.
-- `validate-mpv.ps1` — Validates Lua 5.4 compilation and shader hooks.
+- `formatters` — EN vs PT-BR parity (keys, sections, `{stream.*}`/`{service.*}` tokens); `json` covers syntax, duplicate keys and 2-space layout.
+- `sel` — 10000/5000/1000 tier hierarchy and duplicate groups (warns on short Tier 1 groups).
+- `css` — css-tree syntax, `netflix.css` size limit, single `@font-face`, no `NetflixSans-Icon`.
+- `mpv` — Lua 5.4 syntax and GLSL `HOOK`/`BIND`/`DESC` and license headers.
+- `hygiene`, `yaml`, `links` — repository-wide.
 
-Run them with `pwsh -File .\.github\scripts\validate-all.ps1` (or the per-domain script).
+Run `python .github/scripts/validate.py <checks>` (no arguments = everything; `--offline` skips external URLs). On Windows, `pwsh -File .\.github\scripts\validate-all.ps1` forwards to it.

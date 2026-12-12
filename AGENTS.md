@@ -50,10 +50,12 @@ Read only the domain `AGENTS.md` for the area you are editing — do not load ev
 | `.github/workflows/*.yml` | — | `.github/instructions/workflows.instructions.md` |
 | `.vscode/**/*`, `.mcp.json` | — | `.github/instructions/vscode.instructions.md` |
 
-Validate locally before committing with `pwsh -File .\.github\scripts\validate-all.ps1` (or the per-domain script in `.github/scripts/`).
+Validate locally before committing with `python .github/scripts/validate.py` (Windows: `pwsh -File .\.github\scripts\validate-all.ps1`, a thin wrapper around it). Run a subset with `python .github/scripts/validate.py formatters sel`, skip external URLs with `--offline`, and list the checks with `--list`. CI runs this same script, so do not add checks to `validate.yml` or to PowerShell — add them to `validate.py`.
+
+- Optional tools: Lua 5.4 (`luac`), Node.js/npm (CSS syntax via `css-tree`, auto-installed to the temp folder on first run), and PyYAML (`pip install -r .github/scripts/requirements.txt`). Locally a missing tool only skips its check with a warning; CI installs all of them and treats a missing tool as an error.
 
 ## 5. Formatting & CI Checks
 
 - Respect `.editorconfig` and `.gitattributes`: always use **UTF-8**, **`LF` (`\n`)** line endings, 2-space indentation (4 spaces for `.lua`), and trailing newline.
 - Markdown files (`.md`) must follow `markdownlint` conventions (fenced code blocks with language tags, `< >` around bare URLs, blank lines around lists and headings).
-- All changes must pass `.github/workflows/validate.yml` (`Validate JSON & YAML`, including JSON duplicate-key checks and Lua 5.4 syntax validation).
+- All changes must pass `.github/workflows/validate.yml` (`Validate JSON & YAML`), which runs every `validate.py` check: text hygiene (UTF-8, LF, final newline, no trailing spaces outside Markdown/GLSL), JSON syntax/duplicate keys/canonical 2-space layout, EN vs PT-BR formatter parity, PT-BR SEL tiers, YAML, CSS syntax plus `netflix.css` size/`@font-face`/no `NetflixSans-Icon`, Lua 5.4 syntax, GLSL `HOOK`/`BIND`/`DESC` and license headers, and Markdown links.

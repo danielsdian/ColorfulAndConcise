@@ -1,0 +1,510 @@
+#!/usr/bin/env python3
+"""Single source of truth for repository validation.
+
+Both `.github/workflows/validate.yml` and local runs call this script, so a
+check that passes locally passes in CI (and vice versa).
+
+Usage (from anywhere inside the repository):
+
+    python .github/scripts/validate.py                  # every check
+    python .github/scripts/validate.py formatters sel   # only these checks
+    python .github/scripts/validate.py --offline        # skip external URLs
+    python .github/scripts/validate.py --list           # list the checks
+
+Optional tools: `node`/`npm` (CSS syntax via css-tree), `luac` 5.4 (Lua
+syntax) and PyYAML (`pip install -r .github/scripts/requirements.txt`).
+Locally a missing tool is a warning; in CI (or with `--strict`) it is an error.
+"""
+
+from __future__ import annotations
+
+import argparse
+import collections
+import concurrent.futures
+import json
+import os
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import urllib.error
+import urllib.parse
+import urllib.request
+from typing import Callable
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+SCRIPTS = pathlib.Path(__file__).resolve().parent
+IN_CI = os.environ.get("GITHUB_ACTIONS") == "true"
+
+CSS_TREE_VERSION = "3.1.0"
+NETFLIX_CSS_LIMIT = 262144  # AIOStreams Community upload limit (bytes)
+TIER_SCORES = [10000, 5000, 1000]
+
+# Extensions treated as text for the hygiene check (UTF-8, LF, final newline).
+TEXT_EXTS = {
+    ".json", ".css", ".lua", ".conf", ".glsl", ".md", ".yml", ".yaml",
+    ".py", ".js", ".ps1", ".txt",
+}
+# Trailing whitespace is not allowed in these (Markdown uses it for line
+# breaks; GLSL shaders are third-party and kept byte-for-byte).
+NO_TRAILING_WS_EXTS = {".json", ".css", ".lua", ".conf", ".yml", ".yaml", ".py", ".js", ".ps1"}
+
+
+class Reporter:
+    """Collects errors/warnings and prints them (as annotations in CI)."""
+
+    def __init__(self, strict: bool) -> None:
+        self.strict = strict
+        self.errors = 0
+        self.warnings = 0
+
+    @staticmethod
+    def _where(path: pathlib.Path | str | None, line: int | None) -> tuple[str, str]:
+        if path is None:
+            return "", ""
+        rel = pathlib.Path(path)
+        try:
+            rel = rel.resolve().relative_to(ROOT)
+        except ValueError:
+            pass
+        rel_s = rel.as_posix()
+        props = f" file={rel_s}" + (f",line={line}" if line else "")
+        prefix = f"{rel_s}:{line}: " if line else f"{rel_s}: "
+        return props, prefix
+
+    @staticmethod
+    def _escape(msg: str) -> str:
+        """Encode a message for a GitHub workflow command (keeps multi-line text)."""
+        return msg.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+
+    def ok(self, msg: str) -> None:
+        print(f"OK: {msg}")
+
+    def error(self, msg: str, path=None, line=None) -> None:
+        self.errors += 1
+        props, prefix = self._where(path, line)
+        if IN_CI:
+            print(f"::error{props}::{self._escape(msg)}")
+        else:
+            print(f"ERROR: {prefix}{msg}", file=sys.stderr)
+
+    def warning(self, msg: str, path=None, line=None) -> None:
+        self.warnings += 1
+        props, prefix = self._where(path, line)
+        if IN_CI:
+            print(f"::warning{props}::{self._escape(msg)}")
+        else:
+            print(f"WARNING: {prefix}{msg}", file=sys.stderr)
+
+    def missing_tool(self, msg: str) -> None:
+        """A required tool is unavailable: error in CI/--strict, else warning."""
+        if self.strict:
+            self.error(msg)
+        else:
+            self.warning(f"{msg} (check skipped locally; CI enforces it)")
+
+
+def rel(path: pathlib.Path) -> str:
+    return path.relative_to(ROOT).as_posix()
+
+
+def tracked_files() -> list[pathlib.Path]:
+    """Files tracked by git (falls back to a filesystem walk without git)."""
+    try:
+        out = subprocess.run(
+            ["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, check=True
+        ).stdout.decode("utf-8")
+        files = [ROOT / p for p in out.split("\0") if p]
+    except (OSError, subprocess.CalledProcessError):
+        files = [p for p in ROOT.rglob("*") if p.is_file() and ".git" not in p.relative_to(ROOT).parts]
+    return sorted(p for p in files if p.is_file())
+
+
+def files_with_ext(*exts: str) -> list[pathlib.Path]:
+    return [p for p in tracked_files() if p.suffix.lower() in exts]
+
+
+def read_text(path: pathlib.Path) -> str:
+    return path.read_text(encoding="utf-8")
+
+
+def load_json_strict(text: str):
+    def no_duplicates(pairs):
+        seen = set()
+        for key, _ in pairs:
+            if key in seen:
+                raise ValueError(f"Duplicate key found: '{key}'")
+            seen.add(key)
+        return dict(pairs)
+
+    return json.loads(text, object_pairs_hook=no_duplicates)
+
+
+# --------------------------------------------------------------------------
+# Checks
+# --------------------------------------------------------------------------
+
+def check_hygiene(r: Reporter, args) -> None:
+    """UTF-8 without BOM, LF line endings, final newline, no trailing spaces."""
+    count = 0
+    for path in tracked_files():
+        if path.suffix.lower() not in TEXT_EXTS and path.name not in {".editorconfig", ".gitattributes", ".gitignore", "LICENSE"}:
+            continue
+        count += 1
+        raw = path.read_bytes()
+        if not raw:
+            continue
+        if raw.startswith(b"\xef\xbb\xbf"):
+            r.error("file starts with a UTF-8 BOM", path)
+        try:
+            text = raw.decode("utf-8")
+        except UnicodeDecodeError as exc:
+            r.error(f"not valid UTF-8: {exc}", path)
+            continue
+        if "\r" in text:
+            r.error("contains CR characters (use LF line endings)", path)
+        if not text.endswith("\n"):
+            r.error("missing final newline", path)
+        if path.suffix.lower() in NO_TRAILING_WS_EXTS:
+            for n, line in enumerate(text.split("\n"), 1):
+                if line != line.rstrip():
+                    r.error("trailing whitespace", path, n)
+                    break
+    r.ok(f"Text hygiene (UTF-8, LF, final newline) across {count} files")
+
+
+def check_json(r: Reporter, args) -> None:
+    """Every JSON file: valid, no duplicate keys, canonical 2-space layout."""
+    for path in files_with_ext(".json"):
+        try:
+            text = read_text(path)
+            data = load_json_strict(text)
+        except Exception as exc:  # noqa: BLE001 - report any parse failure
+            r.error(str(exc), path)
+            continue
+        canonical = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+        if text.replace("\r\n", "\n") != canonical:
+            line = next(
+                (i for i, (a, b) in enumerate(zip(text.split("\n"), canonical.split("\n")), 1) if a != b),
+                None,
+            )
+            r.error("not in canonical 2-space JSON layout (json.dumps(indent=2))", path, line)
+            continue
+        r.ok(rel(path))
+
+
+def check_formatters(r: Reporter, args) -> None:
+    """EN vs PT-BR formatter parity: keys, section count, stream/service tokens."""
+    en_path = ROOT / "Formatter/Sterzeck_formatter.json"
+    pt_path = ROOT / "Formatter/Sterzeck_formatter_ptbr.json"
+    before = r.errors
+    try:
+        en = load_json_strict(read_text(en_path))
+        pt = load_json_strict(read_text(pt_path))
+    except Exception as exc:  # noqa: BLE001
+        r.error(f"cannot load formatters: {exc}")
+        return
+
+    if set(en) != set(pt):
+        r.error(f"Formatter keys differ: EN={sorted(en)} PT-BR={sorted(pt)}", pt_path)
+
+    def section_headers(data):
+        return [h for v in data.values() for h in re.findall(r"\{tools\.removeLine\}([^\n{]+)", v)]
+
+    en_headers, pt_headers = section_headers(en), section_headers(pt)
+    if len(en_headers) != len(pt_headers):
+        r.error(f"Section count differs: EN={len(en_headers)} PT-BR={len(pt_headers)}", pt_path)
+
+    def tokens(data):
+        counter = collections.Counter()
+        for value in data.values():
+            for m in re.finditer(r"\{(stream|service)\.([A-Za-z0-9_]+)", value):
+                counter[f"{m.group(1)}.{m.group(2)}"] += 1
+        return counter
+
+    en_tokens, pt_tokens = tokens(en), tokens(pt)
+    for key in sorted(set(en_tokens) | set(pt_tokens)):
+        if en_tokens[key] != pt_tokens[key]:
+            r.error(f"Token count differs for {key}: EN={en_tokens[key]} PT-BR={pt_tokens[key]}", pt_path)
+
+    if r.errors == before:
+        r.ok(f"Formatter parity ({len(en_headers)} sections, {sum(en_tokens.values())} tokens)")
+
+
+def check_sel(r: Reporter, args) -> None:
+    """trash-guides-ptbr.json: 10000/5000/1000 tiers, no duplicate groups."""
+    path = ROOT / "SEL/trash-guides-ptbr.json"
+    before = r.errors
+    try:
+        tiers = load_json_strict(read_text(path))
+    except Exception as exc:  # noqa: BLE001
+        r.error(f"cannot load SEL file: {exc}", path)
+        return
+
+    scores = [item.get("score") for item in tiers]
+    if scores != TIER_SCORES:
+        r.error(f"scores must be {TIER_SCORES}, got {scores}", path)
+
+    tier_groups = []
+    for idx, item in enumerate(tiers):
+        groups = [g.lower() for g in re.findall(r"'([^']+)'", item.get("expression", ""))]
+        dupes = sorted(g for g, n in collections.Counter(groups).items() if n > 1)
+        if dupes:
+            r.error(f"Tier {idx} (score={item.get('score')}) has duplicate groups: {dupes}", path)
+        tier_groups.append(set(groups))
+
+    for i in range(len(tier_groups)):
+        for j in range(i + 1, len(tier_groups)):
+            overlap = tier_groups[i] & tier_groups[j]
+            if overlap:
+                r.error(f"Groups duplicated across tiers {i} and {j}: {sorted(overlap)}", path)
+
+    if r.errors == before:
+        r.ok("trash-guides-ptbr.json tier hierarchy (10000/5000/1000, no duplicate groups)")
+
+    # Warning only: many legitimate PT-BR groups have 2-3 letters.
+    if tiers:
+        short = sorted({g for g in re.findall(r"'([^']+)'", tiers[0].get("expression", "")) if len(g) <= 3})
+        if short:
+            r.warning(
+                f"Tier 1 (score=10000) contains {len(short)} group(s) with <= 3 characters: "
+                f"{', '.join(short)}. Review for false-positive risk in titles.",
+                path,
+            )
+
+
+def check_yaml(r: Reporter, args) -> None:
+    """Every tracked YAML file parses (workflows, issue templates, configs)."""
+    try:
+        import yaml  # type: ignore
+    except ImportError:
+        r.missing_tool("PyYAML is not installed (pip install -r .github/scripts/requirements.txt)")
+        return
+    for path in files_with_ext(".yml", ".yaml"):
+        try:
+            yaml.safe_load(read_text(path))
+            r.ok(rel(path))
+        except yaml.YAMLError as exc:
+            line = getattr(getattr(exc, "problem_mark", None), "line", None)
+            r.error(f"invalid YAML: {exc}", path, line + 1 if line is not None else None)
+
+
+def _css_tree_node_path() -> str | None:
+    """Return a NODE_PATH where css-tree is installed, installing it if needed."""
+    if os.environ.get("NODE_PATH"):
+        candidate = pathlib.Path(os.environ["NODE_PATH"]) / "css-tree"
+        if candidate.exists():
+            return os.environ["NODE_PATH"]
+    cache = pathlib.Path(tempfile.gettempdir()) / f"colorfulandconcise-css-tree-{CSS_TREE_VERSION}"
+    modules = cache / "node_modules"
+    if (modules / "css-tree").exists():
+        return str(modules)
+    npm = shutil.which("npm")
+    if not npm:
+        return None
+    print(f"Installing css-tree@{CSS_TREE_VERSION} into {cache} ...")
+    result = subprocess.run(
+        [npm, "install", "--no-save", "--no-audit", "--no-fund", "--prefix", str(cache), f"css-tree@{CSS_TREE_VERSION}"],
+        capture_output=True,
+        text=True,
+    )
+    if result.returncode != 0 or not (modules / "css-tree").exists():
+        print(result.stdout + result.stderr, file=sys.stderr)
+        return None
+    return str(modules)
+
+
+def check_css(r: Reporter, args) -> None:
+    """CSS skins: css-tree syntax, Netflix size limit, @font-face rules."""
+    skins = sorted((ROOT / "CSS Skins").glob("*.css"))
+
+    node = shutil.which("node")
+    node_path = _css_tree_node_path() if node else None
+    if not node:
+        r.missing_tool("node is not installed: CSS syntax not checked")
+    elif not node_path:
+        r.missing_tool(f"could not install css-tree@{CSS_TREE_VERSION} via npm: CSS syntax not checked")
+    else:
+        env = dict(os.environ, NODE_PATH=node_path)
+        result = subprocess.run(
+            [node, str(SCRIPTS / "css-syntax.js"), *map(str, skins)],
+            capture_output=True, text=True, encoding="utf-8", env=env,
+        )
+        for line in result.stdout.splitlines():
+            status, _, rest = line.partition("\t")
+            file_s, _, detail = rest.partition("\t")
+            if status == "OK":
+                r.ok(f"{rel(pathlib.Path(file_s))} syntax (css-tree)")
+            elif status == "ERROR":
+                lineno, _, msg = detail.partition("\t")
+                r.error(f"CSS syntax: {msg}", file_s, int(lineno) if lineno.isdigit() else None)
+        if result.returncode not in (0, 1):
+            r.error(f"css-syntax.js failed: {result.stderr.strip()}")
+
+    for path in skins:
+        if "NetflixSans-Icon" in read_text(path):
+            r.error("NetflixSans-Icon font must not be embedded", path)
+
+    netflix = ROOT / "CSS Skins/netflix.css"
+    if netflix.exists():
+        content = read_text(netflix)
+        size = len(content.encode("utf-8"))
+        if size > NETFLIX_CSS_LIMIT:
+            r.error(f"{size} bytes exceeds the {NETFLIX_CSS_LIMIT}-byte AIOStreams Community upload limit", netflix)
+        else:
+            r.ok(f"{rel(netflix)} is {size}/{NETFLIX_CSS_LIMIT} bytes")
+        font_faces = content.count("@font-face")
+        if font_faces != 1:
+            r.error(f"expected exactly 1 @font-face block, found {font_faces}", netflix)
+        else:
+            r.ok(f"{rel(netflix)} has exactly 1 @font-face block")
+
+
+def _find_luac() -> str | None:
+    for name in ("luac5.4", "luac54", "luac"):
+        exe = shutil.which(name)
+        if not exe:
+            continue
+        probe = subprocess.run([exe, "-v"], capture_output=True, text=True)
+        if "Lua 5.4" in (probe.stdout + probe.stderr):
+            return exe
+    return None
+
+
+def check_mpv(r: Reporter, args) -> None:
+    """mpv: Lua 5.4 syntax (luac -p) and GLSL shader headers."""
+    luac = _find_luac()
+    lua_files = files_with_ext(".lua")
+    if not luac:
+        r.missing_tool("luac 5.4 not found (install Lua 5.4): Lua syntax not checked")
+    else:
+        for path in lua_files:
+            result = subprocess.run([luac, "-p", str(path)], capture_output=True, text=True)
+            if result.returncode != 0:
+                r.error(f"Lua 5.4 syntax: {(result.stderr or result.stdout).strip()}", path)
+            else:
+                r.ok(f"{rel(path)} (Lua 5.4)")
+
+    for path in files_with_ext(".glsl"):
+        text = read_text(path)
+        missing = [d for d in ("//!HOOK", "//!BIND", "//!DESC") if d not in text]
+        if missing:
+            r.error(f"GLSL shader missing directive(s): {', '.join(missing)}", path)
+        header = "\n".join(text.splitlines()[:40])
+        if not re.search(r"copyright|license|SPDX-License-Identifier", header, re.IGNORECASE):
+            r.error("GLSL shader missing copyright/license header in its first 40 lines", path)
+        if not missing:
+            r.ok(f"{rel(path)} (HOOK/BIND/DESC + license header)")
+
+
+def check_links(r: Reporter, args) -> None:
+    """Markdown: local link targets exist; external URLs respond."""
+    before = r.errors
+    md_files = files_with_ext(".md")
+    link_re = re.compile(r"\[([^\[\]]*(?:\[[^\[\]]*\][^\[\]]*)*)\]\(([^)]+)\)")
+    # Allows balanced parentheses, e.g. .../2.1-mpv-configuration-(mpv.conf)
+    url_re = re.compile(r"https?://(?:[^\s<>()\"']|\([^\s<>()\"']*\))+")
+    fence_re = re.compile(r"```[\s\S]*?```|`[^`\n]*`")
+    external: set[str] = set()
+
+    for md in md_files:
+        text = fence_re.sub("", read_text(md))
+        for match in link_re.finditer(text):
+            target = re.sub(r"""\s+["'].*$""", "", match.group(2).strip()).strip("<>")
+            if not target or target.startswith(("mailto:", "#")):
+                continue
+            if target.startswith(("http://", "https://")):
+                external.add(target)
+                continue
+            file_part = target.split("#", 1)[0]
+            if file_part and not (md.parent / urllib.parse.unquote(file_part)).resolve().exists():
+                r.error(f"broken local link '{target}'", md)
+        for match in url_re.finditer(text):
+            external.add(match.group(0).rstrip(".,;:"))
+
+    if args.offline:
+        if r.errors == before:
+            r.ok(f"Local links across {len(md_files)} Markdown files ({len(external)} external URLs skipped: --offline)")
+        return
+
+    def probe(url):
+        req = urllib.request.Request(url, headers={
+            "User-Agent": "Mozilla/5.0 (compatible; LinkChecker/1.0)",
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        })
+        try:
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                return url, resp.status, None
+        except urllib.error.HTTPError as exc:
+            if exc.code in (401, 403, 429):  # alive, but blocks bots / rate-limits
+                return url, exc.code, None
+            return url, exc.code, str(exc)
+        except Exception as exc:  # noqa: BLE001
+            return url, None, str(exc)
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+        for url, status, err in pool.map(probe, sorted(external)):
+            if err:
+                r.error(f"checking {url}: {err}")
+            else:
+                print(f"OK ({status}): {url}")
+    if r.errors == before:
+        r.ok(f"Local and {len(external)} external links across {len(md_files)} Markdown files")
+
+
+CHECKS: dict[str, Callable[[Reporter, argparse.Namespace], None]] = {
+    "hygiene": check_hygiene,
+    "json": check_json,
+    "formatters": check_formatters,
+    "sel": check_sel,
+    "yaml": check_yaml,
+    "css": check_css,
+    "mpv": check_mpv,
+    "links": check_links,
+}
+
+
+def main(argv: list[str] | None = None) -> int:
+    for stream in (sys.stdout, sys.stderr):  # Windows consoles default to cp1252
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+
+    parser = argparse.ArgumentParser(description="Validate ColorfulAndConcise files (CI and local).")
+    parser.add_argument("checks", nargs="*", metavar="CHECK", help=f"checks to run (default: all): {', '.join(CHECKS)}")
+    parser.add_argument("--offline", action="store_true", help="skip external URL checks in Markdown")
+    parser.add_argument("--strict", action="store_true", help="treat missing tools as errors (default in CI)")
+    parser.add_argument("--list", action="store_true", help="list available checks and exit")
+    args = parser.parse_args(argv)
+
+    if args.list:
+        for name, fn in CHECKS.items():
+            print(f"{name:<11} {fn.__doc__.strip().splitlines()[0]}")
+        return 0
+
+    unknown = [c for c in args.checks if c not in CHECKS]
+    if unknown:
+        parser.error(f"unknown check(s): {', '.join(unknown)}. Use --list.")
+
+    os.chdir(ROOT)
+    reporter = Reporter(strict=args.strict or IN_CI)
+    for name in args.checks or list(CHECKS):
+        if IN_CI:
+            print(f"::group::{name}")
+        else:
+            print(f"\n--- {name} ---")
+        CHECKS[name](reporter, args)
+        if IN_CI:
+            print("::endgroup::")
+
+    summary = f"{reporter.errors} error(s), {reporter.warnings} warning(s)"
+    if reporter.errors:
+        print(f"\nValidation FAILED: {summary}", file=sys.stderr)
+        return 1
+    print(f"\nValidation passed: {summary}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
