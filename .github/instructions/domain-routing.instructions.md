@@ -28,18 +28,19 @@ Read the domain `AGENTS.md` for the area you are editing:
 ## 3. Best Practices for Free-Tier Models
 
 - **Never open entire large files** — use `grep`/`view_range` for bounded sections.
-- **Skip base64 `@font-face`** in `netflix.css` (196 KB alone).
+- **Skip base64 `@font-face`** in `netflix.css` (~48 KB alone).
 - **Run validation locally** via scripts instead of reading workflow YAML.
 - **Prefer Ask/Edit mode** when tool calling is unreliable.
 - **Pin tool-capable free models** (BYOK Google AI Studio / Groq) for autonomous tasks.
 
 ## 4. Validation Scripts
 
-Scripts live in `.github/scripts/` and validate domain-specific rules:
+`.github/scripts/validate.py` is the single validation entry point, shared by CI and local runs. Pick the checks for the domain you touched:
 
-- `validate-formatters.ps1` — Validates JSON structure and expression syntax.
-- `validate-sel.ps1` — Validates 3-tier scoring hierarchy and regex patterns.
-- `validate-css.ps1` — Validates Netflix size limits and font-face rules.
-- `validate-mpv.ps1` — Validates Lua 5.4 compilation and shader hooks.
+- `formatters` — EN vs PT-BR parity (keys, sections, `{stream.*}`/`{service.*}` tokens); `json` covers syntax, duplicate keys and 2-space layout.
+- `sel` — 10000/5000/1000 tier hierarchy and duplicate groups (warns on short Tier 1 groups).
+- `css` — css-tree syntax, no proprietary Netflix Sans or `NetflixSans-Icon` in any skin, `netflix.css` size limit and single `@font-face`.
+- `mpv` — Lua 5.4 syntax and GLSL `HOOK`/`BIND`/`DESC` and license headers.
+- `hygiene`, `yaml`, `links` — repository-wide; `external-links` (network) runs only when named, weekly in CI.
 
-Run them with `pwsh -File .\.github\scripts\validate-all.ps1` (or the per-domain script).
+Run `python .github/scripts/validate.py <checks>` (no arguments = every offline check, same as CI on push/PR). On Windows, `pwsh -File .\.github\scripts\validate-all.ps1` forwards to it.

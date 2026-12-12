@@ -1,0 +1,245 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Validate repository",
+      "detail": "Same checks as CI on push/PR, without external URLs (Ctrl+Shift+B)",
+      "type": "shell",
+      "command": "python3",
+      "args": [
+        ".github/scripts/validate.py",
+        "--offline"
+      ],
+      "windows": {
+        "command": "powershell",
+        "args": [
+          "-NoProfile",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-File",
+          ".github/scripts/validate-all.ps1",
+          "--offline"
+        ]
+      },
+      "problemMatcher": [
+        {
+          "owner": "colorfulandconcise",
+          "source": "validate.py",
+          "fileLocation": [
+            "relative",
+            "${workspaceFolder}"
+          ],
+          "pattern": {
+            "regexp": "^(ERROR|WARNING): ([^:]*\\.[A-Za-z0-9]+):(\\d+): (.*)$",
+            "severity": 1,
+            "file": 2,
+            "line": 3,
+            "message": 4
+          }
+        },
+        {
+          "owner": "colorfulandconcise",
+          "source": "validate.py",
+          "fileLocation": [
+            "relative",
+            "${workspaceFolder}"
+          ],
+          "pattern": {
+            "regexp": "^(ERROR|WARNING): ([^:]*\\.[A-Za-z0-9]+): (.*)$",
+            "kind": "file",
+            "severity": 1,
+            "file": 2,
+            "message": 3
+          }
+        }
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "Validate CSS skins",
+      "detail": "css-tree syntax, size limit and @font-face rules",
+      "type": "shell",
+      "command": "python3",
+      "args": [
+        ".github/scripts/validate.py",
+        "css"
+      ],
+      "windows": {
+        "command": "powershell",
+        "args": [
+          "-NoProfile",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-File",
+          ".github/scripts/validate-all.ps1",
+          "css"
+        ]
+      },
+      "problemMatcher": [
+        {
+          "owner": "colorfulandconcise",
+          "source": "validate.py",
+          "fileLocation": [
+            "relative",
+            "${workspaceFolder}"
+          ],
+          "pattern": {
+            "regexp": "^(ERROR|WARNING): ([^:]*\\.[A-Za-z0-9]+):(\\d+): (.*)$",
+            "severity": 1,
+            "file": 2,
+            "line": 3,
+            "message": 4
+          }
+        },
+        {
+          "owner": "colorfulandconcise",
+          "source": "validate.py",
+          "fileLocation": [
+            "relative",
+            "${workspaceFolder}"
+          ],
+          "pattern": {
+            "regexp": "^(ERROR|WARNING): ([^:]*\\.[A-Za-z0-9]+): (.*)$",
+            "kind": "file",
+            "severity": 1,
+            "file": 2,
+            "message": 3
+          }
+        }
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "Validate formatters and SEL",
+      "detail": "JSON, EN/PT-BR parity and PT-BR tiers",
+      "type": "shell",
+      "command": "python3",
+      "args": [
+        ".github/scripts/validate.py",
+        "json",
+        "formatters",
+        "sel"
+      ],
+      "windows": {
+        "command": "powershell",
+        "args": [
+          "-NoProfile",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-File",
+          ".github/scripts/validate-all.ps1",
+          "json",
+          "formatters",
+          "sel"
+        ]
+      },
+      "problemMatcher": [
+        {
+          "owner": "colorfulandconcise",
+          "source": "validate.py",
+          "fileLocation": [
+            "relative",
+            "${workspaceFolder}"
+          ],
+          "pattern": {
+            "regexp": "^(ERROR|WARNING): ([^:]*\\.[A-Za-z0-9]+):(\\d+): (.*)$",
+            "severity": 1,
+            "file": 2,
+            "line": 3,
+            "message": 4
+          }
+        },
+        {
+          "owner": "colorfulandconcise",
+          "source": "validate.py",
+          "fileLocation": [
+            "relative",
+            "${workspaceFolder}"
+          ],
+          "pattern": {
+            "regexp": "^(ERROR|WARNING): ([^:]*\\.[A-Za-z0-9]+): (.*)$",
+            "kind": "file",
+            "severity": 1,
+            "file": 2,
+            "message": 3
+          }
+        }
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "Check external links",
+      "detail": "Every http(s) URL in the Markdown files (network)",
+      "type": "shell",
+      "command": "python3",
+      "args": [
+        ".github/scripts/validate.py",
+        "links"
+      ],
+      "windows": {
+        "command": "powershell",
+        "args": [
+          "-NoProfile",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-File",
+          ".github/scripts/validate-all.ps1",
+          "links"
+        ]
+      },
+      "problemMatcher": [
+        {
+          "owner": "colorfulandconcise",
+          "source": "validate.py",
+          "fileLocation": [
+            "relative",
+            "${workspaceFolder}"
+          ],
+          "pattern": {
+            "regexp": "^(ERROR|WARNING): ([^:]*\\.[A-Za-z0-9]+):(\\d+): (.*)$",
+            "severity": 1,
+            "file": 2,
+            "line": 3,
+            "message": 4
+          }
+        },
+        {
+          "owner": "colorfulandconcise",
+          "source": "validate.py",
+          "fileLocation": [
+            "relative",
+            "${workspaceFolder}"
+          ],
+          "pattern": {
+            "regexp": "^(ERROR|WARNING): ([^:]*\\.[A-Za-z0-9]+): (.*)$",
+            "kind": "file",
+            "severity": 1,
+            "file": 2,
+            "message": 3
+          }
+        }
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    }
+  ]
+}

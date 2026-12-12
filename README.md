@@ -111,7 +111,7 @@ This repository uses a modular agent architecture optimized for free-tier AI mod
   - [`CSS Skins/AGENTS.md`](CSS%20Skins/AGENTS.md)
   - [`mpvconf/AGENTS.md`](mpvconf/AGENTS.md)
 * **`.github/instructions/*.instructions.md`** with `applyTo` — Domain rules inject only for matching files, saving ~50% tokens
-* **`.github/scripts/`** — Validation scripts (`validate-all.ps1`, `validate-formatters.ps1`, etc.)
+* **`.github/scripts/`** — `validate.py`, the validation used by both CI and local runs (`python .github/scripts/validate.py`; `validate-all.ps1` is a Windows wrapper)
 
 See [Domain Routing Guide](.github/instructions/domain-routing.instructions.md) for how to engage expert agents selectively.
 
