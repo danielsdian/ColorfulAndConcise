@@ -210,7 +210,7 @@ https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/SEL/trash-
 
 * **AIOStreams Expression Engine:** Combines `{tools.removeLine}`, optional groups (`{? ?}`), and array modifiers (`::pluck`, `::where`, `::unique`, `::lsort`) to keep stream cards compact across mobile and TV interfaces.
 * **Adaptive Lua Supervisor (`auto-shader-fallback.lua`):** Tracks `frame-drop-count` deltas outside `2.5s` seek/buffering grace windows, detects `≥48fps` streams via `estimated-vf-fps`, and syncs manual shader switches via `shader-baseline-updated` messages so user-selected chains (`Ctrl+Shift+1/2/3`) remain the active fallback baseline.
-* **Automated CI & Changelogs:** Pull Requests and pushes to `main` are automatically validated for JSON syntax, duplicate keys, and YAML structure via `.github/workflows/validate.yml`, while `*_changelog.md` files are maintained automatically by `.github/workflows/update-changelogs.yml`. The changelog workflow supports manual recovery via `workflow_dispatch` with an optional `before_sha` input (the commit immediately before the first missed source change) to include the full missed range.
+* **Automated CI & Changelogs:** Pull Requests and pushes to `main` are automatically validated for JSON syntax, duplicate keys, and YAML structure via `.github/workflows/validate.yml`, while `*_changelog.md` files are maintained automatically by `.github/workflows/update-changelogs.yml`. Each changelog regenerates every entry pending since it was last updated, so pushes that land before the changelog PR is merged are not lost; to recover missed entries, run the workflow manually via `workflow_dispatch`.
 
 ---
 
