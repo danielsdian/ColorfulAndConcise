@@ -4,6 +4,14 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    # Wait a week after a release before proposing it (supply-chain safety).
+    cooldown:
+      default-days: 7
+    # One weekly PR for all action updates instead of one PR per action.
+    groups:
+      github-actions:
+        patterns:
+          - "*"
     commit-message:
       prefix: "ci"
   - package-ecosystem: "pip"
