@@ -22,6 +22,27 @@ Please **do not** report security vulnerabilities through public GitHub issues. 
 - **Resolution:** If accepted, a fix is merged into `main` through a pull request (the branch is protected) and credited if desired. If declined, you will receive a clear explanation of why the behavior is expected or out of scope.
 - **Disclosure and credit:** Once a fix is merged, the vulnerability is disclosed in a GitHub Security Advisory and in the affected component's changelog. Reporters are credited by name (or handle) in the advisory unless they ask to stay anonymous.
 
+## Remediation Thresholds
+
+These thresholds apply to findings from software composition analysis (Dependabot alerts and updates for GitHub Actions and Python tools), static analysis (CodeQL code scanning) and license review:
+
+| Severity | Remediation target |
+| :---- | :---- |
+| Critical or High | Fixed, or documented as not exploitable, within **14 days** |
+| Medium | Within **60 days** |
+| Low or informational | With the next routine update |
+
+- **Before merge:** a pull request must not introduce a dependency or code with a known Medium-or-higher vulnerability or an open Medium-or-higher CodeQL finding. Such a change is fixed before merge or, if the finding does not affect the project, dismissed with a written justification.
+- **Licenses:** new third-party code must use an OSI-approved license compatible with MIT and be recorded in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); anything else is rejected.
+- **Not affected (VEX):** when a reported dependency vulnerability does not affect the project (for example, a CI-only tool path that is never reached), the alert is dismissed as not exploitable with the reason, and the status is published as an OpenVEX statement in the repository's security advisories.
+
+## Secrets and Credentials
+
+- **Storage:** secrets live only in GitHub Actions repository secrets, never in files, commit messages, issues or logs. Secret scanning with push protection blocks accidental commits.
+- **Inventory:** the only project secret is `CHANGELOG_APP_TOKEN`, a fine-grained token limited to this repository with `contents: write` and `pull-requests: write`, used only by `update-changelogs.yml`. Workflows otherwise use the short-lived `GITHUB_TOKEN` with the minimal `permissions` each job declares.
+- **Access:** only the maintainer (see [GOVERNANCE.md](GOVERNANCE.md#access-to-sensitive-resources)) can read or change secrets. Workflows triggered by pull requests from forks never receive secrets.
+- **Rotation:** tokens are created with an expiry of at most one year and rotated before they expire, immediately when a leak is suspected, and whenever someone with access leaves the project. A suspected leak is handled as a security incident under this policy.
+
 ## Security Documentation
 
 The project's threat model, trust boundaries, secure design and countered weaknesses are described in the [Security Assurance Case](ASSURANCE_CASE.md), which also records the latest security review.

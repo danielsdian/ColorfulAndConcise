@@ -27,7 +27,7 @@ No other person or team has write or admin access. Automated accounts act only t
 
 ## Becoming a Maintainer
 
-Contributors who make sustained, high-quality contributions may be invited by the maintainer to become co-maintainers with write access. New maintainers are listed in the table above.
+Contributors who make sustained, high-quality contributions may be invited by the maintainer to become co-maintainers with write access. Before anyone is granted escalated permissions (write, maintain or admin access, access to secrets or to private vulnerability reports), the maintainer reviews their contribution history and conduct in the project and confirms that their GitHub account uses two-factor authentication. Access is granted with the lowest role that fits the work, recorded in [Access to Sensitive Resources](#access-to-sensitive-resources) in the same pull request, and removed when no longer needed. New maintainers are listed in the table above.
 
 ## Access Continuity
 

@@ -49,6 +49,11 @@ def targets() -> tuple[dict[str, str], set[str]]:
     return {**FIXED_TARGETS, **skins}, set(skins)
 
 
+def is_commit_sha(value: str) -> bool:
+    """True for a 7-40 character hexadecimal git commit ID."""
+    return re.fullmatch(r"[0-9a-fA-F]{7,40}", value) is not None
+
+
 def start_commit(md_file: str, after: str, manual_before: str, push_before: str) -> str:
     """First commit (exclusive) of a changelog's pending range."""
     if manual_before:
@@ -102,6 +107,11 @@ def main(argv: list[str] | None = None) -> int:
 
     manual_before = args.before.strip()
     push_before = os.environ.get("PUSH_BEFORE_SHA", "").strip()
+    # The SHAs come from workflow inputs and event data: accept only hex commit
+    # IDs so nothing else (e.g. a value starting with "-") ever reaches git.
+    for name, value in (("--before / MANUAL_BEFORE_SHA", manual_before), ("PUSH_BEFORE_SHA", push_before)):
+        if value and not is_commit_sha(value):
+            parser.error(f"{name} must be a 7-40 character hex commit SHA, got {value!r}")
     all_targets, create_if_missing = targets()
     changed = 0
 
