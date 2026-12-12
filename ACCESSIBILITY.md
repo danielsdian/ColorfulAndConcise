@@ -9,7 +9,8 @@ This document outlines our accessibility goals, what contributors should check b
 We focus on practical usability improvements across visual themes and metadata templates:
 
 - **Readable Contrast & Hierarchy:** Maintaining clear text contrast and visual separation on dark backgrounds in the CSS skins (`CSS Skins/netflix.css`, `CSS Skins/apple-tv.css`) and formatter layouts.
-- **Keyboard & Focus Visibility:** Preserving visible focus outlines and predictable navigation order when moving through tabs, catalogs, and web player controls with a keyboard.
+- **Keyboard & Focus Visibility:** Preserving visible focus outlines and predictable navigation order when moving through tabs, catalogs, and web player controls with a keyboard. Both CSS skins draw a 2px white focus ring on every control reached by keyboard or remote (catalog cards keep their own ring).
+- **Reduced Motion:** When the operating system asks for reduced motion (`prefers-reduced-motion: reduce`), both CSS skins turn off transitions, animations, smooth scrolling, and the hover/focus zoom on cards and player controls.
 - **Scannable Metadata:** Keeping stream titles, resolution tags, audio formats, and language indicators structured in both English and Brazilian Portuguese without overlapping text on smaller screens.
 
 We use WCAG 2.1 Level AA contrast and focus guidelines as an aspirational design target when updating CSS themes, rather than a verified conformance claim.
@@ -66,7 +67,6 @@ Dedicated screen reader software and TV remote/D-pad combinations have not yet u
 
 - **Formatter symbol and icon density:** `Sterzeck_formatter.json` and `Sterzeck_formatter_ptbr.json` use compact icons and visual separators to fit stream metadata onto small screens, which may sound verbose when read aloud by screen readers. *Workaround:* Switch to one of AIOStreams' built-in plain-text formatter presets if concise audio readout is preferred.
 - **Custom CSS layout assumptions:** Each skin is designed for `top-tabs` navigation and its recommended palette and catalog shape (see the README compatibility guide); other navigation layouts or uncommon screen ratios may experience clipped elements. *Workaround:* Remove or disable the custom CSS skin in AIOStreams settings to restore the default interface.
-- **Reduced motion:** The CSS skins do not yet honor `prefers-reduced-motion`, so hover and menu transitions still play when the operating system asks for less motion. *Workaround:* Remove or disable the custom CSS skin in AIOStreams settings.
 - **No formal assistive-technology audit:** Screen readers (such as NVDA, VoiceOver, or TalkBack) have not been systematically tested against the custom CSS overrides.
 
 ## Feedback and improvements

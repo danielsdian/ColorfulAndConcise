@@ -8,7 +8,8 @@
    - Navigation: Top tabs, Top bar: Bar
 
    Sections: theme variables, navigation, home rows and cards, title pages,
-   dialogs, player controls, forms and notifications.
+   dialogs, player controls, forms and notifications, and accessibility
+   (focus ring, reduced motion) at the end.
    ========================================================================== */
 
 /* 01. Theme Variables */
@@ -1610,5 +1611,29 @@ select {
   [data-ui="wide-card-image"],
   [data-ui="episode-image"] {
     border-radius: 0.875rem !important;
+  }
+}
+
+/* Accessibility: a visible keyboard focus ring on every control (cards keep
+   their own focus ring) and less motion when the system asks for it. */
+:is(a, button, summary, [role="button"], [role="tab"], [role="menuitem"], [role="option"], [role="slider"], [tabindex]:not([tabindex="-1"])):focus-visible:not(:is([data-ui="poster-card"], [data-ui="wide-card"]) *) {
+  outline: 2px solid #ffffff !important;
+  outline-offset: 2px !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  :is([data-ui="poster-card"], [data-ui="wide-card"]):is(:hover, :focus-visible) :is([data-ui="poster-card-image"], [data-ui="wide-card-image"]),
+  :is([data-ui="player-button"], [data-ui="player-middle-button"]):is(:hover, :focus-visible),
+  [data-ui="seek-bar"]:is(:hover, :focus-visible) [data-ui="seek-bar-thumb"] {
+    transform: none !important;
   }
 }
