@@ -1,3 +1,8 @@
+## 1.0.11
+
+- Fold duplicate rules into their sections and drop dead values.
+- Add a visible focus ring and honor reduced motion in both skins.
+
 ## 1.0.10
 
 - Keep title backdrop and trailer in card.
