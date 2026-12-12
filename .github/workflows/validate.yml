@@ -5,6 +5,10 @@ on:
     branches: [main]
   push:
     branches: [main]
+  schedule:
+    # Weekly external link check: Mondays 09:00 UTC (06:00 America/Sao_Paulo).
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -12,6 +16,8 @@ permissions:
 jobs:
   validate:
     name: Validate JSON & YAML
+    # Scheduled runs only re-check external links (job below).
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -228,79 +234,17 @@ jobs:
             echo "OK: $file"
           done
 
-      - name: Validate Markdown links
-        run: |
-          python3 - <<'EOF'
-          import concurrent.futures
-          import pathlib
-          import re
-          import sys
-          import urllib.error
-          import urllib.parse
-          import urllib.request
+      - name: Validate local Markdown links
+        run: python3 .github/scripts/check_markdown_links.py --local
 
-          md_files = sorted(
-              p for p in pathlib.Path(".").rglob("*.md")
-              if ".git" not in p.parts
-          )
+  external-links:
+    name: Check external Markdown links
+    # Network-dependent, so kept off push/PR to avoid flaky failures.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
 
-          link_re = re.compile(r"\[([^\[\]]*(?:\[[^\[\]]*\][^\[\]]*)*)\]\(([^)]+)\)")
-          url_re = re.compile(r"https?://[^\s<>)\"']+")
-          fence_re = re.compile(r"```[\s\S]*?```|`[^`\n]*`")
-
-          external_urls = set()
-          errors = 0
-
-          for md_path in md_files:
-              text = fence_re.sub("", md_path.read_text(encoding="utf-8"))
-
-              for match in link_re.finditer(text):
-                  raw = match.group(2).strip()
-                  target = re.sub(r"""\s+["'].*$""", "", raw).strip("<>")
-                  if not target or target.startswith(("mailto:", "#")):
-                      continue
-                  if target.startswith(("http://", "https://")):
-                      external_urls.add(target)
-                      continue
-                  file_part = target.split("#", 1)[0]
-                  if not file_part:
-                      continue
-                  decoded = urllib.parse.unquote(file_part)
-                  resolved = (md_path.parent / decoded).resolve()
-                  if not resolved.exists():
-                      print(f"ERROR in {md_path}: broken local link '{target}'", file=sys.stderr)
-                      errors += 1
-
-              for match in url_re.finditer(text):
-                  external_urls.add(match.group(0).rstrip(".,;:"))
-
-          def check_url(url):
-              req = urllib.request.Request(
-                  url,
-                  headers={
-                      "User-Agent": "Mozilla/5.0 (compatible; LinkChecker/1.0)",
-                      "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-                  },
-              )
-              try:
-                  with urllib.request.urlopen(req, timeout=15) as resp:
-                      return url, resp.status, None
-              except urllib.error.HTTPError as exc:
-                  if exc.code in (200, 206, 401, 403, 429):
-                      return url, exc.code, None
-                  return url, exc.code, str(exc)
-              except Exception as exc:
-                  return url, None, str(exc)
-
-          with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
-              for url, status, err in pool.map(check_url, sorted(external_urls)):
-                  if err:
-                      print(f"ERROR checking {url}: {err}", file=sys.stderr)
-                      errors += 1
-                  else:
-                      print(f"OK ({status}): {url}")
-
-          if errors:
-              sys.exit(1)
-          print(f"OK: Verified local and {len(external_urls)} external links across {len(md_files)} Markdown files.")
-          EOF
+      - name: Validate external Markdown links
+        run: python3 .github/scripts/check_markdown_links.py --external

@@ -28,8 +28,8 @@ Write-Host "`n--- SEL ---" -ForegroundColor Yellow
 
 # Validate CSS
 Write-Host "`n--- CSS ---" -ForegroundColor Yellow
-& .\.github\scripts\validate-css.ps1 -Path "CSS Skins\netflix.css"
-& .\.github\scripts\validate-css.ps1 -Path "CSS Skins\apple-tv.css"
+# Every top-level .css in CSS Skins\ is an active skin (no per-skin list).
+Get-ChildItem "CSS Skins\*.css" | ForEach-Object { & .\.github\scripts\validate-css.ps1 -Path $_.FullName }
 
 # Validate mpv
 Write-Host "`n--- mpv ---" -ForegroundColor Yellow
