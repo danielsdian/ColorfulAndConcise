@@ -9,3 +9,5 @@ These rules apply to all files in this directory.
 - Ensure valid UTF-8 JSON with 2-space indentation and zero duplicate keys (enforced by `.github/workflows/validate.yml`).
 - Consult <https://aiostreams.org/reference/custom-formatter/> for detailed syntax documentation and examples of expression usage.
 - When modifying tags, preserve the exact syntax structure to maintain compatibility with AIOStreams parsing engine.
+- Each formatter file must stay under 16 KiB (AIOStreams Community shows a blank preview and disables Install above that) and each template under 15000 characters; `python .github/scripts/validate.py formatters` enforces both.
+- When you change what a formatter shows, add or update a case in `.github/scripts/formatter-cases.json` and run `python .github/scripts/validate.py render`, which renders both files with upstream AIOStreams' own engine (latest `main`). A case gives stream fields and, per variant (`en`, `ptbr` or `all`), whole `lines` the description must contain and `absent` text that must not appear.

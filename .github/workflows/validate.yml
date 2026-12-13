@@ -6,7 +6,8 @@ on:
   push:
     branches: [main]
   schedule:
-    # Weekly external link check: Mondays 09:00 UTC (06:00 America/Sao_Paulo).
+    # Weekly external link check and formatter render: Mondays 09:00 UTC
+    # (06:00 America/Sao_Paulo).
     - cron: "0 9 * * 1"
   workflow_dispatch:
 
@@ -99,6 +100,20 @@ jobs:
         uses: DavidAnson/markdownlint-cli2-action@3ce8f712b5d8f31acd8e201be6d97e3d2bb23eb7  # v25.1.0
         with:
           globs: "**/*.md"
+
+  render:
+    name: Render formatters with upstream engine
+    # Fetches AIOStreams' latest main, so it is its own job (not a required
+    # check): an upstream change shows up here without blocking merges.
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Render formatters and check expectations
+        run: python3 .github/scripts/validate.py render
 
   external-links:
     name: Check external Markdown links
