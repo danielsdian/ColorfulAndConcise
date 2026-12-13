@@ -1,0 +1,62 @@
+{
+  "quickFilters": [
+    {
+      "name": "🇧🇷 Tier 1",
+      "query": "/^PT-BR Tier 1$/",
+      "fields": [
+        "rseMatched"
+      ]
+    },
+    {
+      "name": "🇧🇷 Multi",
+      "query": "/^PT-BR Multi-Lang Groups$/",
+      "fields": [
+        "rseMatched"
+      ]
+    },
+    {
+      "name": "🗣️ Áudio PT",
+      "query": "/^portuguese|dublado|nacional|pt-?br/",
+      "fields": [
+        "languages",
+        "filename",
+        "folderName"
+      ]
+    },
+    {
+      "name": "⚡ Em cache",
+      "query": "/⚡/",
+      "fields": [
+        "name"
+      ]
+    },
+    {
+      "name": "📀 4K",
+      "query": "/2160p/",
+      "fields": [
+        "resolution"
+      ]
+    },
+    {
+      "name": "🔷 DV/HDR",
+      "query": "/^(dv|hdr|hlg)/",
+      "fields": [
+        "visualTags"
+      ]
+    },
+    {
+      "name": "💎 Remux",
+      "query": "/remux/",
+      "fields": [
+        "quality"
+      ]
+    },
+    {
+      "name": "🔊 Atmos",
+      "query": "/atmos/",
+      "fields": [
+        "audioTags"
+      ]
+    }
+  ]
+}

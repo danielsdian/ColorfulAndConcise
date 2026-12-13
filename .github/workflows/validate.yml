@@ -64,6 +64,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: python .github/scripts/validate.py sel
 
+      - name: Validate quick filter packs
+        if: ${{ !cancelled() }}
+        run: python .github/scripts/validate.py quickfilters
+
       - name: Validate GitHub YAML files
         if: ${{ !cancelled() }}
         run: python .github/scripts/validate.py yaml

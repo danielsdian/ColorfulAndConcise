@@ -1,6 +1,6 @@
 # Support
 
-- **Setup questions and show-and-tell:** ask in [GitHub Discussions](https://github.com/danielsdian/ColorfulAndConcise/discussions). Include your AIOStreams version, the file you are using (formatter, SEL, skin or `mpv` profile) and a screenshot when something looks wrong.
+- **Setup questions and show-and-tell:** ask in [GitHub Discussions](https://github.com/danielsdian/ColorfulAndConcise/discussions). Include your AIOStreams version, the file you are using (formatter, SEL, quick filter pack, skin or `mpv` profile) and a screenshot when something looks wrong.
 - **Bugs and visual glitches:** open a [Bug Report](https://github.com/danielsdian/ColorfulAndConcise/issues/new?template=bug_report.yml) with sample release names, logs or screenshots.
 - **New features and PT-BR release groups:** use the [Feature or Release Group Request](https://github.com/danielsdian/ColorfulAndConcise/issues/new?template=feature_request.yml) template.
 - **Security issues:** follow [SECURITY.md](SECURITY.md) and do not open a public issue.

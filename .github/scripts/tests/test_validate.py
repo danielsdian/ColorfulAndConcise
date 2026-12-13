@@ -224,3 +224,35 @@ def test_dco_flags_only_unsigned_commits(repo, monkeypatch):
     assert run(validate.check_dco).errors == 0
     _git(repo, "commit", "-q", "--allow-empty", "-m", "unsigned")
     assert run(validate.check_dco).errors == 1
+
+
+# --- quick filters ----------------------------------------------------------
+
+def pack(*filters):
+    return json.dumps({"quickFilters": list(filters)}, ensure_ascii=False, indent=2) + "\n"
+
+
+def test_quickfilters_accepts_valid_pack_naming_real_sel_tiers(repo):
+    write(repo, "SEL/trash-guides-ptbr.json", json.dumps([{"score": 10000, "expression": "/*#Me*/ /*Tier A*/ x"}], indent=2) + "\n")
+    write(repo, "QuickFilters/p.json", pack(
+        {"name": "A", "query": "/^Tier A$/", "fields": ["rseMatched"]},
+        {"name": "4K", "query": "/2160p/", "fields": ["resolution"]},
+        {"name": "Words", "query": "remux atmos"},
+    ))
+    assert run(validate.check_quickfilters).errors == 0
+
+
+def test_quickfilters_rejects_unknown_fields_bad_regex_missing_query_and_unknown_sel_name(repo):
+    write(repo, "SEL/trash-guides-ptbr.json", json.dumps([{"score": 10000, "expression": "/*Tier A*/ x"}], indent=2) + "\n")
+    write(repo, "QuickFilters/p.json", pack(
+        {"name": "Bad field", "query": "x", "fields": ["nope"]},
+        {"name": "Bad regex", "query": "/(/"},
+        {"name": "No query"},
+        {"name": "Ghost tier", "query": "/^Tier B$/", "fields": ["rseMatched"]},
+    ))
+    assert run(validate.check_quickfilters).errors == 4
+
+
+def test_quickfilters_rejects_wrong_shape(repo):
+    write(repo, "QuickFilters/p.json", json.dumps([{"name": "A", "query": "a"}], indent=2) + "\n")
+    assert run(validate.check_quickfilters).errors == 1

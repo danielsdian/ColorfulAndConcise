@@ -285,6 +285,66 @@ def check_sel(r: Reporter, args) -> None:
             )
 
 
+# Fields a quick filter may name, as the AIOStreams web app lists them
+# (packages/web/src/lib/versions.ts VERSION_FIELDS upstream).
+QUICK_FILTER_FIELDS = {
+    "name", "description", "filename", "folderName", "resolution", "quality", "encode",
+    "visualTags", "audioTags", "audioChannels", "languages", "editions", "releaseGroup",
+    "indexer", "addon", "service", "seMatched", "rseMatched", "regexMatched",
+    "rankedRegexMatched", "seadex",
+}
+
+
+def check_quickfilters(r: Reporter, args) -> None:
+    """QuickFilters/*.json: pack shape, known fields, valid regexes, SEL names that exist."""
+    packs = sorted((ROOT / "QuickFilters").glob("*.json"))
+    if not packs:
+        return
+    sel_path = ROOT / "SEL/trash-guides-ptbr.json"
+    try:
+        sel_names = {
+            name.strip()
+            for item in load_json_strict(read_text(sel_path))
+            for name in re.findall(r"/\*\s*([^#*][^*]*?)\s*\*/", item.get("expression", ""))
+        }
+    except Exception:  # noqa: BLE001
+        sel_names = set()
+    before = r.errors
+    for path in packs:
+        try:
+            data = load_json_strict(read_text(path))
+        except Exception as exc:  # noqa: BLE001
+            r.error(f"cannot load quick filter pack: {exc}", path)
+            continue
+        filters = data.get("quickFilters") if isinstance(data, dict) else None
+        if not isinstance(filters, list) or not filters:
+            r.error('pack must be {"quickFilters": [ ... ]} with at least one filter', path)
+            continue
+        names = [f.get("name") for f in filters if isinstance(f, dict)]
+        for dupe in sorted(n for n, c in collections.Counter(names).items() if n and c > 1):
+            r.error(f"duplicate quick filter name: {dupe}", path)
+        for idx, item in enumerate(filters):
+            if not isinstance(item, dict) or not item.get("name") or not item.get("query"):
+                r.error(f"filter {idx} needs a name and a query", path)
+                continue
+            label, query = item["name"], item["query"]
+            unknown = sorted(set(item.get("fields", [])) - QUICK_FILTER_FIELDS)
+            if unknown:
+                r.error(f"{label}: unknown fields {unknown}", path)
+            m = re.fullmatch(r"/(.*)/([a-z]*)", query, re.S)
+            if m:
+                try:
+                    re.compile(m.group(1))
+                except re.error as exc:
+                    r.error(f"{label}: invalid regex {query}: {exc}", path)
+            if {"seMatched", "rseMatched"} & set(item.get("fields", [])) and m:
+                anchored = re.fullmatch(r"\^(.+)\$", m.group(1))
+                if anchored and sel_names and anchored.group(1) not in sel_names:
+                    r.error(f"{label}: no SEL expression is named {anchored.group(1)!r}", path)
+    if r.errors == before:
+        r.ok(f"Quick filter packs ({len(packs)} file(s))")
+
+
 def check_yaml(r: Reporter, args) -> None:
     """Every tracked YAML file parses (workflows, issue templates, configs)."""
     try:
@@ -562,6 +622,7 @@ CHECKS: dict[str, Callable[[Reporter, argparse.Namespace], None]] = {
     "json": check_json,
     "formatters": check_formatters,
     "sel": check_sel,
+    "quickfilters": check_quickfilters,
     "yaml": check_yaml,
     "css": check_css,
     "mpv": check_mpv,
