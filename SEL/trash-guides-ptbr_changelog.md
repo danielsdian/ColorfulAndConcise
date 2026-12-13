@@ -1,3 +1,7 @@
+## 1.1.0
+
+- Confirmed PT-BR audio track SEL tier; formatters list original and preferred language audio, skip commentary (#58).
+
 ## 1.0.0
 
 - Lançamento inicial da lista de ranking de release groups PT-BR na AIOStreams Community.

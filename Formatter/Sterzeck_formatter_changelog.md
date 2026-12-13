@@ -1,3 +1,7 @@
+## 1.3.0
+
+- Confirmed PT-BR audio track SEL tier; formatters list original and preferred language audio, skip commentary (#58).
+
 ## 1.2.0
 
 - Use AIOStreams' new formatter fields and quick filter packs; fix the Netflix synopsis selector (#53).
