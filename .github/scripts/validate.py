@@ -66,11 +66,11 @@ RENDER_CASES = SCRIPTS / "formatter-cases.json"
 # Extensions treated as text for the hygiene check (UTF-8, LF, final newline).
 TEXT_EXTS = {
     ".json", ".css", ".lua", ".conf", ".glsl", ".md", ".yml", ".yaml",
-    ".py", ".js", ".ps1", ".txt",
+    ".py", ".js", ".mjs", ".ps1", ".txt",
 }
 # Trailing whitespace is not allowed in these (Markdown uses it for line
 # breaks; GLSL shaders are third-party and kept byte-for-byte).
-NO_TRAILING_WS_EXTS = {".json", ".css", ".lua", ".conf", ".yml", ".yaml", ".py", ".js", ".ps1"}
+NO_TRAILING_WS_EXTS = {".json", ".css", ".lua", ".conf", ".yml", ".yaml", ".py", ".js", ".mjs", ".ps1"}
 
 
 class Reporter:
