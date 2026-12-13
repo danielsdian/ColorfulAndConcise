@@ -28,6 +28,7 @@ FIXED_TARGETS = {
     "Formatter/Sterzeck_formatter.json": "Formatter/Sterzeck_formatter_changelog.md",
     "Formatter/Sterzeck_formatter_ptbr.json": "Formatter/Sterzeck_formatter_ptbr_changelog.md",
     "SEL/trash-guides-ptbr.json": "SEL/trash-guides-ptbr_changelog.md",
+    "QuickFilters/quick-filters-ptbr.json": "QuickFilters/quick-filters-ptbr_changelog.md",
 }
 
 

@@ -20,6 +20,7 @@ Read the domain `AGENTS.md` for the area you are editing:
 | ------ | ----- | ------------ |
 | **Formatters** | `Formatter/**/*.json` | Read [`Formatter/AGENTS.md`](../../Formatter/AGENTS.md) |
 | **SEL** | `SEL/**/*.json` | Read [`SEL/AGENTS.md`](../../SEL/AGENTS.md) |
+| **Quick Filters** | `QuickFilters/**/*.json` | Read [`QuickFilters/AGENTS.md`](../../QuickFilters/AGENTS.md) |
 | **CSS Skins** | `CSS Skins/**/*.css` | Read [`CSS Skins/AGENTS.md`](../../CSS%20Skins/AGENTS.md) |
 | **mpvconf** | `mpvconf/**` | Read [`mpvconf/AGENTS.md`](../../mpvconf/AGENTS.md) |
 | **Workflows** | `.github/workflows/*.yml` | Read `.github/instructions/workflows.instructions.md` |

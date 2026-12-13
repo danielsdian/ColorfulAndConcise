@@ -12,6 +12,7 @@ Describe the changes introduced in this Pull Request and link any related issue 
 
 - [ ] `Formatter/Sterzeck_formatter.json` / `Formatter/Sterzeck_formatter_ptbr.json`
 - [ ] `SEL/trash-guides-ptbr.json`
+- [ ] `QuickFilters/quick-filters-ptbr.json`
 - [ ] `CSS Skins/netflix.css`
 - [ ] `CSS Skins/apple-tv.css`
 - [ ] `mpvconf/`
