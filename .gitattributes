@@ -20,7 +20,7 @@
 *_changelog.md linguist-generated=true
 mpvconf/**/*.glsl linguist-vendored=true
 
-# Linguist skips files under .github/ by default; count the validation and
-# changelog scripts so CodeQL default setup detects Python and scans them.
-.github/scripts/*.py linguist-detectable=true linguist-documentation=false
-.github/scripts/tests/*.py linguist-detectable=true linguist-documentation=false
+# Linguist treats everything under .github/ as vendored and skips it; un-vendor
+# the validation and changelog scripts so CodeQL default setup detects Python.
+.github/scripts/*.py linguist-vendored=false linguist-detectable=true linguist-documentation=false
+.github/scripts/tests/*.py linguist-vendored=false linguist-detectable=true linguist-documentation=false
