@@ -193,7 +193,27 @@ When a new skin is added, extend this table with its palette, catalog shape, and
 
 3. Ensure `Stream Expression Score` is enabled in your **Sorting** criteria, then save your configuration.
 
-### 5. mpv Configuration (AIOStreams Desktop)
+### 5. Recommended Profiles (with Tamtaro's Complete SEL Setup)
+
+The PT-BR SEL is meant to sit on top of a general-purpose ranking such as [Tamtaro's Complete SEL Setup](https://github.com/Tam-Taro/SEL-Filtering-and-Sorting), not to replace it.
+
+* **Stacking:** import Tamtaro's template first, then add the PT-BR SEL URL from step 4 to **Synced URLs → Ranked Stream Expressions**. After re-importing or updating the template, check that the URL is still there. AIOStreams adds up the scores of every ranked expression a stream matches.
+* **Score scale:** the English ranked expressions Tamtaro's template syncs ([Vidhin05/Releases-Regex](https://github.com/Vidhin05/Releases-Regex)) score up to about 2000 per match (negative for unwanted releases), while the PT-BR group tiers here score 10000 / 5000 / 1000. With `Stream Expression Score` in the sort, a listed PT-BR group therefore outranks any English-tier release. That is the point in a PT-BR-first profile; in an English-first profile, keep `Language` above `Stream Expression Score` or leave the PT-BR SEL out.
+* **Media info:** `PT-BR Audio Track`, and the track half of `PT-BR Dual Audio`, only fire when AIOStreams has probed the file's tracks (ffprobe). Without probing, Dual Audio and Dub Only still work from the languages parsed from the file name.
+* **One base, several people:** if you keep a base config with per-person child profiles, put services, Tamtaro's template and the PT-BR SEL in the base, and each person's languages, sort order and formatter in their profile.
+
+| | English first, PT-BR fallback | PT-BR first |
+| :---- | :---- | :---- |
+| **Preferred languages** | `English`, then `Portuguese (Brazil)` | `Portuguese (Brazil)`, `Portuguese`, `Dual Audio`, `Multi`, then `Original` / `English` with subtitles |
+| **Sort (top to bottom)** | `SeaDex` → `Resolution` → `Quality` → `Library` → `Encode` → `Stream Type` | `Language` → `Subtitle` → `Stream Expression Score` → `Stream Type` → `Resolution` → `Quality` |
+| **Stream type order** | Usenet → Debrid → P2P → HTTP → Live | Usenet → Debrid → P2P → HTTP → Live |
+| **Formatter** | `Sterzeck_formatter.json` | `Sterzeck_formatter_ptbr.json` |
+| **Quick filters** | optional | `quick-filters-ptbr.json` (`👥 Dual Áudio`, `🎙️ Só Dublado`, `🟠 Globoplay`, …) |
+| **What the PT-BR SEL does here** | labels releases (`rseMatched`) and feeds the quick filters; the sort ignores its score | ranks Tier 1 groups, then dual audio (+2000) over dub only (+500), Globoplay originals (+1000) |
+
+Both formatters list the original-language audio first and then your preferred languages, so the same release reads `🎧 EN TrueHD Atmos 7.1 • PT-BR DD 5.1` in either profile; `.github/scripts/formatter-cases.json` checks both language setups.
+
+### 6. mpv Configuration (AIOStreams Desktop)
 
 1. Copy the files from `mpvconf/alienware/` (including `mpv.conf`, `input.conf`, `scripts/`, and `shaders/`) or `mpvconf/lenovo/` (including `mpv.conf`, `input.conf`, and `shaders/`) into your **AIOStreams Desktop** `mpv` configuration directory.
 2. In **AIOStreams Desktop Settings**, keep built-in **Super Resolution** and **Anime upscaling** disabled so they do not conflict with the custom GLSL shader chain.

@@ -353,6 +353,183 @@
           ]
         }
       }
+    },
+    {
+      "label": "English-first profile: original English, PT-BR fallback, other dubs hidden",
+      "fields": {
+        "metadata": {
+          "originalLanguage": "English"
+        },
+        "user": {
+          "languages": [
+            "English",
+            "Portuguese (Brazil)"
+          ]
+        },
+        "stream": {
+          "audioTracks": [
+            {
+              "lang": "English",
+              "tags": [
+                "TrueHD",
+                "Atmos"
+              ],
+              "channels": "7.1"
+            },
+            {
+              "lang": "Portuguese (Brazil)",
+              "tags": [
+                "DD"
+              ],
+              "channels": "5.1"
+            },
+            {
+              "lang": "Spanish",
+              "tags": [
+                "DD"
+              ],
+              "channels": "5.1"
+            },
+            {
+              "lang": "English",
+              "tags": [
+                "AAC"
+              ],
+              "channels": "2.0",
+              "commentary": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "all": {
+          "lines": [
+            "🎧 EN TrueHD Atmos 7.1 • PT-BR DD 5.1"
+          ],
+          "absent": [
+            "ES DD",
+            "AAC 2.0"
+          ]
+        }
+      }
+    },
+    {
+      "label": "English-first profile on anime: original Japanese first, then English and PT-BR",
+      "fields": {
+        "metadata": {
+          "originalLanguage": "Japanese"
+        },
+        "user": {
+          "languages": [
+            "English",
+            "Portuguese (Brazil)"
+          ]
+        },
+        "stream": {
+          "audioTracks": [
+            {
+              "lang": "Japanese",
+              "tags": [
+                "FLAC"
+              ],
+              "channels": "2.0"
+            },
+            {
+              "lang": "English",
+              "tags": [
+                "AAC"
+              ],
+              "channels": "2.0"
+            },
+            {
+              "lang": "Portuguese (Brazil)",
+              "tags": [
+                "AAC"
+              ],
+              "channels": "2.0"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "all": {
+          "lines": [
+            "🎧 JA FLAC 2.0 • EN AAC 2.0 • PT-BR AAC 2.0"
+          ]
+        }
+      }
+    },
+    {
+      "label": "PT-BR-first profile: dual audio release lists the original, then PT-BR",
+      "fields": {
+        "metadata": {
+          "originalLanguage": "English"
+        },
+        "user": {
+          "languages": [
+            "Portuguese (Brazil)",
+            "Portuguese"
+          ]
+        },
+        "stream": {
+          "audioTracks": [
+            {
+              "lang": "Portuguese (Brazil)",
+              "tags": [
+                "DD+"
+              ],
+              "channels": "5.1"
+            },
+            {
+              "lang": "English",
+              "tags": [
+                "DD+",
+                "Atmos"
+              ],
+              "channels": "5.1"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "all": {
+          "lines": [
+            "🎧 EN DD+ Atmos 5.1 • PT-BR DD+ 5.1"
+          ]
+        }
+      }
+    },
+    {
+      "label": "PT-BR-first profile: national title with only the Brazilian track",
+      "fields": {
+        "metadata": {
+          "originalLanguage": "Portuguese"
+        },
+        "user": {
+          "languages": [
+            "Portuguese (Brazil)",
+            "Portuguese"
+          ]
+        },
+        "stream": {
+          "audioTracks": [
+            {
+              "lang": "Portuguese (Brazil)",
+              "tags": [
+                "AAC"
+              ],
+              "channels": "5.1"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "all": {
+          "lines": [
+            "🎧 PT-BR AAC 5.1"
+          ]
+        }
+      }
     }
   ]
 }
