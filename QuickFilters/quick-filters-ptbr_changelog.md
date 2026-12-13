@@ -1,3 +1,7 @@
+## 1.2.0
+
+- PT-BR dual audio over dub only, Globoplay originals, matching quick filters (#63).
+
 ## 1.1.0
 
 - Confirmed PT-BR audio track SEL tier; formatters list original and preferred language audio, skip commentary (#58).
