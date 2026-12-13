@@ -95,6 +95,12 @@ def test_sel_accepts_a_track_tier_after_the_group_tiers(repo):
     assert run(validate.check_sel).errors == 0
 
 
+def test_sel_accepts_a_keyword_tier(repo):
+    keyword = {"score": 1000, "expression": "/*#Sterzeck*/ /*Globoplay Original*/ keyword(streams, 'filename,folderName', 'GLBO')"}
+    write(repo, "SEL/trash-guides-ptbr.json", with_tracks(TRACK, keyword))
+    assert run(validate.check_sel).errors == 0
+
+
 def test_sel_track_tier_strings_are_not_groups(repo):
     # 'lang=Portuguese' is not a release group, so it never counts as a duplicate.
     write(repo, "SEL/trash-guides-ptbr.json", with_tracks(TRACK, dict(TRACK, expression=TRACK["expression"].replace("Audio", "Other"))))

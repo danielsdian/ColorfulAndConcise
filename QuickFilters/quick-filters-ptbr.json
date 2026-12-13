@@ -31,8 +31,36 @@
       ]
     },
     {
+      "name": "👥 Dual Áudio",
+      "query": "/^PT-BR Dual Audio$/",
+      "fields": [
+        "rseMatched"
+      ]
+    },
+    {
+      "name": "🎙️ Só Dublado",
+      "query": "/^PT-BR Dub Only$/",
+      "fields": [
+        "rseMatched"
+      ]
+    },
+    {
+      "name": "🟠 Globoplay",
+      "query": "/^Globoplay Original$/",
+      "fields": [
+        "rseMatched"
+      ]
+    },
+    {
       "name": "⚡ Em cache",
       "query": "/⚡/",
+      "fields": [
+        "name"
+      ]
+    },
+    {
+      "name": "📰 Usenet",
+      "query": "/📰/",
       "fields": [
         "name"
       ]

@@ -14,5 +14,17 @@
   {
     "expression": "/*#Sterzeck*/ /*PT-BR Audio Track*/ audioTrack(streams, 'lang=Portuguese|Portuguese (Brazil)', '!commentary', '!visualImpaired', '!title~commentary|comentário|comentario|audiodescrição|audiodescricao|audio description')",
     "score": 3000
+  },
+  {
+    "expression": "/*#Sterzeck*/ /*PT-BR Dual Audio*/ merge(language(language(streams, 'Portuguese', 'Portuguese (Brazil)'), 'Original', 'Dual Audio', 'Multi'), audioTrack(audioTrack(streams, 'lang=Portuguese|Portuguese (Brazil)', '!commentary', '!visualImpaired', '!title~commentary|comentário|comentario|audiodescrição|audiodescricao|audio description'), 'original', '!commentary', '!visualImpaired'))",
+    "score": 2000
+  },
+  {
+    "expression": "/*#Sterzeck*/ /*PT-BR Dub Only*/ originalLanguage == 'Portuguese' or originalLanguage == 'Portuguese (Brazil)' or originalLanguage == 'Portuguese (Portugal)' ? [] : negate(merge(language(language(streams, 'Portuguese', 'Portuguese (Brazil)'), 'Original', 'Dual Audio', 'Multi'), audioTrack(audioTrack(streams, 'lang=Portuguese|Portuguese (Brazil)', '!commentary', '!visualImpaired', '!title~commentary|comentário|comentario|audiodescrição|audiodescricao|audio description'), 'original', '!commentary', '!visualImpaired')), merge(language(streams, 'Portuguese', 'Portuguese (Brazil)', 'Dubbed'), audioTrack(streams, 'lang=Portuguese|Portuguese (Brazil)', '!commentary', '!visualImpaired', '!title~commentary|comentário|comentario|audiodescrição|audiodescricao|audio description')))",
+    "score": 500
+  },
+  {
+    "expression": "/*#Sterzeck*/ /*Globoplay Original*/ keyword(streams, 'filename,folderName', 'GLBO', 'Globoplay')",
+    "score": 1000
   }
 ]
