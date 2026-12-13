@@ -9,11 +9,14 @@ Usage (from anywhere inside the repository):
     python .github/scripts/validate.py                  # same as CI on push/PR
     python .github/scripts/validate.py formatters sel   # only these checks
     python .github/scripts/validate.py external-links   # same as the weekly CI job
+    python .github/scripts/validate.py render           # formatters rendered by upstream's engine
     python .github/scripts/validate.py dco              # DCO sign-off since origin/main
     python .github/scripts/validate.py --list           # list the checks
 
-The default run is every offline check. `external-links` needs the network,
-so it only runs when named (CI runs it weekly and on workflow_dispatch).
+The default run is every offline check. `external-links` and `render` need
+the network, so they only run when named (CI runs each in its own job).
+`render` fetches AIOStreams' latest `main` (or uses `AIOSTREAMS_SRC`), bundles
+its formatter engine with esbuild and checks `formatter-cases.json`.
 `dco` compares HEAD with a base branch (`DCO_BASE`, default `origin/main`), so
 it also runs only when named (CI runs it on every pull request).
 
@@ -51,15 +54,27 @@ TIER_SCORES = [10000, 5000, 1000]
 # add to a group tier's score (a Tier 1 release with a PT-BR track gets 13000).
 TRACK_TIER_FUNCTIONS = ("audioTrack(", "subtitleTrack(")
 TRACK_TIER_MAX = 5000
+# AIOStreams Community: a formatter file over 16 KiB gets a blank preview and a
+# disabled Install button; AIOStreams' default limit per template is 15000 chars.
+FORMATTER_FILE_LIMIT = 16 * 1024
+FORMATTER_TEMPLATE_LIMIT = 15000
+FORMATTERS = ["Formatter/Sterzeck_formatter.json", "Formatter/Sterzeck_formatter_ptbr.json"]
+# The render check bundles upstream's formatter engine with esbuild.
+ESBUILD_VERSION = "0.28.2"
+AIOSTREAMS_REPO = "https://github.com/Viren070/AIOStreams.git"
+ENGINE_ENTRY = "packages/core/src/formatters/engine/index.ts"
+# Only these upstream paths are checked out (the engine and what it imports).
+ENGINE_PATHS = ["packages/core/src/formatters/engine/", "packages/core/src/formatters/utils.ts", "packages/core/src/utils/"]
+RENDER_CASES = SCRIPTS / "formatter-cases.json"
 
 # Extensions treated as text for the hygiene check (UTF-8, LF, final newline).
 TEXT_EXTS = {
     ".json", ".css", ".lua", ".conf", ".glsl", ".md", ".yml", ".yaml",
-    ".py", ".js", ".ps1", ".txt",
+    ".py", ".js", ".mjs", ".ps1", ".txt",
 }
 # Trailing whitespace is not allowed in these (Markdown uses it for line
 # breaks; GLSL shaders are third-party and kept byte-for-byte).
-NO_TRAILING_WS_EXTS = {".json", ".css", ".lua", ".conf", ".yml", ".yaml", ".py", ".js", ".ps1"}
+NO_TRAILING_WS_EXTS = {".json", ".css", ".lua", ".conf", ".yml", ".yaml", ".py", ".js", ".mjs", ".ps1"}
 
 
 class Reporter:
@@ -209,9 +224,9 @@ def check_json(r: Reporter, args) -> None:
 
 
 def check_formatters(r: Reporter, args) -> None:
-    """EN vs PT-BR formatter parity: keys, section count, stream/service tokens."""
-    en_path = ROOT / "Formatter/Sterzeck_formatter.json"
-    pt_path = ROOT / "Formatter/Sterzeck_formatter_ptbr.json"
+    """EN vs PT-BR formatter parity (keys, sections, tokens) and Community size budget."""
+    en_path = ROOT / FORMATTERS[0]
+    pt_path = ROOT / FORMATTERS[1]
     before = r.errors
     try:
         en = load_json_strict(read_text(en_path))
@@ -219,6 +234,20 @@ def check_formatters(r: Reporter, args) -> None:
     except Exception as exc:  # noqa: BLE001
         r.error(f"cannot load formatters: {exc}")
         return
+
+    for path, data in ((en_path, en), (pt_path, pt)):
+        size = len(path.read_bytes())
+        if size >= FORMATTER_FILE_LIMIT:
+            r.error(
+                f"{size} bytes: AIOStreams Community needs a formatter under {FORMATTER_FILE_LIMIT} bytes "
+                "(larger ones get a blank preview and a disabled Install button)", path,
+            )
+        for key, value in data.items():
+            if isinstance(value, str) and len(value) > FORMATTER_TEMPLATE_LIMIT:
+                r.error(
+                    f"template '{key}' has {len(value)} characters, over AIOStreams' default "
+                    f"limit of {FORMATTER_TEMPLATE_LIMIT}", path,
+                )
 
     if set(en) != set(pt):
         r.error(f"Formatter keys differ: EN={sorted(en)} PT-BR={sorted(pt)}", pt_path)
@@ -243,7 +272,140 @@ def check_formatters(r: Reporter, args) -> None:
             r.error(f"Token count differs for {key}: EN={en_tokens[key]} PT-BR={pt_tokens[key]}", pt_path)
 
     if r.errors == before:
-        r.ok(f"Formatter parity ({len(en_headers)} sections, {sum(en_tokens.values())} tokens)")
+        sizes = ", ".join(f"{len((ROOT / f).read_bytes())}/{FORMATTER_FILE_LIMIT} bytes" for f in FORMATTERS)
+        r.ok(f"Formatter parity ({len(en_headers)} sections, {sum(en_tokens.values())} tokens); size {sizes}")
+
+
+def evaluate_renders(r: Reporter, cases: list[dict], result: dict) -> None:
+    """Compare the render helper's output with each case's expectations.
+
+    A case's `expect` maps a formatter variant (`en`, `ptbr`, or `all`) to
+    `lines` (each must be one whole rendered line of the description) and
+    `absent` (substrings that must not appear in the name or description).
+    """
+    variants = {"en": FORMATTERS[0], "ptbr": FORMATTERS[1]}
+    for file, templates in result.get("diagnostics", {}).items():
+        for key, messages in templates.items():
+            for message in messages:
+                r.error(f"engine diagnostic in '{key}': {message}", ROOT / file)
+    renders = result.get("renders", {})
+    passed = 0
+    for case in cases:
+        label = case["label"]
+        for variant, expect in case.get("expect", {}).items():
+            targets = list(variants) if variant == "all" else [variant]
+            for target in targets:
+                file = variants[target]
+                rendered = renders.get(file, {}).get(label)
+                if rendered is None:
+                    r.error(f"case '{label}' was not rendered", ROOT / file)
+                    continue
+                description = rendered.get("description", [])
+                text = "\n".join(rendered.get("name", []) + description)
+                ok = True
+                for line in expect.get("lines", []):
+                    if line not in description:
+                        ok = False
+                        r.error(f"case '{label}': expected the line {line!r}, got {description}", ROOT / file)
+                for needle in expect.get("absent", []):
+                    if needle in text:
+                        ok = False
+                        r.error(f"case '{label}': {needle!r} should not appear, got {text.splitlines()}", ROOT / file)
+                passed += ok
+    if passed:
+        r.ok(f"{passed} formatter render expectation(s) met with upstream's engine")
+
+
+def _fetch_engine(r: Reporter) -> pathlib.Path | None:
+    """Return an AIOStreams checkout holding the formatter engine.
+
+    `AIOSTREAMS_SRC` points at a local checkout; otherwise the latest upstream
+    `main` is fetched (sparse, shallow) into a temporary cache, matching the
+    always-latest (nightly) way this repository is used.
+    """
+    if os.environ.get("AIOSTREAMS_SRC"):
+        src = pathlib.Path(os.environ["AIOSTREAMS_SRC"])
+        if (src / ENGINE_ENTRY).exists():
+            return src
+        r.missing_tool(f"AIOSTREAMS_SRC={src} has no {ENGINE_ENTRY}")
+        return None
+    git = shutil.which("git")
+    if not git:
+        r.missing_tool("git is not installed: cannot fetch AIOStreams' formatter engine")
+        return None
+    cache = pathlib.Path(tempfile.gettempdir()) / "colorfulandconcise-aiostreams"
+    if (cache / ".git").exists():
+        steps = [[git, "-C", str(cache), "fetch", "--quiet", "--depth", "1", "origin", "HEAD"]]
+        target = "FETCH_HEAD"
+    else:
+        steps = [[git, "clone", "--quiet", "--depth", "1", "--filter=blob:none", "--no-checkout", AIOSTREAMS_REPO, str(cache)]]
+        target = "HEAD"
+    steps.append([git, "-C", str(cache), "sparse-checkout", "set", "--no-cone", *ENGINE_PATHS])
+    steps.append([git, "-C", str(cache), "checkout", "--quiet", "--force", target])
+    for step in steps:
+        result = subprocess.run(step, capture_output=True, text=True, encoding="utf-8")
+        if result.returncode != 0:
+            r.missing_tool(f"cannot fetch AIOStreams' formatter engine: {(result.stderr or result.stdout).strip()}")
+            return None
+    if not (cache / ENGINE_ENTRY).exists():
+        r.missing_tool(f"upstream has no {ENGINE_ENTRY}: the engine moved, update ENGINE_PATHS")
+        return None
+    return cache
+
+
+def _esbuild() -> str | None:
+    """Return an esbuild binary, installing the pinned version if needed."""
+    cache = pathlib.Path(tempfile.gettempdir()) / f"colorfulandconcise-esbuild-{ESBUILD_VERSION}"
+    binary = cache / "node_modules" / ".bin" / ("esbuild.cmd" if os.name == "nt" else "esbuild")
+    if binary.exists():
+        return str(binary)
+    npm = shutil.which("npm")
+    if not npm:
+        return None
+    print(f"Installing esbuild@{ESBUILD_VERSION} into {cache} ...")
+    result = subprocess.run(
+        [npm, "install", "--no-save", "--no-audit", "--no-fund", "--prefix", str(cache), f"esbuild@{ESBUILD_VERSION}"],
+        capture_output=True, text=True,
+    )
+    if result.returncode != 0 or not binary.exists():
+        print(result.stdout + result.stderr, file=sys.stderr)
+        return None
+    return str(binary)
+
+
+def check_render(r: Reporter, args) -> None:
+    """Formatters rendered by upstream AIOStreams' own engine (network: fetches its latest main)."""
+    node = shutil.which("node")
+    if not node:
+        r.missing_tool("node is not installed: formatters not rendered")
+        return
+    esbuild = _esbuild()
+    if not esbuild:
+        r.missing_tool(f"could not install esbuild@{ESBUILD_VERSION} via npm: formatters not rendered")
+        return
+    checkout = _fetch_engine(r)
+    if checkout is None:
+        return
+    commit = subprocess.run(["git", "-C", str(checkout), "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
+    with tempfile.TemporaryDirectory() as tmp:
+        bundle = pathlib.Path(tmp) / "engine.mjs"
+        built = subprocess.run(
+            [esbuild, str(checkout / ENGINE_ENTRY), "--bundle", "--format=esm", "--platform=node",
+             f"--outfile={bundle}", "--log-level=warning"],
+            capture_output=True, text=True, encoding="utf-8",
+        )
+        if built.returncode != 0:
+            r.error(f"cannot bundle AIOStreams' formatter engine ({commit}): {built.stderr.strip()}")
+            return
+        rendered = subprocess.run(
+            [node, str(SCRIPTS / "formatter-render.mjs"), str(bundle), str(RENDER_CASES), *FORMATTERS],
+            cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
+        )
+    if rendered.returncode != 0:
+        r.error(f"render helper failed with AIOStreams {commit}: {rendered.stderr.strip()}")
+        return
+    print(f"Rendered with AIOStreams' engine at {commit or 'unknown commit'}")
+    evaluate_renders(r, load_json_strict(read_text(RENDER_CASES))["cases"], json.loads(rendered.stdout))
 
 
 def check_sel(r: Reporter, args) -> None:
@@ -651,11 +813,12 @@ CHECKS: dict[str, Callable[[Reporter, argparse.Namespace], None]] = {
     "links": check_links,
     "tests": check_tests,
     "external-links": check_external_links,
+    "render": check_render,
     "dco": check_dco,
 }
-# Run only when named: external-links needs the network (CI: weekly +
-# workflow_dispatch); dco needs a base branch to compare with (CI: pull requests).
-OPT_IN_CHECKS = {"external-links", "dco"}
+# Run only when named: external-links and render need the network (CI: their
+# own jobs); dco needs a base branch to compare with (CI: pull requests).
+OPT_IN_CHECKS = {"external-links", "render", "dco"}
 
 
 def main(argv: list[str] | None = None) -> int:
