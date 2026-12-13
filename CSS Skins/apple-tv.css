@@ -1138,9 +1138,59 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-page="item"] [data-ui="item
 
 [data-ui="version-playing"] {
   background-color: var(--apple-white);
-  color: #ffffff;
+  color: #000000;
   border-radius: 9999px;
   font-weight: 500;
+}
+
+/* Version text: the formatter's name and lines, evenly spaced. */
+[data-ui="version-name"] {
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+[data-ui="version-description"] {
+  color: rgb(255 255 255 / 0.72);
+  line-height: 1.55;
+}
+
+/* Badges from any linked pack: one height and corner radius for text and
+   image badges, the image filling its frame. */
+[data-ui="version-badges"] {
+  align-items: center;
+  gap: 0.3rem;
+}
+
+[data-ui="version-badge"] {
+  box-sizing: border-box !important;
+  height: 1.375rem !important;
+  border-radius: 5px !important;
+}
+
+[data-ui="version-badge"]:has(> img) {
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
+[data-ui="version-badge"] > img,
+img[data-ui="version-badge"] {
+  display: block;
+  width: auto !important;
+  height: 100% !important;
+  max-height: none !important;
+}
+
+/* A quick filter that finds nothing steps back (it stays focusable). */
+[data-ui="versions-quick-filter"][data-empty]:not([aria-selected="true"]) {
+  opacity: 0.45;
+}
+
+/* A message in place of a version, such as no results. */
+[data-ui="version-notice"] {
+  background-color: #1f1f1f;
+  border: 1px dashed rgb(255 255 255 / 0.18);
+  border-radius: 10px;
+  color: rgb(255 255 255 / 0.78);
 }
 
 /* ==========================================================================
@@ -1495,6 +1545,55 @@ video::cue {
     -1px 1px 2px #000000 !important;
 }
 
+/* Player episode and chapter lists: the same surface as the other dialogs. */
+[data-ui="dialog"]:is([data-name="episodes"], [data-name="chapters"]) {
+  background-color: var(--apple-surface);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 14px;
+}
+
+:is([data-ui="player-episode"], [data-ui="player-chapter"]) {
+  border: 2px solid transparent;
+  border-radius: 8px;
+  transition: border-color 160ms var(--apple-ease);
+}
+
+:is([data-ui="player-episode"], [data-ui="player-chapter"]):is(:hover, :focus-visible) {
+  border-color: rgb(255 255 255 / 0.7);
+}
+
+:is([data-ui="player-episode"], [data-ui="player-chapter"])[data-current] {
+  border-color: var(--apple-white);
+}
+
+/* When a video fails: a centred card, not bare text over black. */
+[data-ui="player-error"] {
+  max-width: 34rem;
+  margin-inline: auto;
+  padding: 1.5rem 1.75rem;
+  background-color: var(--apple-surface);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 14px;
+  color: #ffffff;
+  text-align: center;
+}
+
+/* Mini player card: rounded and lifted off the page (CSS cannot move the
+   video the desktop and Android apps draw, so only its look changes). */
+[data-ui="mini-player"][data-mode="card"] {
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.55);
+}
+
+[data-ui="mini-player-strip"] {
+  background-color: var(--apple-surface);
+}
+
+[data-ui="mini-player-progress-fill"] {
+  background-color: var(--apple-white);
+}
+
 /* ==========================================================================
    11. Search, Form Controls & Notifications
    ========================================================================== */
@@ -1611,6 +1710,31 @@ select {
   [data-ui="wide-card-image"],
   [data-ui="episode-image"] {
     border-radius: 0.875rem !important;
+  }
+}
+
+/* TV apps (LG, Samsung, Android TV): blur is costly on TV chips, so the
+   skin's translucent surfaces turn solid, and focus reads from the sofa. */
+html[data-tv] [data-ui="top-tabs"],
+html[data-tv] [data-ui="hero-dots"],
+html[data-tv] [data-ui="hero-action"][data-name="info"],
+html[data-tv] [data-ui="skip-segment"] {
+  backdrop-filter: none !important;
+}
+
+html[data-tv] [data-ui="hero-action"][data-name="info"],
+html[data-tv] [data-ui="skip-segment"] {
+  background-color: var(--apple-surface) !important;
+}
+
+html[data-tv] :is(a, button, [role="button"], [role="tab"], [role="option"], [tabindex]:not([tabindex="-1"])):focus-visible:not(:is([data-ui="poster-card"], [data-ui="wide-card"]) *) {
+  outline-width: 3px !important;
+  outline-offset: 3px !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-tv] :is([data-ui="poster-card-image"], [data-ui="wide-card-image"], [data-ui="version"]) {
+    transition-duration: 120ms !important;
   }
 }
 

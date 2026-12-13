@@ -22,6 +22,11 @@ When adding a skin: drop `<name>.css` at the top level of `CSS Skins/` — valid
 
 - Every skin ends its styles with the shared accessibility block: a visible `:focus-visible` outline on every control (catalog cards keep their own focus ring) and a `@media (prefers-reduced-motion: reduce)` block that stops transitions, animations, and hover/focus zooms. Keep it after the other rules so it wins (in `netflix.css` it closes section 11, before the font). Never add `outline: 0` or `outline: none` to a `:focus-visible` state, and add any new `transform` hover/focus effect to the reduced-motion block. Never write the word `behavior` anywhere in a skin, not even in `scroll-behavior` or a comment: AIOStreams Community rejects the upload as script-running CSS (`validate.py css` enforces this, along with `expression()`, `-moz-binding` and `javascript:`). See `ACCESSIBILITY.md`.
 
+## TV apps and the version list (all skins)
+
+- TV apps set `html[data-tv]` (LG, Samsung, Android TV). Each skin keeps a short TV block just before its accessibility block: no `backdrop-filter` on the skin's own translucent surfaces (list every new blur there), solid fills instead, and a thicker focus outline. Put TV-only motion tweaks inside `@media (prefers-reduced-motion: no-preference)` so the reduced-motion block still wins.
+- Section 09 styles `version-badge` for any linked badge pack (one height and radius, images fill the frame) and dims `versions-quick-filter[data-empty]`. Style badges there, never by shipping a badge pack.
+
 ## Netflix CSS Skin (`CSS Skins/netflix.css`)
 
 - **Goal: emulate the real Netflix UI as faithfully as possible** — palette (`#141414` background, `#181818/#232323` surfaces, `#E50914` red), typography, hero, rows/cards, title page, player/OSD, and dialogs should match Netflix's look and behavior, not merely "look dark". When in doubt, compare against Netflix itself and prefer the Netflix-faithful choice over a generic dark theme.
