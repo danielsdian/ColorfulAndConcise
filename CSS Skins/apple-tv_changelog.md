@@ -1,3 +1,7 @@
+## 1.1.0
+
+- Style version badges, empty quick filters, player lists, errors and mini player; add a TV block (#59).
+
 ## 1.0.2
 
 - Drop scroll-behavior so AIOStreams Community accepts the skins.
