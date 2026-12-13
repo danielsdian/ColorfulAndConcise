@@ -38,11 +38,12 @@ Read the domain `AGENTS.md` for the area you are editing:
 
 `.github/scripts/validate.py` is the single validation entry point, shared by CI and local runs. Pick the checks for the domain you touched:
 
-- `formatters` — EN vs PT-BR parity (keys, sections, `{stream.*}`/`{service.*}` tokens); `json` covers syntax, duplicate keys and 2-space layout.
+- `formatters` — EN vs PT-BR parity (keys, sections, `{stream.*}`/`{service.*}` tokens) and the Community size budget (file under 16 KiB, template up to 15000 characters); `json` covers syntax, duplicate keys and 2-space layout.
 - `sel` — 10000/5000/1000 tier hierarchy and duplicate groups (warns on short Tier 1 groups).
 - `css` — css-tree syntax, no proprietary Netflix Sans or `NetflixSans-Icon` in any skin, `netflix.css` size limit and single `@font-face`.
 - `mpv` — Lua 5.4 syntax and GLSL `HOOK`/`BIND`/`DESC` and license headers.
 - `tests` — pytest suite in `.github/scripts/tests/` for `validate.py` and `update_changelogs.py`; add or update a test whenever you change either script.
 - `hygiene`, `yaml`, `links` — repository-wide; `external-links` (network) runs only when named, weekly in CI.
+- `render` (network) — renders both formatters with upstream AIOStreams' engine against `.github/scripts/formatter-cases.json`; runs only when named, in its own CI job.
 
 Run `python .github/scripts/validate.py <checks>` (no arguments = every offline check, same as CI on push/PR). On Windows, `pwsh -File .\.github\scripts\validate-all.ps1` forwards to it.

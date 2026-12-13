@@ -21,6 +21,8 @@ package-lock.json
 # Ad-hoc agent test scripts (Playwright audits of the CSS skins)
 *.cjs
 *.mjs
+# ... but the render helper of validate.py is a real script
+!.github/scripts/formatter-render.mjs
 .*-audit.cjs
 .*-audit.js
 
