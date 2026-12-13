@@ -39,7 +39,7 @@ Read the domain `AGENTS.md` for the area you are editing:
 `.github/scripts/validate.py` is the single validation entry point, shared by CI and local runs. Pick the checks for the domain you touched:
 
 - `formatters` — EN vs PT-BR parity (keys, sections, `{stream.*}`/`{service.*}` tokens) and the Community size budget (file under 16 KiB, template up to 15000 characters); `json` covers syntax, duplicate keys and 2-space layout.
-- `sel` — 10000/5000/1000 tier hierarchy and duplicate groups (warns on short Tier 1 groups).
+- `sel` — 10000/5000/1000 group tier hierarchy, track tiers (`audioTrack()`/`subtitleTrack()`, score 1–5000, after the group tiers), unique names and duplicate groups (warns on short Tier 1 groups).
 - `css` — css-tree syntax, no proprietary Netflix Sans or `NetflixSans-Icon` in any skin, `netflix.css` size limit and single `@font-face`.
 - `mpv` — Lua 5.4 syntax and GLSL `HOOK`/`BIND`/`DESC` and license headers.
 - `tests` — pytest suite in `.github/scripts/tests/` for `validate.py` and `update_changelogs.py`; add or update a test whenever you change either script.

@@ -61,7 +61,8 @@ def test_json_rejects_duplicates_layout_and_syntax(repo, text):
 
 def sel(*tiers):
     return json.dumps(
-        [{"score": score, "expression": " || ".join(f"releaseGroup('{g}')" for g in groups)} for score, groups in tiers],
+        [{"score": score, "expression": f"/*#Sterzeck*/ /*Tier {score}*/ " + " || ".join(f"releaseGroup('{g}')" for g in groups)}
+         for score, groups in tiers],
         indent=2,
     ) + "\n"
 
@@ -79,6 +80,42 @@ def test_sel_rejects_wrong_scores(repo):
 def test_sel_rejects_groups_repeated_in_or_across_tiers(repo):
     write(repo, "SEL/trash-guides-ptbr.json", sel((10000, ["Alpha", "alpha"]), (5000, ["Beta"]), (1000, ["BETA"])))
     assert run(validate.check_sel).errors == 2
+
+
+TRACK = {"score": 3000, "expression": "/*#Sterzeck*/ /*PT-BR Audio Track*/ audioTrack(streams, 'lang=Portuguese', '!commentary')"}
+
+
+def with_tracks(*extra):
+    tiers = json.loads(sel((10000, ["Alpha"]), (5000, ["Beta"]), (1000, ["Gamma"])))
+    return json.dumps(tiers + list(extra), indent=2) + "\n"
+
+
+def test_sel_accepts_a_track_tier_after_the_group_tiers(repo):
+    write(repo, "SEL/trash-guides-ptbr.json", with_tracks(TRACK))
+    assert run(validate.check_sel).errors == 0
+
+
+def test_sel_track_tier_strings_are_not_groups(repo):
+    # 'lang=Portuguese' is not a release group, so it never counts as a duplicate.
+    write(repo, "SEL/trash-guides-ptbr.json", with_tracks(TRACK, dict(TRACK, expression=TRACK["expression"].replace("Audio", "Other"))))
+    assert run(validate.check_sel).errors == 0
+
+
+@pytest.mark.parametrize("bad", [
+    dict(TRACK, score=6000),                                              # above TRACK_TIER_MAX
+    dict(TRACK, expression="/*#Sterzeck*/ /*Cached*/ cached(streams)"),  # neither groups nor tracks
+    dict(TRACK, expression="audioTrack(streams, 'lang=Portuguese')"),     # no name comment
+    TRACK | {"expression": TRACK["expression"].replace("PT-BR Audio Track", "Tier 1000")},  # duplicate name
+])
+def test_sel_rejects_bad_track_tiers(repo, bad):
+    write(repo, "SEL/trash-guides-ptbr.json", with_tracks(bad))
+    assert run(validate.check_sel).errors == 1
+
+
+def test_sel_requires_group_tiers_first(repo):
+    tiers = json.loads(with_tracks(TRACK))
+    write(repo, "SEL/trash-guides-ptbr.json", json.dumps([tiers[-1]] + tiers[:-1], indent=2) + "\n")
+    assert run(validate.check_sel).errors == 1
 
 
 def test_sel_warns_about_short_tier_one_groups(repo):

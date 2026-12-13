@@ -206,6 +206,153 @@
           ]
         }
       }
+    },
+    {
+      "label": "commentary and audio description tracks are ignored",
+      "fields": {
+        "stream": {
+          "audioTracks": [
+            {
+              "lang": "English",
+              "tags": [
+                "TrueHD",
+                "Atmos"
+              ],
+              "channels": "7.1"
+            },
+            {
+              "lang": "English",
+              "tags": [
+                "AC3"
+              ],
+              "channels": "2.0",
+              "commentary": true
+            },
+            {
+              "lang": "English",
+              "tags": [
+                "AAC"
+              ],
+              "title": "Audiodescrição"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "all": {
+          "lines": [
+            "🎧 Atmos • TrueHD"
+          ],
+          "absent": [
+            "AC3",
+            "AAC"
+          ]
+        }
+      }
+    },
+    {
+      "label": "original language first, then preferred languages",
+      "fields": {
+        "metadata": {
+          "originalLanguage": "Japanese"
+        },
+        "user": {
+          "languages": [
+            "Portuguese (Brazil)"
+          ]
+        },
+        "stream": {
+          "audioChannels": [
+            "2.0"
+          ],
+          "audioTracks": [
+            {
+              "lang": "Japanese",
+              "tags": [
+                "FLAC"
+              ],
+              "channels": "2.0"
+            },
+            {
+              "lang": "Portuguese (Brazil)",
+              "tags": [
+                "AAC"
+              ],
+              "channels": "2.0"
+            },
+            {
+              "lang": "English",
+              "tags": [
+                "AAC"
+              ],
+              "channels": "2.0"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "all": {
+          "lines": [
+            "🎧 JA FLAC 2.0 • PT-BR AAC 2.0"
+          ],
+          "absent": [
+            "EN AAC",
+            "🔊"
+          ]
+        }
+      }
+    },
+    {
+      "label": "tracks without languages keep the tag list and channels",
+      "fields": {
+        "stream": {
+          "audioChannels": [
+            "5.1"
+          ],
+          "audioTracks": [
+            {
+              "tags": [
+                "DD+"
+              ],
+              "channels": "5.1"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "all": {
+          "lines": [
+            "🎧 DD+ 🔊 5.1"
+          ]
+        }
+      }
+    },
+    {
+      "label": "usenet age and NZB health without a double space",
+      "fields": {
+        "stream": {
+          "type": "usenet",
+          "age": "3d",
+          "ageHours": 72,
+          "message": "NZB Health: ✅"
+        },
+        "service": {
+          "shortName": "TB",
+          "cached": true
+        }
+      },
+      "expect": {
+        "en": {
+          "lines": [
+            "📅 3d ✅ Healthy NZB"
+          ]
+        },
+        "ptbr": {
+          "lines": [
+            "📅 3d ✅ NZB Saudável"
+          ]
+        }
+      }
     }
   ]
 }

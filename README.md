@@ -37,7 +37,7 @@ Transforms raw torrent and Usenet release names into structured, scannable metad
 * **Stream Source & Quality Badges:** Displays cached/uncached status (`⚡` / `⏳`), stream protocol (`Debrid`, `Usenet`, `P2P`, `HTTP`, `YouTube`, `Live`), SeaDex rankings (`🥇` / `🥈`), and nSe star ratings.
 * **PT-BR Dubbed & Dual-Audio Detection:** Automatically flags dual-audio PT-BR releases (`👥 🇧🇷`) and dubbed-only tracks (`🇧🇷 Só Dublado` / `🇧🇷 Dub Only`), alongside localized special editions, forced/SDH subtitles, full season packs, and NZB health statuses.
 * **Dolby Vision Profile:** Shows the probed Dolby Vision profile (`🔷 DV P5` / `DV P7` / `DV P8`) next to the visual tags, so you can tell before playback whether a TV or the `mpv` pipeline handles the stream.
-* **Probed Audio & Clean Runtimes:** Extracts real probed audio codec tags (`::pluck('tags')`) with automatic fallback and deduplication (`::unique`), compact runtimes (`1h 47m` / `23m`), binary file sizes (`GiB` / `MiB`), bitrates (`ᴹᵇᵖˢ` / `ᴷᵇᵖˢ`), anime absolute episode numbers (`🌸`), and `<48h` release indicators (`🔥`).
+* **Probed Audio & Clean Runtimes:** Lists the probed audio tracks in the title's original language and in your AIOStreams preferred languages, original first (`🎧 JA FLAC 2.0 • PT-BR AAC 2.0`), skipping commentary and audio description tracks; without track languages it falls back to the deduplicated codec tags (`🎧 DD+ 🔊 5.1`). Also shows compact runtimes (`1h 47m` / `23m`), binary file sizes (`GiB` / `MiB`), bitrates (`ᴹᵇᵖˢ` / `ᴷᵇᵖˢ`), anime absolute episode numbers (`🌸`), and `<48h` release indicators (`🔥`).
 * **SEL Tier & Verified Media Info:** Names the PT-BR SEL tier a release matched (`🏅 PT-BR Tier 1`), marks languages and tracks read from the file itself (`🔬 Probed` / `🔬 Verificado`), files with chapters (`📑`), and how many failover links stand behind a result (`🔁 +2`).
 
 ### 2. Netflix-Inspired CSS Skin
@@ -81,12 +81,13 @@ Curated **Ranked Stream Expressions** (`SEL/trash-guides-ptbr.json`) adapted fro
 * **Tier 1 (`Score: 10000`):** Curated Brazilian P2P and private tracker groups, dedicated dual-audio encoders, and established PT-BR anime fansubs (`AlfaHD`, `BiOMA`, `BRHD`, `FileHD`, `MakingOff`, `BJ-Share`, `CapybaraBR`, `MDAN`, `PunchFansub`, `Anbient`, `DarkMahou`, and others).
 * **Tier 2 (`Score: 5000`):** Trusted international and multi-language release groups with reliable PT-BR or multi-subtitle support (`ToonsHub`, `Yatogam1`, `Tsundere-Raws`, `Erai-raws`, `SubsPlease`, `EMBER`, `Judas`, `ASW`, `VARYG`).
 * **Tier 3 (`Score: 1000`):** Common public web re-encodes (`BLudV`, `Wolverdon`, `LaPumia`, `Comando`, `Brazukas`, `StarckFilmes`, etc.), kept accessible as a fallback without outranking higher-tier sources.
+* **PT-BR Audio Track (`Score: 3000`, adds to the group tier):** releases whose probed tracks include a Portuguese or Portuguese (Brazil) audio track that is not commentary or audio description. Only media info fills tracks in, so this rewards a confirmed dub rather than a name that claims one: a Tier 1 release with the track scores 13000, and a release from an unlisted group with a confirmed PT-BR track (3000) outranks a Tier 3 re-encode without one (1000).
 
 ### 5. PT-BR Quick Filters
 
 A quick filter **pack** (`QuickFilters/quick-filters-ptbr.json`) for the AIOStreams web app's version list. Each filter is a pill above the versions, which is how you narrow a long list on a TV:
 
-* **SEL tiers:** `🇧🇷 Tier 1` and `🇧🇷 Multi` show only the releases the PT-BR SEL ranked in those tiers (field `rseMatched`), not anything that merely mentions the name.
+* **SEL tiers:** `🇧🇷 Tier 1`, `🇧🇷 Multi` and `🔬 Faixa PT` (confirmed PT-BR audio track) show only the releases the PT-BR SEL ranked in those tiers (field `rseMatched`), not anything that merely mentions the name.
 * **Audio & quality:** `🗣️ Áudio PT`, `⚡ Em cache`, `📀 4K`, `🔷 DV/HDR`, `💎 Remux` and `🔊 Atmos`, read from AIOStreams' own fields so they work with any formatter (`⚡` reads this repository's formatter).
 * **How to use:** in the web app open **Settings → Playback → Versions → Quick filters → Import** and paste `https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/QuickFilters/quick-filters-ptbr.json`. The app fetches the pack again from time to time, so updates arrive on their own.
 
