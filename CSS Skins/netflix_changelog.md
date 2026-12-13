@@ -1,3 +1,8 @@
+## 1.1.0
+
+- Drop scroll-behavior so AIOStreams Community accepts the skins.
+- Use AIOStreams' new formatter fields and quick filter packs; fix the Netflix synopsis selector (#53).
+
 ## 1.0.11
 
 - Fold duplicate rules into their sections and drop dead values.
