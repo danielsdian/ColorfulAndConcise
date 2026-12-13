@@ -106,6 +106,79 @@ def test_formatters_reject_missing_token(repo):
     assert run(validate.check_formatters).errors == 2
 
 
+def test_formatters_enforce_community_file_budget(repo, monkeypatch):
+    monkeypatch.setattr(validate, "FORMATTER_FILE_LIMIT", 40)
+    write(repo, "Formatter/Sterzeck_formatter.json", formatter(("Video", "resolution")))
+    write(repo, "Formatter/Sterzeck_formatter_ptbr.json", formatter(("Vídeo", "resolution")))
+    assert run(validate.check_formatters).errors == 2  # one per file
+
+
+def test_formatters_enforce_template_length(repo, monkeypatch):
+    monkeypatch.setattr(validate, "FORMATTER_TEMPLATE_LIMIT", 20)
+    write(repo, "Formatter/Sterzeck_formatter.json", formatter(("Video", "resolution")))
+    write(repo, "Formatter/Sterzeck_formatter_ptbr.json", formatter(("Vídeo", "resolution")))
+    assert run(validate.check_formatters).errors == 2  # each description is over 20 chars
+
+
+# --- render (expectations; the network part needs node, npm and git) -------
+
+EN, PT = validate.FORMATTERS
+
+
+def rendered(en_lines, pt_lines=None, name=("⚡ RD",)):
+    pt_lines = en_lines if pt_lines is None else pt_lines
+    return {
+        "diagnostics": {EN: {"name": [], "description": []}, PT: {"name": [], "description": []}},
+        "renders": {
+            EN: {"c": {"name": list(name), "description": en_lines}},
+            PT: {"c": {"name": list(name), "description": pt_lines}},
+        },
+    }
+
+
+def test_render_expectations_met():
+    cases = [{"label": "c", "expect": {"all": {"lines": ["📀 4K"], "absent": ["{"]},
+                                         "ptbr": {"lines": ["🗣️ Dublado"]}}}]
+    reporter = validate.Reporter(strict=False)
+    validate.evaluate_renders(reporter, cases, rendered(["📀 4K"], ["📀 4K", "🗣️ Dublado"]))
+    assert reporter.errors == 0
+
+
+def test_render_rejects_missing_line_and_forbidden_text():
+    cases = [{"label": "c", "expect": {"en": {"lines": ["📀 4K"], "absent": ["RD"]}}}]
+    reporter = validate.Reporter(strict=False)
+    validate.evaluate_renders(reporter, cases, rendered(["📀 4K UHD"]))
+    assert reporter.errors == 2  # the line is not whole, and the name has "RD"
+
+
+def test_render_reports_engine_diagnostics_and_unrendered_cases():
+    result = rendered(["x"])
+    result["diagnostics"][EN]["description"] = ["unclosed {"]
+    cases = [{"label": "other", "expect": {"en": {"lines": ["x"]}}}]
+    reporter = validate.Reporter(strict=False)
+    validate.evaluate_renders(reporter, cases, result)
+    assert reporter.errors == 2
+
+
+def test_render_without_node_is_a_missing_tool(repo, no_node):
+    reporter = run(validate.check_render)
+    assert (reporter.errors, reporter.warnings) == (0, 1)
+    assert run(validate.check_render, strict=True).errors == 1
+
+
+def test_render_is_opt_in():
+    assert "render" in validate.OPT_IN_CHECKS
+
+
+def test_render_cases_cover_both_formatters():
+    cases = validate.load_json_strict(validate.read_text(validate.RENDER_CASES))["cases"]
+    labels = [case["label"] for case in cases]
+    assert len(labels) == len(set(labels)), "case labels must be unique"
+    variants = {variant for case in cases for variant in case["expect"]}
+    assert variants <= {"all", "en", "ptbr"}
+    assert variants & {"all", "ptbr"} and variants & {"all", "en"}
+
+
 # --- css (Netflix Sans guard and Netflix limits; syntax needs node) ----------
 
 @pytest.fixture

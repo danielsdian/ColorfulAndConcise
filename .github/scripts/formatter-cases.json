@@ -1,0 +1,211 @@
+{
+  "cases": [
+    {
+      "label": "cached 4K remux with Dolby Vision",
+      "fields": {
+        "stream": {
+          "type": "debrid",
+          "resolution": "2160p",
+          "quality": "BluRay REMUX",
+          "visualTags": [
+            "DV",
+            "HDR10"
+          ],
+          "dvProfile": 7,
+          "size": 53687091200,
+          "releaseGroup": "FraMeSToR",
+          "audioTracks": [
+            {
+              "lang": "English",
+              "tags": [
+                "TrueHD",
+                "Atmos"
+              ],
+              "channels": "7.1"
+            }
+          ]
+        },
+        "service": {
+          "cached": true,
+          "shortName": "RD"
+        }
+      },
+      "expect": {
+        "all": {
+          "lines": [
+            "📀 4K UHD 🎥 Remux",
+            "🎞️ 50GiB",
+            "🏷️ FraMeSToR"
+          ],
+          "absent": [
+            "{",
+            "}"
+          ]
+        }
+      }
+    },
+    {
+      "label": "empty stream renders nothing broken",
+      "fields": {},
+      "expect": {
+        "all": {
+          "absent": [
+            "{",
+            "}",
+            "undefined",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "label": "PT-BR dual audio from detected languages",
+      "fields": {
+        "stream": {
+          "uLanguages": [
+            "Portuguese (Brazil)",
+            "English"
+          ],
+          "languages": [
+            "Portuguese (Brazil)",
+            "English"
+          ]
+        }
+      },
+      "expect": {
+        "en": {
+          "lines": [
+            "🗣️ 👥 🇧🇷 Portuguese (Brazil) • English"
+          ]
+        },
+        "ptbr": {
+          "lines": [
+            "🗣️ 👥 🇧🇷 Português (Brasil) • Inglês"
+          ]
+        }
+      }
+    },
+    {
+      "label": "PT-BR dub only",
+      "fields": {
+        "stream": {
+          "uLanguages": [
+            "Portuguese (Brazil)"
+          ],
+          "languages": [
+            "Portuguese (Brazil)"
+          ]
+        }
+      },
+      "expect": {
+        "en": {
+          "lines": [
+            "🗣️ 🇧🇷 Dub Only • Portuguese (Brazil)"
+          ]
+        },
+        "ptbr": {
+          "lines": [
+            "🗣️ 🇧🇷 Só Dublado • Português (Brasil)"
+          ]
+        }
+      }
+    },
+    {
+      "label": "dubbed only in the title, no detected language",
+      "fields": {
+        "stream": {
+          "title": "Filme.2024.1080p.WEB-DL.DUBLADO-XYZ"
+        }
+      },
+      "expect": {
+        "en": {
+          "lines": [
+            "🗣️ 🇧🇷 Dubbed"
+          ]
+        },
+        "ptbr": {
+          "lines": [
+            "🗣️ 🇧🇷 Dublado"
+          ]
+        }
+      }
+    },
+    {
+      "label": "preferred subtitles with forced flag",
+      "fields": {
+        "user": {
+          "subtitles": [
+            "Portuguese (Brazil)"
+          ]
+        },
+        "stream": {
+          "subtitleTracks": [
+            {
+              "lang": "Portuguese (Brazil)",
+              "forced": true
+            },
+            {
+              "lang": "English"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "en": {
+          "lines": [
+            "💬 Portuguese (Brazil) ⚡ Forced"
+          ],
+          "absent": [
+            "English"
+          ]
+        },
+        "ptbr": {
+          "lines": [
+            "💬 Português (Brasil) ⚡ Forçada"
+          ],
+          "absent": [
+            "Inglês"
+          ]
+        }
+      }
+    },
+    {
+      "label": "uncached P2P shows seeders",
+      "fields": {
+        "stream": {
+          "type": "p2p",
+          "seeders": 42
+        },
+        "service": {
+          "cached": false
+        }
+      },
+      "expect": {
+        "all": {
+          "lines": [
+            "🌱 42 Seeders"
+          ]
+        }
+      }
+    },
+    {
+      "label": "season pack shows folder and file size",
+      "fields": {
+        "stream": {
+          "seasonPack": true,
+          "formattedSeasons": "S01",
+          "folderSize": 107374182400,
+          "size": 2147483648
+        }
+      },
+      "expect": {
+        "all": {
+          "lines": [
+            "📦 S01",
+            "📦 100GiB 🎞️ 2GiB"
+          ]
+        }
+      }
+    }
+  ]
+}
