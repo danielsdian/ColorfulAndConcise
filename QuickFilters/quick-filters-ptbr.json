@@ -24,6 +24,13 @@
       ]
     },
     {
+      "name": "🔬 Faixa PT",
+      "query": "/^PT-BR Audio Track$/",
+      "fields": [
+        "rseMatched"
+      ]
+    },
+    {
       "name": "⚡ Em cache",
       "query": "/⚡/",
       "fields": [

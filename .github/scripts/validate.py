@@ -47,6 +47,10 @@ IN_CI = os.environ.get("GITHUB_ACTIONS") == "true"
 CSS_TREE_VERSION = "3.1.0"
 NETFLIX_CSS_LIMIT = 262144  # AIOStreams Community upload limit (bytes)
 TIER_SCORES = [10000, 5000, 1000]
+# Ranked expressions that read probed tracks instead of release groups; they
+# add to a group tier's score (a Tier 1 release with a PT-BR track gets 13000).
+TRACK_TIER_FUNCTIONS = ("audioTrack(", "subtitleTrack(")
+TRACK_TIER_MAX = 5000
 
 # Extensions treated as text for the hygiene check (UTF-8, LF, final newline).
 TEXT_EXTS = {
@@ -243,18 +247,36 @@ def check_formatters(r: Reporter, args) -> None:
 
 
 def check_sel(r: Reporter, args) -> None:
-    """trash-guides-ptbr.json: 10000/5000/1000 tiers, no duplicate groups."""
+    """trash-guides-ptbr.json: 10000/5000/1000 group tiers, track tiers, no duplicates."""
     path = ROOT / "SEL/trash-guides-ptbr.json"
     before = r.errors
     try:
-        tiers = load_json_strict(read_text(path))
+        everything = load_json_strict(read_text(path))
     except Exception as exc:  # noqa: BLE001
         r.error(f"cannot load SEL file: {exc}", path)
         return
 
+    tiers = [item for item in everything if "releaseGroup(" in item.get("expression", "")]
+    track_tiers = [item for item in everything if item not in tiers]
+    if everything[: len(tiers)] != tiers:
+        r.error("release group tiers must come first, before the track tiers", path)
+
     scores = [item.get("score") for item in tiers]
     if scores != TIER_SCORES:
-        r.error(f"scores must be {TIER_SCORES}, got {scores}", path)
+        r.error(f"group tier scores must be {TIER_SCORES}, got {scores}", path)
+
+    for item in track_tiers:
+        expression, score = item.get("expression", ""), item.get("score")
+        if not any(fn in expression for fn in TRACK_TIER_FUNCTIONS):
+            r.error(f"a ranked expression without releaseGroup() must use {' or '.join(TRACK_TIER_FUNCTIONS)}: {expression[:80]}", path)
+        if not isinstance(score, int) or not 0 < score <= TRACK_TIER_MAX:
+            r.error(f"track tier score must be 1..{TRACK_TIER_MAX}, got {score!r}: {expression[:80]}", path)
+
+    names = [m.strip() for item in everything for m in re.findall(r"/\*\s*([^#*][^*]*?)\s*\*/", item.get("expression", ""))[:1]]
+    if len(names) != len(everything):
+        r.error("every ranked expression needs a name comment such as /*PT-BR Tier 1*/", path)
+    for dupe in sorted(n for n, c in collections.Counter(names).items() if c > 1):
+        r.error(f"duplicate ranked expression name: {dupe}", path)
 
     tier_groups = []
     for idx, item in enumerate(tiers):
@@ -271,7 +293,7 @@ def check_sel(r: Reporter, args) -> None:
                 r.error(f"Groups duplicated across tiers {i} and {j}: {sorted(overlap)}", path)
 
     if r.errors == before:
-        r.ok("trash-guides-ptbr.json tier hierarchy (10000/5000/1000, no duplicate groups)")
+        r.ok(f"trash-guides-ptbr.json tier hierarchy (10000/5000/1000, no duplicate groups; {len(track_tiers)} track tier(s))")
 
     # Warning only: many legitimate PT-BR groups have 2-3 letters.
     if tiers:
