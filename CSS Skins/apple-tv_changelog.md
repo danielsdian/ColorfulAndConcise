@@ -1,3 +1,7 @@
+## 1.0.2
+
+- Drop scroll-behavior so AIOStreams Community accepts the skins.
+
 ## 1.0.1
 
 - Fold duplicate rules into their sections and drop dead values.

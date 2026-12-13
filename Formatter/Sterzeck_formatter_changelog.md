@@ -1,3 +1,7 @@
+## 1.2.0
+
+- Use AIOStreams' new formatter fields and quick filter packs; fix the Netflix synopsis selector (#53).
+
 ## 1.1.0
 
 - Detect PT-BR dual audio, dub-only and dubbed releases correctly.
