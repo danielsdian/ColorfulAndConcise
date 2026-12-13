@@ -17,7 +17,7 @@ From decluttering stream metadata, styling web player interfaces, and ranking Br
 | `Formatter/Sterzeck_formatter.json` | Custom AIOStreams stream formatter in **English** ([Changelog](Formatter/Sterzeck_formatter_changelog.md)). |
 | `Formatter/Sterzeck_formatter_ptbr.json` | Custom AIOStreams stream formatter localized for **Brazilian Portuguese (PT-BR)** ([Changelog](Formatter/Sterzeck_formatter_ptbr_changelog.md)). |
 | `SEL/trash-guides-ptbr.json` | Tiered **Ranked Stream Expressions** prioritizing PT-BR release groups, dual-audio encodes, and fansubs ([Changelog](SEL/trash-guides-ptbr_changelog.md)). |
-| `QuickFilters/quick-filters-ptbr.json` | PT-BR **quick filter pack** for the AIOStreams web app, with pills for the SEL tiers, PT audio, 4K, HDR, Remux and Atmos ([Changelog](QuickFilters/quick-filters-ptbr_changelog.md)). |
+| `QuickFilters/quick-filters-ptbr.json` | PT-BR **quick filter pack** for the AIOStreams web app, with pills for the SEL tiers, PT audio, dual audio vs. dub only, Globoplay, Usenet, 4K, HDR, Remux and Atmos ([Changelog](QuickFilters/quick-filters-ptbr_changelog.md)). |
 | `CSS Skins/netflix.css` | Netflix-inspired dark **Crimson** CSS skin for AIOStreams / SELection ([Changelog](CSS%20Skins/netflix_changelog.md)). |
 | `CSS Skins/apple-tv.css` | Apple TV-inspired charcoal CSS skin for AIOStreams / SELection ([Changelog](CSS%20Skins/apple-tv_changelog.md)). |
 | `mpvconf/alienware/` | Dedicated GPU (`RTX 4070 8GB`) `mpv` / `libmpv` configuration with GLSL shaders, conditional display profiles, and Lua frame-drop supervisor. |
@@ -82,13 +82,15 @@ Curated **Ranked Stream Expressions** (`SEL/trash-guides-ptbr.json`) adapted fro
 * **Tier 2 (`Score: 5000`):** Trusted international and multi-language release groups with reliable PT-BR or multi-subtitle support (`ToonsHub`, `Yatogam1`, `Tsundere-Raws`, `Erai-raws`, `SubsPlease`, `EMBER`, `Judas`, `ASW`, `VARYG`).
 * **Tier 3 (`Score: 1000`):** Common public web re-encodes (`BLudV`, `Wolverdon`, `LaPumia`, `Comando`, `Brazukas`, `StarckFilmes`, etc.), kept accessible as a fallback without outranking higher-tier sources.
 * **PT-BR Audio Track (`Score: 3000`, adds to the group tier):** releases whose probed tracks include a Portuguese or Portuguese (Brazil) audio track that is not commentary or audio description. Only media info fills tracks in, so this rewards a confirmed dub rather than a name that claims one: a Tier 1 release with the track scores 13000, and a release from an unlisted group with a confirmed PT-BR track (3000) outranks a Tier 3 re-encode without one (1000).
+* **PT-BR Dual Audio (`Score: 2000`) vs. PT-BR Dub Only (`Score: 500`):** a release with Portuguese **and** the original audio beats one that only has the dub. Dual Audio means the file name lists Portuguese together with `Original`, `Dual Audio` or `Multi`, or the probed tracks hold a Portuguese track plus a track flagged as original. Dub Only is any other Portuguese release (by name, `Dubbed`, or probed track). When the title's original language is Portuguese, Dub Only never fires, so national productions are not marked as dubs.
+* **Globoplay Original (`Score: 1000`):** releases whose file or folder name carries the `GLBO` / `Globoplay` source tag, so Globoplay's own WEB-DLs of its originals rank above re-encodes of them.
 
 ### 5. PT-BR Quick Filters
 
 A quick filter **pack** (`QuickFilters/quick-filters-ptbr.json`) for the AIOStreams web app's version list. Each filter is a pill above the versions, which is how you narrow a long list on a TV:
 
-* **SEL tiers:** `🇧🇷 Tier 1`, `🇧🇷 Multi` and `🔬 Faixa PT` (confirmed PT-BR audio track) show only the releases the PT-BR SEL ranked in those tiers (field `rseMatched`), not anything that merely mentions the name.
-* **Audio & quality:** `🗣️ Áudio PT`, `⚡ Em cache`, `📀 4K`, `🔷 DV/HDR`, `💎 Remux` and `🔊 Atmos`, read from AIOStreams' own fields so they work with any formatter (`⚡` reads this repository's formatter).
+* **SEL tiers:** `🇧🇷 Tier 1`, `🇧🇷 Multi`, `🔬 Faixa PT` (confirmed PT-BR audio track), `👥 Dual Áudio`, `🎙️ Só Dublado` and `🟠 Globoplay` show only the releases the PT-BR SEL ranked in those tiers (field `rseMatched`), not anything that merely mentions the name.
+* **Audio, source & quality:** `🗣️ Áudio PT`, `⚡ Em cache`, `📰 Usenet`, `📀 4K`, `🔷 DV/HDR`, `💎 Remux` and `🔊 Atmos`, read from AIOStreams' own fields so they work with any formatter (`⚡` and `📰` read this repository's formatter).
 * **How to use:** in the web app open **Settings → Playback → Versions → Quick filters → Import** and paste `https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/QuickFilters/quick-filters-ptbr.json`. The app fetches the pack again from time to time, so updates arrive on their own.
 
 ### 6. Hardware-Adaptive mpv / libmpv Pipeline

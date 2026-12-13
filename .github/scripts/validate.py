@@ -50,9 +50,10 @@ IN_CI = os.environ.get("GITHUB_ACTIONS") == "true"
 CSS_TREE_VERSION = "3.1.0"
 NETFLIX_CSS_LIMIT = 262144  # AIOStreams Community upload limit (bytes)
 TIER_SCORES = [10000, 5000, 1000]
-# Ranked expressions that read probed tracks instead of release groups; they
-# add to a group tier's score (a Tier 1 release with a PT-BR track gets 13000).
-TRACK_TIER_FUNCTIONS = ("audioTrack(", "subtitleTrack(")
+# Ranked expressions that read probed tracks or file-name keywords instead of
+# release groups; they add to a group tier's score (a Tier 1 release with a
+# PT-BR track gets 13000).
+TRACK_TIER_FUNCTIONS = ("audioTrack(", "subtitleTrack(", "keyword(")
 TRACK_TIER_MAX = 5000
 # AIOStreams Community: a formatter file over 16 KiB gets a blank preview and a
 # disabled Install button; AIOStreams' default limit per template is 15000 chars.
