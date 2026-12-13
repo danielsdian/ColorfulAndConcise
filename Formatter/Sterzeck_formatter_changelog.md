@@ -1,3 +1,7 @@
+## 1.4.0
+
+- Drop the SEL tier line (#61).
+
 ## 1.3.0
 
 - Confirmed PT-BR audio track SEL tier; formatters list original and preferred language audio, skip commentary (#58).
