@@ -38,7 +38,7 @@ Transforms raw torrent and Usenet release names into structured, scannable metad
 * **PT-BR Dubbed & Dual-Audio Detection:** Automatically flags dual-audio PT-BR releases (`👥 🇧🇷`) and dubbed-only tracks (`🇧🇷 Só Dublado` / `🇧🇷 Dub Only`), alongside localized special editions, forced/SDH subtitles, full season packs, and NZB health statuses.
 * **Dolby Vision Profile:** Shows the probed Dolby Vision profile (`🔷 DV P5` / `DV P7` / `DV P8`) next to the visual tags, so you can tell before playback whether a TV or the `mpv` pipeline handles the stream.
 * **Probed Audio & Clean Runtimes:** Lists the probed audio tracks in the title's original language and in your AIOStreams preferred languages, original first (`🎧 JA FLAC 2.0 • PT-BR AAC 2.0`), skipping commentary and audio description tracks; without track languages it falls back to the deduplicated codec tags (`🎧 DD+ 🔊 5.1`). Also shows compact runtimes (`1h 47m` / `23m`), binary file sizes (`GiB` / `MiB`), bitrates (`ᴹᵇᵖˢ` / `ᴷᵇᵖˢ`), anime absolute episode numbers (`🌸`), and `<48h` release indicators (`🔥`).
-* **SEL Tier & Verified Media Info:** Names the PT-BR SEL tier a release matched (`🏅 PT-BR Tier 1`), marks languages and tracks read from the file itself (`🔬 Probed` / `🔬 Verificado`), files with chapters (`📑`), and how many failover links stand behind a result (`🔁 +2`).
+* **Verified Media Info:** Marks languages and tracks read from the file itself (`🔬 Probed` / `🔬 Verificado`), files with chapters (`📑`), and how many failover links stand behind a result (`🔁 +2`).
 
 ### 2. Netflix-Inspired CSS Skin
 
