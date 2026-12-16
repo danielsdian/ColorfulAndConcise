@@ -22,6 +22,13 @@ import pytest
 import validate
 
 
+@pytest.fixture(autouse=True)
+def local_run(monkeypatch):
+    """Report as a local run, even when the suite itself runs in GitHub Actions."""
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+    monkeypatch.setattr(validate, "IN_CI", False)
+
+
 @pytest.fixture
 def repo(tmp_path, monkeypatch):
     """A temporary ROOT without git, so tracked_files() walks the folder."""
