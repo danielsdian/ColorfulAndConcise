@@ -1,0 +1,6 @@
+# coverage.py for `validate.py coverage` (the SonarQube Cloud workflow, Python
+# 3.11 or later, which coverage.py needs). Kept
+# apart from requirements.txt because only that workflow needs it. Pin exact
+# versions here, then regenerate the hashed lock file from the repository root:
+#   uv pip compile --universal --generate-hashes --python-version 3.11 .github/scripts/requirements-coverage.in -o .github/scripts/requirements-coverage.txt
+coverage==7.18.0
