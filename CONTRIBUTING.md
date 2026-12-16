@@ -9,7 +9,7 @@ Before making changes, please keep edits aligned with the project's existing lay
 - **Formatters (`Formatter/`):** `Sterzeck_formatter.json` and `Sterzeck_formatter_ptbr.json`
 - **TRaSH Guides PT-BR (`SEL/`):** `trash-guides-ptbr.json`
 - **Quick Filters (`QuickFilters/`):** `quick-filters-ptbr.json`, a web app quick filter pack built on the SEL tiers
-- **CSS Skins (`CSS Skins/`):** every top-level `.css` file is a skin (`netflix.css`, `apple-tv.css`), plus reference screenshots and font licenses
+- **CSS Skins (`CSS Skins/`):** every top-level `.css` file is a skin (`netflix.css`, `apple-tv.css`), plus screenshots of the skins and font licenses
 - **mpv Configurations (`mpvconf/`):** Hardware-specific `mpv.conf`, `input.conf`, Lua scripts, and GLSL shaders
 
 ## How to Contribute
@@ -49,7 +49,7 @@ Every pull request is reviewed by the maintainer before merge (see [`CODEOWNERS`
 
 - **CI is green:** every required check in `validate.yml` passes on the latest commit.
 - **It is correct:** formatter and SEL regex were tested against varied release names; skins were checked in AIOStreams / SELection on desktop and mobile; `mpv` changes load without console errors on the stated hardware.
-- **It is safe:** no script-running CSS, no external resource loads, no new third-party code without its license and origin in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), and nothing that weakens the points in the [Security Assurance Case](ASSURANCE_CASE.md).
+- **It is safe:** no script-running CSS, no external resource loads, no new third-party code without its license and origin in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), an annotation in [`REUSE.toml`](REUSE.toml) and its license text in `LICENSES/`, and nothing that weakens the points in the [Security Assurance Case](ASSURANCE_CASE.md).
 - **It is complete:** tests follow the Testing Policy above, documentation (README, `AGENTS.md`) matches the change, the PR template checklist is filled in, and visual changes include before/after screenshots.
 - **It is focused:** one topic per pull request, with a Conventional Commits title.
 

@@ -4,7 +4,7 @@ This roadmap describes what Colorful & Concise intends to do, and not do, over r
 
 ## Planned
 
-- **More CSS skins:** new skins faithful to other streaming services' UIs, starting with **Prime Video** and **HBO (Max)**, each with reference screenshots under `CSS Skins/References/<service>/` and the same accessibility guarantees as the existing skins ([Accessibility Statement](ACCESSIBILITY.md)).
+- **More CSS skins:** new skins faithful to other streaming services' UIs, starting with **Prime Video** and **HBO (Max)**, each with the same accessibility guarantees as the existing skins ([Accessibility Statement](ACCESSIBILITY.md)).
 - **Apple TV skin screenshots:** add desktop screenshots of `apple-tv.css` to the README, like the Netflix skin has.
 - **PT-BR release groups:** keep `SEL/trash-guides-ptbr.json` current as Brazilian release groups appear, change names or disappear, and review the short-tag expressions for false positives.
 - **Formatter parity:** keep the English and PT-BR formatters in lockstep and adopt new AIOStreams formatter fields as they are released.

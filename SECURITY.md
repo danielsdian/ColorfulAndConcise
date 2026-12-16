@@ -33,7 +33,7 @@ These thresholds apply to findings from software composition analysis (Dependabo
 | Low or informational | With the next routine update |
 
 - **Before merge:** a pull request must not introduce a dependency or code with a known Medium-or-higher vulnerability or an open Medium-or-higher CodeQL finding. Such a change is fixed before merge or, if the finding does not affect the project, dismissed with a written justification.
-- **Licenses:** new third-party code must use an OSI-approved license compatible with MIT and be recorded in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); anything else is rejected.
+- **Licenses:** new third-party code must use an OSI-approved license compatible with MIT and be recorded in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [`REUSE.toml`](REUSE.toml); anything else is rejected.
 - **Not affected (VEX):** when a reported dependency vulnerability does not affect the project (for example, a CI-only tool path that is never reached), the alert is dismissed as not exploitable with the reason, and the status is recorded as an [OpenVEX](https://openvex.dev) statement in [`.openvex.json`](.openvex.json) at the repository root and referenced in the security advisory.
 
 ## Secrets and Credentials

@@ -1,0 +1,78 @@
+version = 1
+SPDX-PackageName = "ColorfulAndConcise"
+SPDX-PackageSupplier = "Daniel Sterzeck Dian"
+SPDX-PackageDownloadLocation = "https://github.com/danielsdian/ColorfulAndConcise"
+
+# Licensing for every file, checked by `python .github/scripts/validate.py reuse`.
+# When several annotations match a file, the last one wins, so third-party files
+# come after the project's own content. A new third-party file needs its own
+# annotation here, a license text under LICENSES/ and a row in
+# THIRD_PARTY_NOTICES.md.
+
+# Project content: formatters, Stream Expressions, quick filters, CSS skins,
+# mpv configuration, Lua scripts, CI scripts, documentation and screenshots.
+[[annotations]]
+path = [
+  "*",
+  ".claude/**",
+  ".gemini/**",
+  ".github/**",
+  ".vscode/**",
+  ".well-known/**",
+  "CSS Skins/*",
+  "CSS Skins/Screenshots/**",
+  "Formatter/**",
+  "QuickFilters/**",
+  "SEL/**",
+  "mpvconf/**",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Daniel Sterzeck Dian"
+SPDX-License-Identifier = "MIT"
+
+# Netflix skin: own CSS plus the embedded Inter font (Latin subset).
+[[annotations]]
+path = "CSS Skins/netflix.css"
+precedence = "override"
+SPDX-FileCopyrightText = [
+  "2026 Daniel Sterzeck Dian",
+  "The Inter Project Authors",
+]
+SPDX-License-Identifier = "MIT AND OFL-1.1"
+
+[[annotations]]
+path = "CSS Skins/fonts/Inter-OFL.txt"
+precedence = "override"
+SPDX-FileCopyrightText = "The Inter Project Authors"
+SPDX-License-Identifier = "OFL-1.1"
+
+# Third-party mpv shaders (origins in THIRD_PARTY_NOTICES.md).
+[[annotations]]
+path = "mpvconf/*/shaders/01_CfL_Prediction.glsl"
+precedence = "override"
+SPDX-FileCopyrightText = "2023 João Chrisóstomo"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "mpvconf/alienware/shaders/02_ArtCNN_*.glsl"
+precedence = "override"
+SPDX-FileCopyrightText = "2024 João Chrisóstomo, Kacper Michajłow"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "mpvconf/alienware/shaders/02_FSRCNNX_x2_16-0-4-1.glsl"
+precedence = "override"
+SPDX-FileCopyrightText = "2017-2021 igv"
+SPDX-License-Identifier = "LGPL-3.0-or-later"
+
+[[annotations]]
+path = "mpvconf/alienware/shaders/03_SSimDownscaler.glsl"
+precedence = "override"
+SPDX-FileCopyrightText = "igv"
+SPDX-License-Identifier = "LGPL-3.0-or-later"
+
+[[annotations]]
+path = "mpvconf/*/shaders/02_SGSR.glsl"
+precedence = "override"
+SPDX-FileCopyrightText = "2023 Qualcomm Innovation Center, Inc."
+SPDX-License-Identifier = "BSD-3-Clause"
