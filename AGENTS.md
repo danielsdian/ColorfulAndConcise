@@ -65,7 +65,7 @@ Validate locally before committing with `python .github/scripts/validate.py` (Wi
 - **MCP:** `.mcp.json` provides Playwright (Edge, dedicated profile) for live CSS skin checks in SELection. No other MCP server is needed.
 - **Docs agents may fetch:** <https://aiostreams.org/>, <https://mpv.io/manual/stable/> and the DeepWiki mpv examples linked in section 2.
 - **Per-tool configuration:**
-  - Claude Code: `.claude/settings.json` pre-approves the commands, domains and Playwright tools above, asks before editing GLSL shaders or `LICENSES/` and before `git push`, and blocks edits to `*_changelog.md` and reads of `.env`. Personal overrides go in the gitignored `.claude/settings.local.json`.
+  - Claude Code: `.claude/settings.json` pre-approves the commands, domains and Playwright tools above, asks before editing GLSL shaders or `LICENSES/` and before `git push`, and blocks edits to `*_changelog.md` and reads of `.env`. The `/review-security` command (`.claude/commands/review-security.md`) runs the project's security checklist on the pending changes. Personal overrides go in the gitignored `.claude/settings.local.json`.
   - VS Code (Copilot): terminal auto-approval only works in **user** settings; see `.github/instructions/vscode.instructions.md` for the snippet.
   - Gemini CLI: `.gemini/settings.json` loads `AGENTS.md`.
 

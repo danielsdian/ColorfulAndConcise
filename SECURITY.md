@@ -13,7 +13,7 @@ This repository provides continuous updates directly on the `main` branch rather
 
 Although this project primarily consists of JSON configurations, CSS themes, and mpv Lua scripts, any security concerns (such as unsafe Lua execution, CSS injection vectors, or malicious external references) are taken seriously.
 
-Please **do not** report security vulnerabilities through public GitHub issues. Instead, report them privately using [GitHub Security Advisories](https://github.com/danielsdian/ColorfulAndConcise/security/advisories/new).
+Please **do not** report security vulnerabilities through public GitHub issues. Instead, report them privately using [GitHub Security Advisories](https://github.com/danielsdian/ColorfulAndConcise/security/advisories/new). The same contact is published in machine-readable form in [`.well-known/security.txt`](.well-known/security.txt) (RFC 9116).
 
 ### What to Expect
 
@@ -24,7 +24,7 @@ Please **do not** report security vulnerabilities through public GitHub issues. 
 
 ## Remediation Thresholds
 
-These thresholds apply to findings from software composition analysis (Dependabot alerts and updates for GitHub Actions and Python tools), static analysis (CodeQL code scanning) and license review:
+These thresholds apply to findings from software composition analysis (Dependabot alerts and updates for GitHub Actions and Python tools), static analysis (CodeQL code scanning of workflows, Python and JavaScript via `codeql.yml`) and license review:
 
 | Severity | Remediation target |
 | :---- | :---- |
@@ -34,7 +34,7 @@ These thresholds apply to findings from software composition analysis (Dependabo
 
 - **Before merge:** a pull request must not introduce a dependency or code with a known Medium-or-higher vulnerability or an open Medium-or-higher CodeQL finding. Such a change is fixed before merge or, if the finding does not affect the project, dismissed with a written justification.
 - **Licenses:** new third-party code must use an OSI-approved license compatible with MIT and be recorded in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); anything else is rejected.
-- **Not affected (VEX):** when a reported dependency vulnerability does not affect the project (for example, a CI-only tool path that is never reached), the alert is dismissed as not exploitable with the reason, and the status is published as an OpenVEX statement in the repository's security advisories.
+- **Not affected (VEX):** when a reported dependency vulnerability does not affect the project (for example, a CI-only tool path that is never reached), the alert is dismissed as not exploitable with the reason, and the status is recorded as an [OpenVEX](https://openvex.dev) statement in [`.openvex.json`](.openvex.json) at the repository root and referenced in the security advisory.
 
 ## Secrets and Credentials
 
