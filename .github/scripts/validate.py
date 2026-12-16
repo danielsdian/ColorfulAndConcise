@@ -11,6 +11,7 @@ Usage (from anywhere inside the repository):
     python .github/scripts/validate.py external-links   # same as the weekly CI job
     python .github/scripts/validate.py render           # formatters rendered by upstream's engine
     python .github/scripts/validate.py dco              # DCO sign-off since origin/main
+    python .github/scripts/validate.py coverage         # coverage reports for SonarQube Cloud
     python .github/scripts/validate.py --list           # list the checks
 
 The default run is every offline check. `external-links` and `render` need
@@ -18,10 +19,14 @@ the network, so they only run when named (CI runs each in its own job).
 `render` fetches AIOStreams' latest `main` (or uses `AIOSTREAMS_SRC`), bundles
 its formatter engine with esbuild and checks `formatter-cases.json`.
 `dco` compares HEAD with a base branch (`DCO_BASE`, default `origin/main`), so
-it also runs only when named (CI runs it on every pull request).
+it also runs only when named (CI runs it on every pull request). `coverage`
+runs the script tests under coverage.py and Node's test runner and writes
+`coverage/coverage.xml` and `coverage/lcov.info`, which the SonarQube Cloud
+workflow uploads; it only runs when named.
 
 Optional tools: `node`/`npm` (CSS syntax via css-tree), `luac` 5.4 (Lua
-syntax), PyYAML and pytest (`pip install -r .github/scripts/requirements.txt`).
+syntax), PyYAML and pytest (`pip install -r .github/scripts/requirements.txt`),
+coverage.py for `coverage` (`.github/scripts/requirements-coverage.txt`).
 Locally a missing tool is a warning; in CI (or with `--strict`) it is an error.
 """
 
@@ -745,10 +750,105 @@ def check_external_links(r: Reporter, args) -> None:
         r.ok(f"{len(external)} external links across {len(md_files)} Markdown files")
 
 
-def check_tests(r: Reporter, args) -> None:
-    """Unit tests of these scripts (pytest, .github/scripts/tests)."""
+# Node's built-in test runner covers the two helpers validate.py runs with node
+# (css-syntax.js, formatter-render.mjs); pytest covers the Python scripts.
+NODE_TEST_GLOB = "*.test.js"
+TAP_COUNT_RE = re.compile(r"^# (tests|fail) (\d+)$", re.MULTILINE)
+COVERAGE_RC = """\
+[run]
+branch = True
+relative_files = True
+source = .github/scripts
+omit = .github/scripts/tests/*
+"""
+
+
+def _run_node_tests(r: Reporter, *extra: str) -> bool:
+    """Run the node:test files in .github/scripts/tests; True when they pass."""
+    node = shutil.which("node")
+    if not node:
+        r.missing_tool("node is not installed: tests of css-syntax.js and formatter-render.mjs not run")
+        return False
+    tests = sorted((SCRIPTS / "tests").glob(NODE_TEST_GLOB))
+    result = subprocess.run(
+        [node, "--test", "--test-reporter=tap", "--test-reporter-destination=stdout", *extra, *map(str, tests)],
+        cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
+    )
+    counts = dict(TAP_COUNT_RE.findall(result.stdout))
+    summary = f"{counts.get('tests', '?')} test(s), {counts.get('fail', '?')} failed"
+    if result.returncode == 0:
+        r.ok(f"Node helper tests: {summary}")
+        return True
+    print(result.stdout + result.stderr)
+    r.error(f"node helper tests failed: {summary}")
+    return False
+
+
+def _script_lcov(text: str) -> str:
+    """Keep only the lcov records of .github/scripts' own files, with repository paths.
+
+    Node's coverage also lists the test files and the stand-in modules the
+    tests write to the temp folder; SonarQube Cloud only needs the helpers.
+    """
+    kept = []
+    for record in text.split("end_of_record"):
+        match = re.search(r"^SF:(.+)$", record, re.MULTILINE)
+        if not match:
+            continue
+        path = (ROOT / match.group(1).strip()).resolve()
+        if path.parent != SCRIPTS.resolve():
+            continue
+        source = f"SF:{path.relative_to(ROOT.resolve()).as_posix()}"
+        kept.append(record.strip("\n").replace(match.group(0), source, 1) + "\nend_of_record\n")
+    return "".join(kept)
+
+
+def check_coverage(r: Reporter, args) -> None:
+    """Coverage of the script tests for SonarQube Cloud (coverage/coverage.xml, coverage/lcov.info)."""
     import importlib.util
 
+    out = ROOT / "coverage"
+    out.mkdir(exist_ok=True)
+
+    if importlib.util.find_spec("coverage") is None or importlib.util.find_spec("pytest") is None:
+        r.missing_tool(
+            "coverage.py and pytest are not installed (pip install -r .github/scripts/requirements.txt "
+            "-r .github/scripts/requirements-coverage.txt): Python coverage not measured"
+        )
+    else:
+        rcfile = out / "coveragerc"
+        rcfile.write_text(COVERAGE_RC, encoding="utf-8")
+        env = dict(os.environ, COVERAGE_RCFILE=str(rcfile), COVERAGE_FILE=str(out / ".coverage"))
+        coverage = [sys.executable, "-m", "coverage"]
+        tests = subprocess.run(
+            [*coverage, "run", "-m", "pytest", "-q", "-p", "no:cacheprovider", str(SCRIPTS / "tests")],
+            cwd=ROOT, env=env, capture_output=True, text=True, encoding="utf-8",
+        )
+        if tests.returncode != 0:
+            print(tests.stdout + tests.stderr)
+            r.error("script tests failed under coverage.py: no Python coverage report")
+        else:
+            subprocess.run([*coverage, "xml", "-q", "-o", str(out / "coverage.xml")], cwd=ROOT, env=env, check=True)
+            report = subprocess.run(
+                [*coverage, "report", "--format=total"], cwd=ROOT, env=env,
+                capture_output=True, text=True, encoding="utf-8", check=True,
+            )
+            r.ok(f"Python coverage {report.stdout.strip()}% (coverage/coverage.xml)")
+
+    raw = out / "lcov-raw.info"
+    if _run_node_tests(
+        r, "--experimental-test-coverage", "--test-reporter=lcov", f"--test-reporter-destination={raw}",
+    ):
+        lcov = _script_lcov(raw.read_text(encoding="utf-8"))
+        (out / "lcov.info").write_text(lcov, encoding="utf-8", newline="\n")
+        r.ok(f"Node helper coverage for {lcov.count('end_of_record')} file(s) (coverage/lcov.info)")
+
+
+def check_tests(r: Reporter, args) -> None:
+    """Unit tests of these scripts (pytest and node --test, .github/scripts/tests)."""
+    import importlib.util
+
+    _run_node_tests(r)
     if importlib.util.find_spec("pytest") is None:
         r.missing_tool("pytest is not installed (pip install -r .github/scripts/requirements.txt): tests not run")
         return
@@ -816,10 +916,12 @@ CHECKS: dict[str, Callable[[Reporter, argparse.Namespace], None]] = {
     "external-links": check_external_links,
     "render": check_render,
     "dco": check_dco,
+    "coverage": check_coverage,
 }
 # Run only when named: external-links and render need the network (CI: their
-# own jobs); dco needs a base branch to compare with (CI: pull requests).
-OPT_IN_CHECKS = {"external-links", "render", "dco"}
+# own jobs); dco needs a base branch to compare with (CI: pull requests);
+# coverage repeats the tests for SonarQube Cloud (CI: its own workflow).
+OPT_IN_CHECKS = {"external-links", "render", "dco", "coverage"}
 
 
 def main(argv: list[str] | None = None) -> int:

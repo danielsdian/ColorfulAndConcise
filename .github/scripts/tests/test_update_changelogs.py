@@ -106,3 +106,75 @@ def test_main_rejects_non_sha_before(monkeypatch):
     monkeypatch.delenv("PUSH_BEFORE_SHA", raising=False)
     with pytest.raises(SystemExit):
         uc.main(["--dry-run", "--before", "--output=/tmp/x"])
+
+
+def test_main_rejects_a_before_value_that_is_not_a_sha(monkeypatch):
+    monkeypatch.delenv("PUSH_BEFORE_SHA", raising=False)
+    with pytest.raises(SystemExit):
+        uc.main(["--dry-run", "--before", "HEAD~1"])
+
+
+def test_main_rejects_a_push_before_value_that_is_not_a_sha(monkeypatch):
+    monkeypatch.setenv("PUSH_BEFORE_SHA", "main")
+    with pytest.raises(SystemExit):
+        uc.main(["--dry-run", "--before", ""])
+
+
+def head(repo, ref="HEAD"):
+    root, _ = repo
+    return subprocess.run(["git", "rev-parse", ref], cwd=root, check=True, capture_output=True, text=True).stdout.strip()
+
+
+def test_start_commit_order(repo, monkeypatch):
+    root, _ = repo
+    commit(repo, "CSS Skins/demo.css", "a {}\n", "feat: initial skin")
+    first = head(repo)
+    # --before wins over everything.
+    assert uc.start_commit("CSS Skins/demo_changelog.md", "HEAD", "abc1234", first) == "abc1234"
+    # No changelog yet: the push's before SHA, unless it is the all-zero "new branch" SHA.
+    assert uc.start_commit("CSS Skins/demo_changelog.md", "HEAD", "", first) == first
+    assert uc.start_commit("CSS Skins/demo_changelog.md", "HEAD", "", "0" * 40) == "HEAD~1"
+    # A changelog that exists but was never committed has no last update either.
+    (root / "CSS Skins/demo_changelog.md").write_text("## 1.0.0\n", encoding="utf-8")
+    assert uc.start_commit("CSS Skins/demo_changelog.md", "HEAD", "", "") == "HEAD~1"
+
+
+def test_push_before_sha_sets_the_range_for_a_new_changelog(repo, monkeypatch):
+    root, _ = repo
+    commit(repo, "CSS Skins/demo.css", "a {}\n", "feat: initial skin")
+    base = head(repo)
+    commit(repo, "CSS Skins/demo.css", "a { color: red; }\n", "fix: red links")
+    commit(repo, "CSS Skins/demo.css", "a { color: blue; }\n", "fix: blue links")
+    monkeypatch.setenv("PUSH_BEFORE_SHA", base)
+
+    assert uc.main([]) == 0
+
+    text = (root / "CSS Skins/demo_changelog.md").read_text(encoding="utf-8")
+    assert text == "## 1.0.1\n\n- Red links.\n- Blue links.\n"
+
+
+def test_commits_without_a_usable_subject_write_nothing(repo, capsys):
+    root, _ = repo
+    commit(repo, "CSS Skins/demo.css", "a {}\n", "feat: initial skin")
+    commit(repo, "CSS Skins/demo.css", "a { color: red; }\n", "chore:")
+
+    assert uc.main(["--dry-run"]) == 0
+
+    # The pending range holds only "chore:", which has no text left for a bullet.
+    assert capsys.readouterr().out == "No pending changelog entries.\n"
+
+
+def test_script_entry_point(repo, monkeypatch, capsys):
+    import pathlib
+    import runpy
+    import sys
+
+    # runpy runs a fresh copy of the script, whose ROOT is this repository;
+    # an empty range (HEAD..HEAD) in --dry-run mode only reads its history.
+    sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=pathlib.Path(uc.__file__).parent,
+                         check=True, capture_output=True, text=True).stdout.strip()
+    monkeypatch.setattr(sys, "argv", ["update_changelogs.py", "--dry-run", "--before", sha, "--after", sha])
+    with pytest.raises(SystemExit) as exit_info:
+        runpy.run_path(uc.__file__, run_name="__main__")
+    assert exit_info.value.code == 0
+    assert capsys.readouterr().out == "No pending changelog entries.\n"
