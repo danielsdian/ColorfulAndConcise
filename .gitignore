@@ -13,6 +13,9 @@ _audit.py
 # Python
 __pycache__/
 .pytest_cache/
+# Coverage reports from `validate.py coverage` (SonarQube Cloud workflow)
+.coverage
+coverage/
 
 # Node.js
 node_modules/
