@@ -30,6 +30,14 @@ precedence = "closest"
 SPDX-FileCopyrightText = "2026 Daniel Sterzeck Dian"
 SPDX-License-Identifier = "MIT"
 
+# Script tests write SPDX tags into fixture strings to exercise the checks, so
+# REUSE must not read them as the test file's own licensing.
+[[annotations]]
+path = ".github/scripts/tests/**"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Daniel Sterzeck Dian"
+SPDX-License-Identifier = "MIT"
+
 # Netflix skin: own CSS plus the embedded Inter font (Latin subset).
 [[annotations]]
 path = "CSS Skins/netflix.css"
