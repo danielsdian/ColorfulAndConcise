@@ -9,7 +9,7 @@ Before making changes, please keep edits aligned with the project's existing lay
 - **Formatters (`Formatter/`):** `Sterzeck_formatter.json` and `Sterzeck_formatter_ptbr.json`
 - **TRaSH Guides PT-BR (`SEL/`):** `trash-guides-ptbr.json`
 - **Quick Filters (`QuickFilters/`):** `quick-filters-ptbr.json`, a web app quick filter pack built on the SEL tiers
-- **CSS Skins (`CSS Skins/`):** every top-level `.css` file is a skin (`netflix.css`, `apple-tv.css`), plus reference screenshots and font licenses
+- **CSS Skins (`CSS Skins/`):** every top-level `.css` file is a skin (`netflix.css`, `apple-tv.css`), plus screenshots of the skins and font licenses
 - **mpv Configurations (`mpvconf/`):** Hardware-specific `mpv.conf`, `input.conf`, Lua scripts, and GLSL shaders
 
 ## How to Contribute
@@ -49,7 +49,7 @@ Every pull request is reviewed by the maintainer before merge (see [`CODEOWNERS`
 
 - **CI is green:** every required check in `validate.yml` passes on the latest commit.
 - **It is correct:** formatter and SEL regex were tested against varied release names; skins were checked in AIOStreams / SELection on desktop and mobile; `mpv` changes load without console errors on the stated hardware.
-- **It is safe:** no script-running CSS, no external resource loads, no new third-party code without its license and origin in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), and nothing that weakens the points in the [Security Assurance Case](ASSURANCE_CASE.md).
+- **It is safe:** no script-running CSS, no external resource loads, no new third-party code without its license and origin in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), an annotation in [`REUSE.toml`](REUSE.toml) and its license text in `LICENSES/`, and nothing that weakens the points in the [Security Assurance Case](ASSURANCE_CASE.md).
 - **It is complete:** tests follow the Testing Policy above, documentation (README, `AGENTS.md`) matches the change, the PR template checklist is filled in, and visual changes include before/after screenshots.
 - **It is focused:** one topic per pull request, with a Conventional Commits title.
 
@@ -58,7 +58,7 @@ Reviewers comment on the pull request; the author addresses each comment or expl
 ## Static Analysis and Security Checks
 
 - **CI checks (`validate.yml`):** CSS syntax via `css-tree`, Lua syntax via `luac`, JSON and YAML parsing, Markdown linting with `markdownlint-cli2`, and project-specific rules (for example, rejecting script-running CSS such as `behavior`).
-- **CodeQL:** GitHub code scanning analyzes the workflows on every pull request and weekly; findings appear under the repository's Security tab and must be fixed or triaged before merge.
+- **CodeQL (`codeql.yml`):** code scanning analyzes the workflows, the Python scripts and the JavaScript helpers in `.github/scripts/` on every pull request and push to `main` (no path filter) and weekly; findings appear under the repository's Security tab and must be fixed or triaged before merge.
 - **Dependency review (`dependency-review.yml`):** every pull request that adds or updates a GitHub Action or Python tool with a known vulnerability of moderate severity or higher fails this check and cannot be merged.
 - **OpenSSF Scorecard and Dependabot:** `scorecard.yml` scores the repository's supply-chain practices weekly, and Dependabot keeps pinned actions and hash-locked Python tools up to date.
 

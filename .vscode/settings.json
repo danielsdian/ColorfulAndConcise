@@ -11,7 +11,6 @@
     "**/*_changelog.md": true,
     "**/*.glsl": true,
     "**/netflix.css": true,
-    "CSS Skins/References/**": true,
     "CSS Skins/Screenshots/**": true,
     "**/__pycache__": true
   },
@@ -41,7 +40,6 @@
     "**/.pytest_cache": true
   },
   "files.watcherExclude": {
-    "CSS Skins/References/**": true,
     "CSS Skins/Screenshots/**": true
   },
   "[json]": {
