@@ -21,7 +21,7 @@ No other person or team has write or admin access. Automated accounts act only t
 ## Decision Making
 
 - The maintainer makes final decisions (a "benevolent dictator" model), after discussion in the relevant issue, Discussion or pull request.
-- Changes reach `main` only through pull requests that pass the required CI checks of the `Protect main` ruleset; force pushes and branch deletion are blocked.
+- Changes reach `main` only through pull requests that pass the required CI checks of the `Protect main` ruleset (a copy is kept in [`.github/rulesets/main.json`](.github/rulesets/main.json)); force pushes and branch deletion are blocked.
 - Larger changes (a new skin, a new formatter section, a new `mpv` profile) should start as an issue or Discussion so the approach can be agreed before the work is done.
 - Disagreements are resolved by discussion on the merits; the Code of Conduct applies to every exchange.
 

@@ -1,0 +1,9 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://github.com/danielsdian/ColorfulAndConcise/blob/main/.openvex.json",
+  "author": "ColorfulAndConcise maintainer",
+  "role": "Maintainer",
+  "timestamp": "2026-12-16T00:00:00Z",
+  "version": 1,
+  "statements": []
+}

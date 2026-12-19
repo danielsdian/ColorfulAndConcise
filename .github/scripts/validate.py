@@ -865,6 +865,35 @@ def check_tests(r: Reporter, args) -> None:
         r.error(f"script tests failed: {summary}")
 
 
+REUSE_LINE_RE = re.compile(r"^(.+?):(?:(\d+):)? (.+)$")
+
+
+def check_reuse(r: Reporter, args) -> None:
+    """REUSE 3.3: every file has copyright and license info (REUSE.toml, LICENSES/)."""
+    import importlib.util
+
+    if importlib.util.find_spec("reuse") is None:
+        r.missing_tool("reuse is not installed (pip install -r .github/scripts/requirements.txt): licensing not checked")
+        return
+    result = subprocess.run(
+        [sys.executable, "-m", "reuse", "--root", str(ROOT), "lint", "--lines"],
+        cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
+    )
+    if result.returncode == 0:
+        r.ok("REUSE 3.3: every file has copyright and license information")
+        return
+    problems = [line for line in (result.stdout + result.stderr).splitlines() if line.strip()]
+    for line in problems:
+        match = REUSE_LINE_RE.match(line)
+        if match and (ROOT / match.group(1)).exists():
+            lineno = int(match.group(2)) if match.group(2) else None
+            r.error(f"REUSE: {match.group(3)} (annotate it in REUSE.toml)", ROOT / match.group(1), lineno)
+        else:
+            r.error(f"REUSE: {line}")
+    if not problems:
+        r.error(f"reuse lint failed with exit code {result.returncode}")
+
+
 SIGNOFF_RE = re.compile(r"^Signed-off-by: .+ <[^<>@\s]+@[^<>\s]+>\s*$", re.MULTILINE)
 
 
@@ -912,6 +941,7 @@ CHECKS: dict[str, Callable[[Reporter, argparse.Namespace], None]] = {
     "css": check_css,
     "mpv": check_mpv,
     "links": check_links,
+    "reuse": check_reuse,
     "tests": check_tests,
     "external-links": check_external_links,
     "render": check_render,

@@ -1,0 +1,53 @@
+name: CodeQL
+
+# Replaces CodeQL "default setup", which skips documentation-only pull requests
+# (leaving Scorecard's SAST check at "not run on all commits") and did not cover
+# the JavaScript CI helpers. This runs on every pull request and push to main,
+# with no path filter. Default setup must be turned off for these uploads to be
+# accepted (Settings > Advanced Security > CodeQL analysis).
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 9 * * 2"  # Tuesdays 09:17 UTC (06:17 America/Sao_Paulo)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    name: CodeQL (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write  # upload the SARIF to code scanning
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        # Workflows, the Python validation and changelog scripts, and the
+        # JavaScript helpers in .github/scripts/. Nothing here needs a build.
+        language: [actions, python, javascript-typescript]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c  # v4.39.7
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+
+      - name: Analyze
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c  # v4.39.7
+        with:
+          category: /language:${{ matrix.language }}

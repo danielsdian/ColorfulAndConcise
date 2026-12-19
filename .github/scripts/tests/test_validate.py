@@ -372,3 +372,32 @@ def test_quickfilters_rejects_unknown_fields_bad_regex_missing_query_and_unknown
 def test_quickfilters_rejects_wrong_shape(repo):
     write(repo, "QuickFilters/p.json", json.dumps([{"name": "A", "query": "a"}], indent=2) + "\n")
     assert run(validate.check_quickfilters).errors == 1
+
+
+# --- reuse ------------------------------------------------------------------
+
+def test_reuse_accepts_annotated_files(repo):
+    pytest.importorskip("reuse")
+    write(repo, "LICENSES/MIT.txt", "MIT License\n")
+    write(repo, "REUSE.toml", 'version = 1\n\n[[annotations]]\npath = "**"\nSPDX-FileCopyrightText = "2026 Someone"\nSPDX-License-Identifier = "MIT"\n')
+    write(repo, "a.json", "{}\n")
+    assert run(validate.check_reuse).errors == 0
+
+
+def test_reuse_flags_files_without_licensing(repo):
+    pytest.importorskip("reuse")
+    write(repo, "LICENSES/MIT.txt", "MIT License\n")
+    write(repo, "REUSE.toml", 'version = 1\n\n[[annotations]]\npath = "a.json"\nSPDX-FileCopyrightText = "2026 Someone"\nSPDX-License-Identifier = "MIT"\n')
+    write(repo, "a.json", "{}\n")
+    write(repo, "b.css", "a {}\n")
+    reporter = run(validate.check_reuse)
+    assert reporter.errors >= 1
+
+
+def test_reuse_without_tool_is_a_missing_tool(repo, monkeypatch):
+    import importlib.util
+
+    real_find_spec = importlib.util.find_spec
+    monkeypatch.setattr(importlib.util, "find_spec", lambda name, *a: None if name == "reuse" else real_find_spec(name, *a))
+    assert run(validate.check_reuse).warnings == 1
+    assert run(validate.check_reuse, strict=True).errors == 1

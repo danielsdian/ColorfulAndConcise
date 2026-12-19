@@ -1,0 +1,4 @@
+Contact: https://github.com/danielsdian/ColorfulAndConcise/security/advisories/new
+Policy: https://github.com/danielsdian/ColorfulAndConcise/blob/main/SECURITY.md
+Preferred-Languages: en, pt-BR
+Expires: 2027-06-30T00:00:00.000Z

@@ -60,7 +60,7 @@ Out of scope: vulnerabilities in AIOStreams, `mpv`, browsers or GPU drivers them
 | CWE-79 / CSS injection (script-running CSS such as `behavior`, `expression()`) | CSS skins | `validate.py` rejects the word `behavior` anywhere in a skin; CSS parsed with `css-tree` |
 | CWE-829 (inclusion of functionality from an untrusted control sphere) | External `@import` or `url()` in skins; unpinned actions | Fonts embedded as `data:` URLs; actions pinned by SHA |
 | CWE-200 (exposure of information) via tracking resources | Skins loading remote images or fonts | No external resource loads in skins; reviewed in every PR |
-| CWE-78 (command injection) | Lua scripts, workflow `run:` steps | Lua uses only the `mp` API with no `os`/`io` calls; workflows do not interpolate untrusted event data into shell commands; CodeQL analyzes workflows |
+| CWE-78 (command injection) | Lua scripts, workflow `run:` steps | Lua uses only the `mp` API with no `os`/`io` calls; workflows do not interpolate untrusted event data into shell commands; CodeQL (`codeql.yml`) analyzes workflows, Python and JavaScript on every pull request |
 | CWE-798 / CWE-312 (hard-coded or exposed credentials) | Any file | No credentials in the repository; secret scanning with push protection |
 | CWE-1104 (unmaintained third-party components) | Actions, Python tools, shaders | Dependabot daily updates; upstream origins recorded for shaders |
 | CWE-20 (improper input validation) | Regex in formatter and SEL expressions | Malformed regex or JSON is rejected by CI; patterns are tested against sample release names before merge |
