@@ -10,7 +10,7 @@ SPDX-PackageDownloadLocation = "https://github.com/danielsdian/ColorfulAndConcis
 # THIRD_PARTY_NOTICES.md.
 
 # Project content: formatters, Stream Expressions, quick filters, CSS skins,
-# mpv configuration, Lua scripts, CI scripts, documentation and screenshots.
+# mpv configuration, Lua scripts, CI scripts and documentation.
 [[annotations]]
 path = [
   "*",
@@ -20,7 +20,6 @@ path = [
   ".vscode/**",
   ".well-known/**",
   "CSS Skins/*",
-  "CSS Skins/Screenshots/**",
   "Formatter/**",
   "QuickFilters/**",
   "SEL/**",
