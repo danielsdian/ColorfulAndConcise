@@ -51,18 +51,6 @@ Custom dark theme (`CSS Skins/netflix.css`) designed for **AIOStreams / SELectio
 * **Player Styling:** Adds a red timeline, centered title and episode details, clean OSD controls, and unboxed subtitles where the web player supports CSS subtitles.
 * **Accessible Navigation:** Draws a visible focus ring on every control reached by keyboard or remote and turns off animations and hover zooms when the system asks for reduced motion (see the [Accessibility Statement](ACCESSIBILITY.md)).
 
-![Netflix skin: home hero on desktop](CSS%20Skins/Screenshots/Netflix/Netflix%20Desktop%20Hero.jpeg)
-
-<details>
-<summary>More Netflix skin screenshots (catalog, title page, player)</summary>
-
-![Netflix skin: catalog rows](CSS%20Skins/Screenshots/Netflix/Netflix%20Desktop%20Catalog.jpeg)
-![Netflix skin: title page](CSS%20Skins/Screenshots/Netflix/Netflix%20Desktop%20Title.jpeg)
-![Netflix skin: player](CSS%20Skins/Screenshots/Netflix/Netflix%20Desktop%20Player.jpeg)
-![Netflix skin: player while buffering](CSS%20Skins/Screenshots/Netflix/Netflix%20Desktop%20Player%20Buffering.jpeg)
-
-</details>
-
 ### 3. Apple TV-Inspired CSS Skin
 
 Custom dark theme (`CSS Skins/apple-tv.css`) designed for **AIOStreams / SELection**:
