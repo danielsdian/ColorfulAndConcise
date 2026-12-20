@@ -29,9 +29,8 @@ package-lock.json
 .*-audit.cjs
 .*-audit.js
 
-# Ad-hoc test screenshots (reference prints under CSS Skins/References/ are kept)
+# Ad-hoc test screenshots
 *.png
-!CSS Skins/References/**/*.png
 
 # Editors
 .vscode/*

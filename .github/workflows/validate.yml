@@ -85,6 +85,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: python .github/scripts/validate.py links
 
+      - name: Check licensing (REUSE)
+        if: ${{ !cancelled() }}
+        run: python .github/scripts/validate.py reuse
+
       - name: Test validation and changelog scripts
         if: ${{ !cancelled() }}
         run: python .github/scripts/validate.py tests
