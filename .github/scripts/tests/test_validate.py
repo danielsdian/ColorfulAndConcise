@@ -293,7 +293,7 @@ def test_links_find_broken_local_links_but_skip_code_and_urls(repo):
     write(repo, "CSS Skins/a.css", "a {}\n")
     _, broken, external = validate.scan_markdown()
     assert [target for _, target in broken] == ["missing.md"]
-    assert "https://example.com" in external
+    assert list(external) == ["https://example.com"]
 
 
 def test_cli_rejects_unknown_check():
