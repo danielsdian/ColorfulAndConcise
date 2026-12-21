@@ -1,3 +1,7 @@
+## 1.1.1
+
+- Keep the search field clear of the bar's end group (#74).
+
 ## 1.1.0
 
 - Style version badges, empty quick filters, player lists, errors and mini player; add a TV block (#59).
