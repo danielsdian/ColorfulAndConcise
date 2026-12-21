@@ -44,7 +44,7 @@ When adding a skin: drop `<name>.css` at the top level of `CSS Skins/` — valid
 
 ## Apple TV CSS Skin (`CSS Skins/apple-tv.css`)
 
-- Emulate the real Apple TV UI: charcoal `#1f1f1f` page surfaces, a black top bar with centered navigation and an outlined `Buscar` field, white accents, a full-width featured backdrop, and generously rounded catalog cards. Preserve the app's native settings and profile actions.
+- Emulate the real Apple TV UI: charcoal `#1f1f1f` page surfaces, a black top bar with centered navigation and an outlined search field (labelled `Search`, or `Buscar` in Portuguese), white accents, a full-width featured backdrop, and generously rounded catalog cards. Preserve the app's native settings and profile actions.
 - **Recommended setup:** custom theme with no preset — Accent `#1f1f1f`, Background `#050a0d` (Settings → Theme) — plus **Poster** catalogs as the primary shape (2:3 cards, generous radius); Landscape (wide 3:2) is secondary — see the compatibility matrix above.
 - Use the platform system font stack. Do not add embedded fonts or other third-party assets unless their licenses explicitly allow web embedding and redistribution.
 - Keep the original AIOStreams brand and all playback controls. Preserve wide-card metadata such as progress and episode details.

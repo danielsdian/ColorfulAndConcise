@@ -111,8 +111,7 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
 [data-ui="top-tabs"][data-style] > div,
 [data-ui="top-tabs-pages"],
 [data-ui="top-tabs-end"],
-[data-ui="top-tabs-actions"],
-[data-ui="top-tabs-divider"] {
+[data-ui="top-tabs-actions"] {
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
@@ -148,10 +147,6 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
   display: flex !important;
 }
 
-html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs-pages"] [data-ui="nav-item"][data-name="party"] {
-  display: inline-flex !important;
-}
-
 [data-ui="top-tabs-pages"] [data-ui="nav-item"]:not([data-name="search"]) svg,
 [data-ui="top-tabs-pages"] [data-ui="nav-item"]:not([data-name="search"]) > span:has(svg) {
   display: none !important;
@@ -174,6 +169,12 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs-pages"] [data-
   background: transparent !important;
   color: rgb(255 255 255 / 0.78) !important;
   transition: color 200ms var(--apple-ease), background-color 200ms var(--apple-ease);
+}
+
+/* A tab the app leaves out for lack of room stays out (it is in the account
+   menu), so the tabs never run into the search field or the actions. */
+[data-ui="top-tabs-pages"] [data-ui="nav-item"]:not([data-shown]) {
+  display: none !important;
 }
 
 [data-ui="top-tabs-pages"] [data-ui="nav-item"]:not([data-name="search"]):hover,
@@ -281,7 +282,26 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs-pages"] [data-
     height: 1.1rem !important;
   }
 
-  html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs-pages"] [data-ui="nav-item"][data-name="search"]::after {
+  /* The app's own label for the page, in the app's language ("Search" in
+     English); the app hides it when tab names are off. */
+  html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs-pages"] [data-ui="nav-item"][data-name="search"] > span + span {
+    display: inline !important;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: rgb(255 255 255 / 0.72);
+    font-size: 0.9rem;
+    font-weight: 400;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  /* Portuguese: Apple TV's word for the field, not the app's "Pesquisar". */
+  html[lang^="pt"]:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs-pages"] [data-ui="nav-item"][data-name="search"] > span + span {
+    display: none !important;
+  }
+
+  html[lang^="pt"]:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs-pages"] [data-ui="nav-item"][data-name="search"]::after {
     content: "Buscar";
     color: rgb(255 255 255 / 0.72);
     font-size: 0.9rem;
@@ -291,11 +311,39 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs-pages"] [data-
   }
 }
 
+/* Desktop app below 1280px: its window buttons share the bar's end, so the
+   search field folds back to the round icon. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"]:has([data-ui="top-window-buttons"]) [data-ui="top-tabs-pages"] [data-ui="nav-item"][data-name="search"] {
+    width: 2.25rem !important;
+    min-width: 2.25rem !important;
+    height: 2.25rem !important;
+    justify-content: center !important;
+    gap: 0 !important;
+    padding: 0 !important;
+    border-color: transparent !important;
+    border-radius: 9999px !important;
+  }
+
+  html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"]:has([data-ui="top-window-buttons"]) [data-ui="top-tabs-pages"] [data-ui="nav-item"][data-name="search"] > span + span {
+    display: none !important;
+  }
+
+  html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"]:has([data-ui="top-window-buttons"]) [data-ui="top-tabs-pages"] [data-ui="nav-item"][data-name="search"]::after {
+    content: none;
+  }
+}
+
+/* Wide screens: the tabs and the search field sit centred together in the
+   middle column, so the app's own fitting (which moves tabs that don't fit
+   into the account menu) counts the field, and the end group grows freely
+   with the desktop app's divider and window buttons. Side columns never
+   shrink below their content, so nothing overlaps. */
 @media (min-width: 1280px) {
   html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] > div {
     position: relative !important;
     display: grid !important;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
+    grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr) !important;
     align-items: center !important;
   }
 
@@ -303,20 +351,25 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs-pages"] [data-
     justify-self: center !important;
     flex: 0 1 auto !important;
     width: max-content !important;
-    max-width: calc(100vw - 32rem) !important;
+    max-width: none !important;
     margin: 0 !important;
   }
 
   html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs-pages"] [data-ui="nav-item"][data-name="search"] {
-    position: absolute !important;
-    top: 50% !important;
-    right: calc(2.5rem + 6.5rem + 1.25rem) !important;
-    margin: 0 !important;
-    transform: translateY(-50%) !important;
+    margin: 0 0 0 0.75rem !important;
   }
 
   html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs-end"] {
     justify-self: end !important;
+  }
+}
+
+/* Desktop app from 1280px to 1439px: a shorter field keeps room for the
+   window buttons. */
+@media (min-width: 1280px) and (max-width: 1439px) {
+  html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"]:has([data-ui="top-window-buttons"]) [data-ui="top-tabs-pages"] [data-ui="nav-item"][data-name="search"] {
+    width: 9rem !important;
+    min-width: 9rem !important;
   }
 }
 
@@ -512,9 +565,13 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs-pages"] [data-
   line-height: 1.45 !important;
 }
 
+/* The app pins the dots to the end edge; clearing it keeps the pill around
+   the dots instead of stretching from the centre to the edge. */
 [data-ui="hero-dots"] {
   position: absolute !important;
   left: 50% !important;
+  right: auto !important;
+  width: max-content !important;
   bottom: 1.25rem !important;
   z-index: 3 !important;
   display: flex !important;
@@ -835,10 +892,12 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-page="item"] [data-ui="item
   padding-bottom: 3rem !important;
 }
 
+/* The app already pads the body above the header by 38vh (26vh from 1024px),
+   so the header's own height stops near 90vh and Play stays on screen. */
 [data-page="item"] [data-ui="item-header"] {
   position: relative !important;
   z-index: 2 !important;
-  min-height: 78vh !important;
+  min-height: 52vh !important;
   max-width: 72rem !important;
   box-sizing: border-box !important;
   display: flex !important;
@@ -846,6 +905,12 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-page="item"] [data-ui="item
   justify-content: flex-end !important;
   padding-top: 3.25rem !important;
   padding-bottom: 1.25rem !important;
+}
+
+@media (min-width: 1024px) {
+  [data-page="item"] [data-ui="item-header"] {
+    min-height: 64vh !important;
+  }
 }
 
 [data-ui="item-header"] > :not([data-ui="item-poster"]) {
