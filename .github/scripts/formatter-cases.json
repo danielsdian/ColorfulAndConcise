@@ -45,6 +45,127 @@
       }
     },
     {
+      "label": "Dolby Vision profile 8.1 with level",
+      "fields": {
+        "stream": {
+          "visualTags": [
+            "DV",
+            "HDR10"
+          ],
+          "dvProfile": 8,
+          "dvCompatibilityId": 1,
+          "dvLevel": 6
+        }
+      },
+      "expect": {
+        "all": {
+          "lines": [
+            "🎨 DV • HDR10 🔷 DV P8.1 L6"
+          ],
+          "absent": [
+            "{",
+            "}"
+          ]
+        }
+      }
+    },
+    {
+      "label": "Dolby Vision profile 8.4 (HLG base) without level",
+      "fields": {
+        "stream": {
+          "visualTags": [
+            "DV",
+            "HLG"
+          ],
+          "dvProfile": 8,
+          "dvCompatibilityId": 4
+        }
+      },
+      "expect": {
+        "all": {
+          "lines": [
+            "🎨 DV • HLG 🔷 DV P8.4"
+          ],
+          "absent": [
+            "P8.4 L",
+            "{",
+            "}"
+          ]
+        }
+      }
+    },
+    {
+      "label": "Dolby Vision profile 7 keeps no compatibility suffix",
+      "fields": {
+        "stream": {
+          "visualTags": [
+            "DV",
+            "HDR10"
+          ],
+          "dvProfile": 7,
+          "dvCompatibilityId": 6,
+          "dvLevel": 6
+        }
+      },
+      "expect": {
+        "all": {
+          "lines": [
+            "🎨 DV • HDR10 🔷 DV P7 L6"
+          ],
+          "absent": [
+            "P7.6"
+          ]
+        }
+      }
+    },
+    {
+      "label": "Dolby Vision profile 5 keeps no compatibility suffix",
+      "fields": {
+        "stream": {
+          "visualTags": [
+            "DV"
+          ],
+          "dvProfile": 5,
+          "dvCompatibilityId": 0,
+          "dvLevel": 9
+        }
+      },
+      "expect": {
+        "all": {
+          "lines": [
+            "🎨 DV 🔷 DV P5 L9"
+          ],
+          "absent": [
+            "P5.0"
+          ]
+        }
+      }
+    },
+    {
+      "label": "Dolby Vision profile 8 without probe data stays DV P8",
+      "fields": {
+        "stream": {
+          "visualTags": [
+            "DV",
+            "HDR10"
+          ],
+          "dvProfile": 8
+        }
+      },
+      "expect": {
+        "all": {
+          "lines": [
+            "🎨 DV • HDR10 🔷 DV P8"
+          ],
+          "absent": [
+            "P8.",
+            "{",
+            "}"
+          ]
+        }
+      }
+    },
+    {
       "label": "empty stream renders nothing broken",
       "fields": {},
       "expect": {
