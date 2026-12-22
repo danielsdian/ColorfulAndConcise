@@ -414,6 +414,25 @@ def check_render(r: Reporter, args) -> None:
     evaluate_renders(r, load_json_strict(read_text(RENDER_CASES))["cases"], json.loads(rendered.stdout))
 
 
+def comment_names(expression: str) -> list[str]:
+    """Names from /*...*/ comments, stripped, skipping comments that start with # or are empty.
+
+    Linear-time equivalent of
+    [m.strip() for m in re.findall(r"/\\*\\s*([^#*][^*]*?)\\s*\\*/", expression)].
+    """
+    names: list[str] = []
+    start = expression.find("/*")
+    while start != -1:
+        close = expression.find("*", start + 2)
+        content = expression[start + 2:close] if close != -1 else ""
+        if content and content[0] != "#" and expression.startswith("/", close + 1):
+            names.append(content.strip())
+            start = expression.find("/*", close + 2)
+        else:
+            start = expression.find("/*", start + 1)
+    return names
+
+
 def check_sel(r: Reporter, args) -> None:
     """trash-guides-ptbr.json: 10000/5000/1000 group tiers, track tiers, no duplicates."""
     path = ROOT / "SEL/trash-guides-ptbr.json"
@@ -440,7 +459,7 @@ def check_sel(r: Reporter, args) -> None:
         if not isinstance(score, int) or not 0 < score <= TRACK_TIER_MAX:
             r.error(f"track tier score must be 1..{TRACK_TIER_MAX}, got {score!r}: {expression[:80]}", path)
 
-    names = [m.strip() for item in everything for m in re.findall(r"/\*\s*([^#*][^*]*?)\s*\*/", item.get("expression", ""))[:1]]
+    names = [name for item in everything for name in comment_names(item.get("expression", ""))[:1]]
     if len(names) != len(everything):
         r.error("every ranked expression needs a name comment such as /*PT-BR Tier 1*/", path)
     for dupe in sorted(n for n, c in collections.Counter(names).items() if c > 1):
@@ -493,9 +512,9 @@ def check_quickfilters(r: Reporter, args) -> None:
     sel_path = ROOT / "SEL/trash-guides-ptbr.json"
     try:
         sel_names = {
-            name.strip()
+            name
             for item in load_json_strict(read_text(sel_path))
-            for name in re.findall(r"/\*\s*([^#*][^*]*?)\s*\*/", item.get("expression", ""))
+            for name in comment_names(item.get("expression", ""))
         }
     except Exception:  # noqa: BLE001
         sel_names = set()
@@ -689,6 +708,29 @@ MD_URL_RE = re.compile(r"https?://(?:[^\s<>()\[\]\"']|\([^\s<>()\[\]\"']*\))+")
 MD_CODE_RE = re.compile(r"```[\s\S]*?```|`[^`\n]*`")
 
 
+def strip_link_title(target: str) -> str:
+    """Drop an optional "title" after a Markdown link target.
+
+    Linear-time equivalent of re.sub with the pattern \\s+["'].*$ and an empty
+    replacement, for a target without trailing whitespace: cut at the first
+    whitespace run that is followed by a quote with no newline after it.
+    """
+    last_newline = target.rfind("\n")
+    n = len(target)
+    i = 0
+    while i < n:
+        if not target[i].isspace():
+            i += 1
+            continue
+        end = i
+        while end < n and target[end].isspace():
+            end += 1
+        if end < n and target[end] in "\"'" and end > last_newline:
+            return target[:i]
+        i = end
+    return target
+
+
 def scan_markdown() -> tuple[list[pathlib.Path], list[tuple[pathlib.Path, str]], set[str]]:
     """Return (Markdown files, broken local links, external URLs)."""
     md_files = files_with_ext(".md")
@@ -697,7 +739,7 @@ def scan_markdown() -> tuple[list[pathlib.Path], list[tuple[pathlib.Path, str]],
     for md in md_files:
         text = MD_CODE_RE.sub("", read_text(md))
         for match in MD_LINK_RE.finditer(text):
-            target = re.sub(r"""\s+["'].*$""", "", match.group(2).strip()).strip("<>")
+            target = strip_link_title(match.group(2).strip()).strip("<>")
             if not target or target.startswith(("mailto:", "#")):
                 continue
             if target.startswith(("http://", "https://")):
@@ -865,7 +907,28 @@ def check_tests(r: Reporter, args) -> None:
         r.error(f"script tests failed: {summary}")
 
 
-REUSE_LINE_RE = re.compile(r"^(.+?):(?:(\d+):)? (.+)$")
+def parse_reuse_line(line: str) -> tuple[str, str | None, str] | None:
+    """Split a `reuse lint --lines` line into (path, line number or None, message).
+
+    Linear-time equivalent of re.match(r"^(.+?):(?:(\\d+):)? (.+)$", line).groups():
+    the path is the shortest prefix that lets the rest parse, and None means no match.
+    """
+    if line.endswith("\n"):
+        line = line[:-1]
+    if "\n" in line:
+        return None
+    n = len(line)
+    for colon in range(1, n):
+        if line[colon] != ":":
+            continue
+        end = colon + 1
+        while end < n and line[end].isdecimal():
+            end += 1
+        if end > colon + 1 and line.startswith(": ", end) and end + 2 < n:
+            return line[:colon], line[colon + 1:end], line[end + 2:]
+        if line.startswith(" ", colon + 1) and colon + 2 < n:
+            return line[:colon], None, line[colon + 2:]
+    return None
 
 
 def check_reuse(r: Reporter, args) -> None:
@@ -884,10 +947,11 @@ def check_reuse(r: Reporter, args) -> None:
         return
     problems = [line for line in (result.stdout + result.stderr).splitlines() if line.strip()]
     for line in problems:
-        match = REUSE_LINE_RE.match(line)
-        if match and (ROOT / match.group(1)).exists():
-            lineno = int(match.group(2)) if match.group(2) else None
-            r.error(f"REUSE: {match.group(3)} (annotate it in REUSE.toml)", ROOT / match.group(1), lineno)
+        parsed = parse_reuse_line(line)
+        if parsed and (ROOT / parsed[0]).exists():
+            file_part, line_part, message = parsed
+            lineno = int(line_part) if line_part else None
+            r.error(f"REUSE: {message} (annotate it in REUSE.toml)", ROOT / file_part, lineno)
         else:
             r.error(f"REUSE: {line}")
     if not problems:
