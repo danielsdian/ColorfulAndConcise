@@ -110,7 +110,11 @@ def main(argv: list[str] | None = None) -> int:
     push_before = os.environ.get("PUSH_BEFORE_SHA", "").strip()
     # The SHAs come from workflow inputs and event data: accept only hex commit
     # IDs so nothing else (e.g. a value starting with "-") ever reaches git.
-    for name, value in (("--before / MANUAL_BEFORE_SHA", manual_before), ("PUSH_BEFORE_SHA", push_before)):
+    for name, value in (
+        ("--before / MANUAL_BEFORE_SHA", manual_before),
+        ("PUSH_BEFORE_SHA", push_before),
+        ("--after / AFTER_SHA", "" if args.after == "HEAD" else args.after),
+    ):
         if value and not is_commit_sha(value):
             parser.error(f"{name} must be a 7-40 character hex commit SHA, got {value!r}")
     all_targets, create_if_missing = targets()

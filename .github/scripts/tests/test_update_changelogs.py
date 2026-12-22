@@ -120,6 +120,21 @@ def test_main_rejects_a_push_before_value_that_is_not_a_sha(monkeypatch):
         uc.main(["--dry-run", "--before", ""])
 
 
+@pytest.mark.parametrize("after", ["--output=/tmp/x", "main", "HEAD~1"])
+def test_main_rejects_an_after_value_that_is_not_a_sha(monkeypatch, after):
+    monkeypatch.delenv("PUSH_BEFORE_SHA", raising=False)
+    monkeypatch.delenv("AFTER_SHA", raising=False)
+    with pytest.raises(SystemExit):
+        uc.main(["--dry-run", "--before", "", "--after", after])
+
+
+def test_main_rejects_an_after_sha_env_that_is_not_a_sha(monkeypatch):
+    monkeypatch.delenv("PUSH_BEFORE_SHA", raising=False)
+    monkeypatch.setenv("AFTER_SHA", "-p")
+    with pytest.raises(SystemExit):
+        uc.main(["--dry-run", "--before", ""])
+
+
 def head(repo, ref="HEAD"):
     root, _ = repo
     return subprocess.run(["git", "rev-parse", ref], cwd=root, check=True, capture_output=True, text=True).stdout.strip()
