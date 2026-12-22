@@ -1,3 +1,7 @@
+## 1.5.1
+
+- Show Dolby Vision compatibility ID and level (DV P8.1 L6) (#83).
+
 ## 1.5.0
 
 - Drop the SEL tier line (#61).
