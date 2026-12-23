@@ -24,6 +24,10 @@
     "score": 500
   },
   {
+    "expression": "/*#Sterzeck*/ /*PT-BR Subtitle Track*/ subtitleTrack(streams, 'lang=Portuguese|Portuguese (Brazil)', '!forced', '!title~commentary|comentário|comentario|forced|forçad|forcad')",
+    "score": 250
+  },
+  {
     "expression": "/*#Sterzeck*/ /*Globoplay Original*/ keyword(streams, 'filename,folderName', 'GLBO', 'Globoplay')",
     "score": 1000
   }

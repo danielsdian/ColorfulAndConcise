@@ -45,6 +45,13 @@
       ]
     },
     {
+      "name": "💬 Legenda PT",
+      "query": "/^PT-BR Subtitle Track$/",
+      "fields": [
+        "rseMatched"
+      ]
+    },
+    {
       "name": "🟠 Globoplay",
       "query": "/^Globoplay Original$/",
       "fields": [
