@@ -1,3 +1,7 @@
+## 1.3.0
+
+- Add PT-BR subtitle track tier and "Legenda PT" quick filter (#91).
+
 ## 1.2.0
 
 - PT-BR dual audio over dub only, Globoplay originals, matching quick filters (#63).
