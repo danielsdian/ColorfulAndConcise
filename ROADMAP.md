@@ -1,6 +1,6 @@
 # Roadmap
 
-This roadmap describes what Colorful & Concise intends to do, and not do, over roughly the next year. It is a statement of intent, not a promise; discussion and ideas are welcome in [GitHub Discussions](https://github.com/danielsdian/ColorfulAndConcise/discussions).
+This roadmap describes what Colorful & Concise intends to do, and not do, over roughly the next year. It is a statement of intent, not a promise; discussion and ideas are welcome in [GitHub Issues](https://github.com/danielsdian/ColorfulAndConcise/issues).
 
 ## Planned
 
