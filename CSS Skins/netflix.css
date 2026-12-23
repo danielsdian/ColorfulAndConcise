@@ -257,6 +257,36 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
   border-radius: 4px !important;
 }
 
+/* Phone bottom bar: docked, solid and edge to edge, as in the Netflix app. */
+[data-ui="mobile-nav"] {
+  padding: 0 !important;
+}
+
+[data-ui="mobile-nav"] > div {
+  width: 100% !important;
+  max-width: none !important;
+  justify-content: space-around;
+  padding-bottom: calc(0.375rem + env(safe-area-inset-bottom)) !important;
+  background: #121212 !important;
+  border: none !important;
+  border-top: 1px solid rgb(255 255 255 / 0.08) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+[data-ui="mobile-nav-item"] {
+  max-width: 6rem;
+  background-color: transparent !important;
+  color: rgb(255 255 255 / 0.6) !important;
+}
+
+[data-ui="mobile-nav-item"]:hover,
+[data-ui="mobile-nav-item"]:focus-visible,
+[data-ui="mobile-nav-item"][aria-current="page"] {
+  color: #ffffff !important;
+}
+
 /* ==========================================================================
    05. Pills, Menus & Shared Popovers
    ========================================================================== */
