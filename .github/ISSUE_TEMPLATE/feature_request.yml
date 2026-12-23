@@ -11,6 +11,7 @@ body:
       options:
         - New PT-BR Release Group (SEL/trash-guides-ptbr.json)
         - Quick Filter (QuickFilters/quick-filters-ptbr.json)
+        - PT-BR Preferred Regex List (Regex/preferred-ptbr.json)
         - Formatter Layout or Regex (EN / PT-BR)
         - CSS Skin Improvement - Netflix (CSS Skins/netflix.css)
         - CSS Skin Improvement - Apple TV (CSS Skins/apple-tv.css)

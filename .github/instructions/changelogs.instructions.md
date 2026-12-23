@@ -1,5 +1,5 @@
 ---
-applyTo: "Formatter/**/*_changelog.md,SEL/**/*_changelog.md,QuickFilters/*_changelog.md,CSS Skins/*_changelog.md"
+applyTo: "Formatter/**/*_changelog.md,SEL/**/*_changelog.md,QuickFilters/*_changelog.md,Regex/*_changelog.md,CSS Skins/*_changelog.md"
 ---
 
 **DO NOT edit these files manually.**

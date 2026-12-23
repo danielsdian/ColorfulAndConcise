@@ -1,0 +1,10 @@
+[
+  {
+    "name": "PT-BR Dual Áudio",
+    "pattern": "/(?<![a-z0-9])dual[ ._-]?áudio(?![a-z0-9])|^(?=.*(?<![a-z0-9])(?:dual(?:[ ._-]?[aá]udio)?|multi(?![ ._\\-+\\[\\]()]*(?:subs?|subbed|subtitles?|leg)))(?![a-z0-9]))(?=.*(?:(?<![a-z0-9])(?:dublad[oa]s?|dublagem)(?![a-z0-9])|(?<![a-z0-9])(?<!(?<![a-z])(?:subs?|subbed|leg(?:endad[oa]s?|endas?)?)[ ._\\-+\\[\\]()]*)(?:pt[ ._-]?br|portuguese|portugu[eê]s)[ ._\\-+\\[\\]()]+(?:dub(?:bed)?|dual|[aá]udio)(?![a-z0-9])|(?<![a-z0-9])(?:dub(?:bed)?|dual|[aá]udio)(?![a-z0-9])[ ._\\-+\\[\\]()]+(?:pt[ ._-]?br|portuguese|portugu[eê]s)(?![a-z0-9])(?![ ._\\-+\\[\\]()]*(?:bra[sz]il(?:ian)?[ ._\\-+\\[\\]()]*)?(?:subs?|subbed|subtitles?|leg(?:endad[oa]s?|endas?)?)(?![a-z]))))/i"
+  },
+  {
+    "name": "PT-BR Dublado",
+    "pattern": "/(?<![a-z0-9])(?:dublad[oa]s?|dublagem)(?![a-z0-9])|(?<![a-z0-9])(?<!(?<![a-z])(?:subs?|subbed|leg(?:endad[oa]s?|endas?)?)[ ._\\-+\\[\\]()]*)(?:pt[ ._-]?br|portuguese|portugu[eê]s)[ ._\\-+\\[\\]()]+(?:dub(?:bed)?|dual|[aá]udio)(?![a-z0-9])|(?<![a-z0-9])(?:dub(?:bed)?|dual|[aá]udio)(?![a-z0-9])[ ._\\-+\\[\\]()]+(?:pt[ ._-]?br|portuguese|portugu[eê]s)(?![a-z0-9])(?![ ._\\-+\\[\\]()]*(?:bra[sz]il(?:ian)?[ ._\\-+\\[\\]()]*)?(?:subs?|subbed|subtitles?|leg(?:endad[oa]s?|endas?)?)(?![a-z]))/i"
+  }
+]

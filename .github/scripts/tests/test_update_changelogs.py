@@ -193,3 +193,15 @@ def test_script_entry_point(repo, monkeypatch, capsys):
         runpy.run_path(uc.__file__, run_name="__main__")
     assert exit_info.value.code == 0
     assert capsys.readouterr().out == "No pending changelog entries.\n"
+
+
+def test_regex_list_changelog_is_created_on_its_first_change(repo):
+    root, _ = repo
+    (root / "Regex").mkdir()
+    commit(repo, "CSS Skins/demo.css", "a {}\n", "chore: before the list")
+    commit(repo, "Regex/preferred-ptbr.json", "[]\n", "feat: add regex list")
+
+    assert uc.main([]) == 0
+
+    text = (root / "Regex/preferred-ptbr_changelog.md").read_text(encoding="utf-8")
+    assert text == "## 1.1.0\n\n- Add regex list.\n"
