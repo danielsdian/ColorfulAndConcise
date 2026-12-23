@@ -1,6 +1,6 @@
 # 🌈 Colorful & Concise — AIOStreams & mpv Suite
 
-[![Validate Repository Files](https://github.com/danielsdian/ColorfulAndConcise/actions/workflows/validate.yml/badge.svg)](https://github.com/danielsdian/ColorfulAndConcise/actions/workflows/validate.yml) [![Update Changelogs](https://github.com/danielsdian/ColorfulAndConcise/actions/workflows/update-changelogs.yml/badge.svg)](https://github.com/danielsdian/ColorfulAndConcise/actions/workflows/update-changelogs.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-crimson.svg)](LICENSE) [![Last Commit](https://img.shields.io/github/last-commit/danielsdian/ColorfulAndConcise?color=blue)](https://github.com/danielsdian/ColorfulAndConcise/commits/main) [![Discussions](https://img.shields.io/github/discussions/danielsdian/ColorfulAndConcise?color=purple)](https://github.com/danielsdian/ColorfulAndConcise/discussions) [![CodeQL](https://github.com/danielsdian/ColorfulAndConcise/actions/workflows/codeql.yml/badge.svg)](https://github.com/danielsdian/ColorfulAndConcise/actions/workflows/codeql.yml) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/danielsdian/ColorfulAndConcise/badge)](https://scorecard.dev/viewer/?uri=github.com/danielsdian/ColorfulAndConcise) [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18074/badge)](https://www.bestpractices.dev/projects/18074) [![OpenSSF Baseline](https://www.bestpractices.dev/projects/18074/baseline)](https://www.bestpractices.dev/projects/18074)
+[![Validate Repository Files](https://github.com/danielsdian/ColorfulAndConcise/actions/workflows/validate.yml/badge.svg)](https://github.com/danielsdian/ColorfulAndConcise/actions/workflows/validate.yml) [![Update Changelogs](https://github.com/danielsdian/ColorfulAndConcise/actions/workflows/update-changelogs.yml/badge.svg)](https://github.com/danielsdian/ColorfulAndConcise/actions/workflows/update-changelogs.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-crimson.svg)](LICENSE) [![Last Commit](https://img.shields.io/github/last-commit/danielsdian/ColorfulAndConcise?color=blue)](https://github.com/danielsdian/ColorfulAndConcise/commits/main) [![CodeQL](https://github.com/danielsdian/ColorfulAndConcise/actions/workflows/codeql.yml/badge.svg)](https://github.com/danielsdian/ColorfulAndConcise/actions/workflows/codeql.yml) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/danielsdian/ColorfulAndConcise/badge)](https://scorecard.dev/viewer/?uri=github.com/danielsdian/ColorfulAndConcise) [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18074/badge)](https://www.bestpractices.dev/projects/18074) [![OpenSSF Baseline](https://www.bestpractices.dev/projects/18074/baseline)](https://www.bestpractices.dev/projects/18074)
 
 **Colorful & Concise** is a high-performance customization and configuration suite for [AIOStreams](https://github.com/Viren070/AIOStreams) and **AIOStreams Desktop (`libmpv`)**.
 
@@ -202,6 +202,14 @@ The PT-BR SEL is meant to sit on top of a general-purpose ranking such as [Tamta
 
 Both formatters list the original-language audio first and then your preferred languages, so the same release reads `🎧 EN TrueHD Atmos 7.1 • PT-BR DD 5.1` in either profile; `.github/scripts/formatter-cases.json` checks both language setups.
 
+**Optional, for devices without Dolby Vision (PT-BR-first profile):** Dolby Vision profile 5 has no HDR10-compatible base layer, so it shows wrong colours where Dolby Vision is not supported. In that profile, open **Filters → Stream Expressions → Excluded Stream Expressions** and add:
+
+```text
+dvProfile(streams, 5)
+```
+
+It needs AIOStreams 2.39.0 or later. Only probed releases have a known profile, so unprobed ones are not excluded.
+
 ### 6. mpv Configuration (AIOStreams Desktop)
 
 1. Copy the files from `mpvconf/alienware/` (including `mpv.conf`, `input.conf`, `scripts/`, and `shaders/`) or `mpvconf/lenovo/` (including `mpv.conf`, `input.conf`, and `shaders/`) into your **AIOStreams Desktop** `mpv` configuration directory.
@@ -275,7 +283,7 @@ See [Domain Routing Guide](.github/instructions/domain-routing.instructions.md) 
 
 ## 🤝 Community, Security & Contributing
 
-* **Questions & Show-and-Tell:** Join [GitHub Discussions](https://github.com/danielsdian/ColorfulAndConcise/discussions) to ask setup questions, share screenshots, or suggest new PT-BR release groups ([where to get help](SUPPORT.md)).
+* **Questions & Show-and-Tell:** [Open an issue](https://github.com/danielsdian/ColorfulAndConcise/issues/new) to ask setup questions, share screenshots, or suggest new PT-BR release groups ([where to get help](SUPPORT.md)).
 * **Contributing:** Read our [Contributing Guidelines](CONTRIBUTING.md) and [Code of Conduct](CODE_OF_CONDUCT.md) before opening a Pull Request.
 * **Accessibility & Security:** Review our [Accessibility Statement](ACCESSIBILITY.md) and [Security Assurance Case](ASSURANCE_CASE.md), or report vulnerabilities privately via our [Security Policy](SECURITY.md).
 * **Governance & Roadmap:** See who maintains the project and how decisions are made in [GOVERNANCE.md](GOVERNANCE.md), and what is planned in the [Roadmap](ROADMAP.md).

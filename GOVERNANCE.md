@@ -6,7 +6,7 @@ Colorful & Concise is a small, single-maintainer project. This document explains
 
 | Role | Who | Responsibilities |
 | :---- | :---- | :---- |
-| **Maintainer** | [@danielsdian](https://github.com/danielsdian) (Daniel Sterzeck Dian) | Sets the direction and [roadmap](ROADMAP.md), reviews and merges every pull request (see [`CODEOWNERS`](.github/CODEOWNERS)), triages issues and Discussions, handles security reports per [SECURITY.md](SECURITY.md), manages repository settings, secrets and integrations. |
+| **Maintainer** | [@danielsdian](https://github.com/danielsdian) (Daniel Sterzeck Dian) | Sets the direction and [roadmap](ROADMAP.md), reviews and merges every pull request (see [`CODEOWNERS`](.github/CODEOWNERS)), triages issues, handles security reports per [SECURITY.md](SECURITY.md), manages repository settings, secrets and integrations. |
 | **Contributors** | Anyone who opens an issue, discussion or pull request | Follow the [Contributing Guidelines](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md); keep the automated checks green. |
 | **AI coding assistants** | Claude Code, Copilot, Codex, Cursor, Gemini CLI | Work only under a human's direction and follow [`AGENTS.md`](AGENTS.md). Their changes go through the same pull request, CI and maintainer review as any human contribution; they never merge on their own. |
 
