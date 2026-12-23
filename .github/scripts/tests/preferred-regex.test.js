@@ -32,6 +32,13 @@ const CASES = {
     "[Fansub] Anime - 01 [1080p][Dual Audio][Portuguese].mkv",
     "Movie.2022.2160p.MULTi.Dublado.DDP5.1.mkv",
     "Movie_2022_DUAL_DUBLADO_1080p.mkv",
+    // A bare DUAL tag counts.
+    "Movie.2024.1080p.WEB-DL.DUAL.5.1.mkv",
+    "Filme.2024.1080p.WEB-DL.DUAL-BiOMA.mkv",
+    "Filme (2019) DUAL 720p.mkv",
+    "Serie.S02E03.DUAL.mkv",
+    "Filme.DUAL.1080p.mkv",
+    "The.French.Dispatch.2021.1080p.BluRay.DUAL.mkv",
   ],
   [DUB]: [
     "Frozen.2013.1080p.BluRay.Dublado.mkv",
@@ -52,8 +59,18 @@ const CASES = {
     "Filme.2024.1080p.Legendado.mkv",
     "Movie.2024.1080p.WEB-DL.MULTi.VFF.EN.mkv",
     "Dual.Survival.S01E01.720p.HDTV.mkv",
-    // A bare DUAL tag names no language, so it is not taken as Portuguese.
-    "Movie.2024.1080p.WEB-DL.DUAL.5.1.mkv",
+    // "Dual" as a title word is not a tag.
+    "Dual.2022.1080p.BluRay.mkv",
+    "The.Dual.2022.1080p.WEB-DL.mkv",
+    // "Dual Audio" in English with no language named is the anime JA/EN habit.
+    "[Group] Anime - 01 [1080p][Dual Audio].mkv",
+    "[Group] Anime - 01 [1080p][Dual-Audio].mkv",
+    // A DUAL tag that points to other languages, or to PT subtitles only.
+    "Movie.2024.1080p.WEB-DL.DUAL.Hindi.English.mkv",
+    "Movie.2024.Hindi.1080p.WEB-DL.DUAL.mkv",
+    "Movie.2024.1080p.WEB-DL.Hin-Eng.DUAL.mkv",
+    "Movie.2024.1080p.WEB-DL.DUAL.ITA.ENG.mkv",
+    "Movie.2024.1080p.DUAL.PT-BR.Subs.mkv",
   ],
 };
 

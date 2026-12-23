@@ -87,7 +87,7 @@ A quick filter **pack** (`QuickFilters/quick-filters-ptbr.json`) for the AIOStre
 
 A two-entry **Preferred Regex Patterns** list (`Regex/preferred-ptbr.json`) for those who rank by regex instead of the PT-BR SEL:
 
-* **`PT-BR Dual Áudio`** first, then **`PT-BR Dublado`**. A bare `DUAL` or `PT-BR` tag and Portuguese subtitles do not match, so only names that point to Portuguese audio rise.
+* **`PT-BR Dual Áudio`** first, then **`PT-BR Dublado`**. A bare `DUAL` tag counts as dual audio. `Dual Audio` with no Portuguese tag, a bare `PT-BR`, other languages and Portuguese subtitles do not match.
 * **How to use:** under **Filters → Regex → Preferred Regex Patterns**, link or import `https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/Regex/preferred-ptbr.json`, and keep **Regex Patterns** in your sort criteria.
 * **Instance limits:** by default AIOStreams allows regex only for trusted users (`REGEX_FILTER_ACCESS`), so a public instance may skip patterns it has not approved. Use the SEL in that case.
 
