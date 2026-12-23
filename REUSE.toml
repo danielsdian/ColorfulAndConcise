@@ -22,6 +22,7 @@ path = [
   "CSS Skins/*",
   "Formatter/**",
   "QuickFilters/**",
+  "Regex/**",
   "SEL/**",
   "mpvconf/**",
 ]

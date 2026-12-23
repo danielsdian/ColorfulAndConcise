@@ -18,6 +18,7 @@ From decluttering stream metadata, styling web player interfaces, and ranking Br
 | `Formatter/Sterzeck_formatter_ptbr.json` | Custom AIOStreams stream formatter localized for **Brazilian Portuguese (PT-BR)** ([Changelog](Formatter/Sterzeck_formatter_ptbr_changelog.md)). |
 | `SEL/trash-guides-ptbr.json` | Tiered **Ranked Stream Expressions** prioritizing PT-BR release groups, dual-audio encodes, and fansubs ([Changelog](SEL/trash-guides-ptbr_changelog.md)). |
 | `QuickFilters/quick-filters-ptbr.json` | PT-BR **quick filter pack** for the AIOStreams web app, with pills for the SEL tiers, PT audio, dual audio vs. dub only, Globoplay, Usenet, 4K, HDR, Remux and Atmos ([Changelog](QuickFilters/quick-filters-ptbr_changelog.md)). |
+| `Regex/preferred-ptbr.json` | PT-BR **preferred regex list** for dual-audio and dubbed releases, for setups that rank by regex instead of Stream Expressions. |
 | `CSS Skins/netflix.css` | Netflix-inspired dark **Crimson** CSS skin for AIOStreams / SELection ([Changelog](CSS%20Skins/netflix_changelog.md)). |
 | `CSS Skins/apple-tv.css` | Apple TV-inspired charcoal CSS skin for AIOStreams / SELection ([Changelog](CSS%20Skins/apple-tv_changelog.md)). |
 | `mpvconf/alienware/` | Dedicated GPU (`RTX 4070 8GB`) `mpv` / `libmpv` configuration with GLSL shaders, conditional display profiles, and Lua frame-drop supervisor. |
@@ -82,7 +83,15 @@ A quick filter **pack** (`QuickFilters/quick-filters-ptbr.json`) for the AIOStre
 * **Audio, source & quality:** `🗣️ Áudio PT`, `⚡ Em cache`, `📰 Usenet`, `📀 4K`, `🔷 DV/HDR`, `💎 Remux` and `🔊 Atmos`, read from AIOStreams' own fields so they work with any formatter (`⚡` and `📰` read this repository's formatter).
 * **How to use:** in the web app open **Settings → Playback → Versions → Quick filters → Import** and paste `https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/QuickFilters/quick-filters-ptbr.json`. The app fetches the pack again from time to time, so updates arrive on their own.
 
-### 6. Hardware-Adaptive mpv / libmpv Pipeline
+### 6. PT-BR Preferred Regex List
+
+A two-entry **Preferred Regex Patterns** list (`Regex/preferred-ptbr.json`) for those who rank by regex instead of the PT-BR SEL:
+
+* **`PT-BR Dual Áudio`** first, then **`PT-BR Dublado`**. A bare `DUAL` tag counts as dual audio. `Dual Audio` with no Portuguese tag, a bare `PT-BR`, other languages and Portuguese subtitles do not match.
+* **How to use:** under **Filters → Regex → Preferred Regex Patterns**, link or import `https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/Regex/preferred-ptbr.json`, and keep **Regex Patterns** in your sort criteria.
+* **Instance limits:** by default AIOStreams allows regex only for trusted users (`REGEX_FILTER_ACCESS`), so a public instance may skip patterns it has not approved. Use the SEL in that case.
+
+### 7. Hardware-Adaptive mpv / libmpv Pipeline
 
 Complete `mpv` configuration profiles tailored for **AIOStreams Desktop** (`0.26.1+` / `libmpv` + `mpv 0.42.0-dev`):
 

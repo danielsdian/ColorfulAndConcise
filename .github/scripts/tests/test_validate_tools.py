@@ -568,7 +568,7 @@ def test_node_tests_pass(repo, monkeypatch):
     assert reporter.errors == 0
     command = fake.calls[0]
     assert command[1:5] == ["--test", "--test-reporter=tap", "--test-reporter-destination=stdout", "--extra"]
-    assert {pathlib.Path(c).name for c in command[5:]} == {"css-syntax.test.js", "formatter-render.test.js"}
+    assert {pathlib.Path(c).name for c in command[5:]} == {"css-syntax.test.js", "formatter-render.test.js", "preferred-regex.test.js"}
 
 
 def test_node_tests_fail(monkeypatch, capsys):

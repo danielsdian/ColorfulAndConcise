@@ -29,7 +29,11 @@ FIXED_TARGETS = {
     "Formatter/Sterzeck_formatter_ptbr.json": "Formatter/Sterzeck_formatter_ptbr_changelog.md",
     "SEL/trash-guides-ptbr.json": "SEL/trash-guides-ptbr_changelog.md",
     "QuickFilters/quick-filters-ptbr.json": "QuickFilters/quick-filters-ptbr_changelog.md",
+    "Regex/preferred-ptbr.json": "Regex/preferred-ptbr_changelog.md",
 }
+
+# Fixed targets that have no changelog yet: it is created on their next change.
+CREATE_IF_MISSING = {"Regex/preferred-ptbr.json"}
 
 
 def git(*args: str) -> str:
@@ -47,7 +51,7 @@ def targets() -> tuple[dict[str, str], set[str]]:
         css.relative_to(ROOT).as_posix(): css.with_name(css.stem + "_changelog.md").relative_to(ROOT).as_posix()
         for css in sorted((ROOT / "CSS Skins").glob("*.css"))
     }
-    return {**FIXED_TARGETS, **skins}, set(skins)
+    return {**FIXED_TARGETS, **skins}, CREATE_IF_MISSING | set(skins)
 
 
 def is_commit_sha(value: str) -> bool:
