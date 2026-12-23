@@ -201,6 +201,14 @@ The PT-BR SEL is meant to sit on top of a general-purpose ranking such as [Tamta
 
 Both formatters list the original-language audio first and then your preferred languages, so the same release reads `🎧 EN TrueHD Atmos 7.1 • PT-BR DD 5.1` in either profile; `.github/scripts/formatter-cases.json` checks both language setups.
 
+**Optional, for devices without Dolby Vision (PT-BR-first profile):** Dolby Vision profile 5 has no HDR10-compatible base layer, so it shows wrong colours where Dolby Vision is not supported. In that profile, open **Filters → Stream Expressions → Excluded Stream Expressions** and add:
+
+```text
+dvProfile(streams, 5)
+```
+
+It needs AIOStreams 2.39.0 or later. Only probed releases have a known profile, so unprobed ones are not excluded.
+
 ### 6. mpv Configuration (AIOStreams Desktop)
 
 1. Copy the files from `mpvconf/alienware/` (including `mpv.conf`, `input.conf`, `scripts/`, and `shaders/`) or `mpvconf/lenovo/` (including `mpv.conf`, `input.conf`, and `shaders/`) into your **AIOStreams Desktop** `mpv` configuration directory.
