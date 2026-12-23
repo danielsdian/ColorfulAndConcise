@@ -419,6 +419,58 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
   font-weight: 500;
 }
 
+/* Title picker and filter bar (Discover, Favourites, Activity, Live TV):
+   soft translucent capsules, as in the Apple TV app's filters. */
+[data-ui="title-picker"] {
+  color: #ffffff;
+  letter-spacing: -0.02em;
+}
+
+[data-ui="filter-chip"],
+[data-ui="bar-button"],
+[data-ui="sort-picker"] {
+  border-radius: 9999px;
+  background-color: rgb(255 255 255 / 0.1);
+  color: #ffffff;
+  font-weight: 500;
+}
+
+[data-ui="filter-chip"]:hover,
+[data-ui="filter-chip"]:focus-visible,
+[data-ui="bar-button"]:hover,
+[data-ui="bar-button"]:focus-visible,
+[data-ui="sort-picker"]:hover,
+[data-ui="sort-picker"]:focus-within {
+  background-color: rgb(255 255 255 / 0.18);
+}
+
+/* The sort and its order share one capsule. */
+[data-ui="sort-picker"] [data-ui="filter-chip"],
+[data-ui="sort-picker"] [data-ui="filter-chip"]:hover,
+[data-ui="sort-picker"] [data-ui="filter-chip"]:focus-visible {
+  background-color: transparent;
+}
+
+/* The menu a title picker or a chip opens. */
+[data-ui="grow-menu-surface"] {
+  border-color: rgb(255 255 255 / 0.1) !important;
+  background: #292929 !important;
+}
+
+[data-ui="menu-option"] {
+  color: rgb(255 255 255 / 0.7);
+}
+
+[data-ui="menu-option"]:hover,
+[data-ui="menu-option"]:focus-visible {
+  color: #ffffff;
+}
+
+[data-ui="menu-option"][aria-current] {
+  background-color: rgb(255 255 255 / 0.16);
+  color: #ffffff;
+}
+
 [data-ui="top-menu"],
 [data-ui="account-menu"],
 [data-ui="item-menu"],
@@ -1806,7 +1858,8 @@ select {
 html[data-tv] [data-ui="top-tabs"],
 html[data-tv] [data-ui="hero-dots"],
 html[data-tv] [data-ui="hero-action"][data-name="info"],
-html[data-tv] [data-ui="skip-segment"] {
+html[data-tv] [data-ui="skip-segment"],
+html[data-tv] [data-ui="grow-menu-surface"] {
   backdrop-filter: none !important;
 }
 
