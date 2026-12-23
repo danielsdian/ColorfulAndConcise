@@ -233,7 +233,7 @@ It needs AIOStreams 2.39.0 or later. Only probed releases have a known profile, 
 
 ### Alienware Profile
 
-`mpvconf/alienware/input.conf` provides instant runtime shader switching and A/B testing without restarting playback:
+`mpvconf/alienware/input.conf` provides instant runtime shader switching and A/B testing without restarting playback. `Ctrl+<digit>` works on any layout. `Ctrl+Shift+<digit>` is bound through the US layout symbols; on ABNT2, `Shift+6` is a dead key, so use `Ctrl+6`.
 
 | Shortcut | Action | Description |
 | :---- | :---- | :---- |
