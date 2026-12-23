@@ -17,8 +17,8 @@ From decluttering stream metadata, styling web player interfaces, and ranking Br
 | `Formatter/Sterzeck_formatter.json` | Custom AIOStreams stream formatter in **English** ([Changelog](Formatter/Sterzeck_formatter_changelog.md)). |
 | `Formatter/Sterzeck_formatter_ptbr.json` | Custom AIOStreams stream formatter localized for **Brazilian Portuguese (PT-BR)** ([Changelog](Formatter/Sterzeck_formatter_ptbr_changelog.md)). |
 | `SEL/trash-guides-ptbr.json` | Tiered **Ranked Stream Expressions** prioritizing PT-BR release groups, dual-audio encodes, and fansubs ([Changelog](SEL/trash-guides-ptbr_changelog.md)). |
-| `QuickFilters/quick-filters-ptbr.json` | PT-BR **quick filter pack** for the AIOStreams web app, with pills for the SEL tiers, PT audio, dual audio vs. dub only, Globoplay, Usenet, 4K, HDR, Remux and Atmos ([Changelog](QuickFilters/quick-filters-ptbr_changelog.md)). |
-| `Regex/preferred-ptbr.json` | PT-BR **preferred regex list** for dual-audio and dubbed releases, for setups that rank by regex instead of Stream Expressions. |
+| `QuickFilters/quick-filters-ptbr.json` | PT-BR **quick filter pack** for the AIOStreams web app, with pills for the SEL tiers, PT audio, dual audio vs. dub only, Globoplay, Usenet, 4K, HDR, Remux, Atmos and PT subtitles ([Changelog](QuickFilters/quick-filters-ptbr_changelog.md)). |
+| `Regex/preferred-ptbr.json` | PT-BR **preferred regex list** for dual-audio and dubbed releases, for setups that rank by regex instead of Stream Expressions ([Changelog](Regex/preferred-ptbr_changelog.md)). |
 | `CSS Skins/netflix.css` | Netflix-inspired dark **Crimson** CSS skin for AIOStreams / SELection ([Changelog](CSS%20Skins/netflix_changelog.md)). |
 | `CSS Skins/apple-tv.css` | Apple TV-inspired charcoal CSS skin for AIOStreams / SELection ([Changelog](CSS%20Skins/apple-tv_changelog.md)). |
 | `mpvconf/alienware/` | Dedicated GPU (`RTX 4070 8GB`) `mpv` / `libmpv` configuration with GLSL shaders, conditional display profiles, and Lua frame-drop supervisor. |
@@ -47,6 +47,7 @@ Custom dark theme (`CSS Skins/netflix.css`) designed for **AIOStreams / SELectio
 
 * **Dark Crimson Aesthetic:** Combines deep charcoal surfaces with high-contrast Crimson accents (`#E50914`) for clear visual hierarchy.
 * **Netflix-Inspired Layout:** Uses top-tab navigation, landscape catalog rows on desktop and poster rows on mobile, with responsive spacing across viewports. The dark palette pairs best with the **Crimson** app theme.
+* **Filter Bar & Phone Navigation:** Outlined chips and dark menus for the title picker and filter bar on Discover, Favourites, Activity and Live TV (AIOStreams builds newer than 2.39.2), plus a solid, docked bottom bar on phones.
 * **Full-Bleed Hero & Title Artwork:** Artwork fills the rounded hero or title card. When available, the trailer replaces the artwork inside that same area.
 * **Typography:** Inter (SIL OFL 1.1) stands in for the proprietary Netflix Sans, with a size adjustment that keeps line wrapping close to the original.
 * **Player Styling:** Adds a red timeline, centered title and episode details, clean OSD controls, and unboxed subtitles where the web player supports CSS subtitles.
@@ -59,6 +60,7 @@ Custom dark theme (`CSS Skins/apple-tv.css`) designed for **AIOStreams / SELecti
 * **Apple TV Navigation:** Centers the app tabs and uses an outlined search field while keeping the native settings and profile controls.
 * **Apple TV Palette:** Uses charcoal page surfaces, a black glass navigation bar, bright white controls, and the system font stack. Pairs with a custom app theme (Accent `#1f1f1f`, Background `#050a0d`).
 * **Full-Bleed Featured Artwork:** Gives the home hero and title backdrops an edge-to-edge presentation.
+* **Filter Bar & Phone Navigation:** Soft translucent capsules for the title picker and filter bar (AIOStreams builds newer than 2.39.2), plus a floating dark capsule as the bottom bar on phones.
 * **Rounded Catalog Cards:** Uses generous image corners with poster-shaped rows as the primary layout (wide landscape rows also styled), inspired by the Apple TV catalog.
 * **Player Styling:** Keeps the OSD minimal with white playback accents and rounded actions.
 * **Accessible Navigation:** Same visible focus ring and reduced-motion support as the Netflix skin.
@@ -88,7 +90,7 @@ A quick filter **pack** (`QuickFilters/quick-filters-ptbr.json`) for the AIOStre
 A two-entry **Preferred Regex Patterns** list (`Regex/preferred-ptbr.json`) for those who rank by regex instead of the PT-BR SEL:
 
 * **`PT-BR Dual Áudio`** first, then **`PT-BR Dublado`**. A bare `DUAL` tag counts as dual audio. `Dual Audio` with no Portuguese tag, a bare `PT-BR`, other languages and Portuguese subtitles do not match.
-* **How to use:** under **Filters → Regex → Preferred Regex Patterns**, link or import `https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/Regex/preferred-ptbr.json`, and keep **Regex Patterns** in your sort criteria.
+* **How to use:** in **Advanced** mode, under **Filters → Regex → Preferred Regex Patterns**, link or import `https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/Regex/preferred-ptbr.json`, and keep **Regex Patterns** in your sort criteria.
 * **Instance limits:** by default AIOStreams allows regex only for trusted users (`REGEX_FILTER_ACCESS`), so a public instance may skip patterns it has not approved. Use the SEL in that case.
 
 ### 7. Hardware-Adaptive mpv / libmpv Pipeline
@@ -97,7 +99,7 @@ Complete `mpv` configuration profiles tailored for **AIOStreams Desktop** (`0.26
 
 * **`mpvconf/alienware/` (Dedicated GPU — RTX 4070 8GB):**
   * **Default GLSL Chain:** `01_CfL_Prediction.glsl` (Chroma from Luma) → `02_FSRCNNX_x2_16-0-4-1.glsl` (neural luma upscaling) → `03_SSimDownscaler.glsl` (perceptual downscaling), backed by `ewa_lanczos4sharpest` residual scaling and `burkes` 8-bit error-diffusion dithering.
-  * **Dynamic Performance Guard (`auto-shader-fallback.lua`):** Monitors frame drops outside seek/buffering grace windows and automatically steps down shader complexity (`Full` → `ArtCNN C4F16` → `SGSR + Spline36` → `CfL Only`), while switching to a lightweight pipeline on `≥48fps` streams.
+  * **Dynamic Performance Guard (`auto-shader-fallback.lua`):** Monitors frame drops outside seek/buffering grace windows and automatically steps down shader complexity (`Full` → `SGSR + Spline36` → `CfL Only` with the default FSRCNNX chain or ArtCNN C4F16; the heavier ArtCNN C4F32 chain steps to `ArtCNN C4F16` first), while switching to a lightweight pipeline on `≥48fps` streams.
   * **Multi-Display Conditional Profiles:** Automatically adapts HDR tone mapping to each display: the internal QHD+ 240Hz SDR panel (`[panel-hdr-to-sdr]`, 300 nits), the external 1080p SDR monitor (`[philips-236v4-hdr-to-sdr]`, 250 nits), dynamic HDR10+ metadata (`[auto-hdr10plus]`), and the 4K 120Hz TV, which receives HDR output at its own reported peak (`[lg-tv-hdr-atmos]` / `[lg-tv-sdr]`). SDR content keeps mpv's default peak.
 * **`mpvconf/lenovo/` (Integrated GPU — Intel Iris Xe):**
   * **Lightweight GLSL Chain:** `01_CfL_Prediction.glsl` → `02_SGSR.glsl` (Snapdragon Game Super Resolution), with `spline36` scaling, single-pass debanding and blue-noise (`fruit`) dithering.
@@ -112,13 +114,13 @@ Each skin is tuned for a specific AIOStreams app palette and catalog card shape.
 
 | Skin | App palette (Settings → Theme) | Catalog shape | Navigation |
 | :---- | :---- | :---- | :---- |
-| **Netflix** (`CSS Skins/netflix.css`) | **Crimson** preset (`#E50914`) on `#141414` background, `#181818`/`#232323` surfaces | **Landscape** on desktop (wide 16:9 cards); **Poster** on mobile (2:3 cards) — both shapes are styled | Top tabs, Top bar: **Bar** |
+| **Netflix** (`CSS Skins/netflix.css`) | **Crimson** preset; the skin sets its own `#E50914` on `#141414` background, `#181818`/`#232323` surfaces | **Landscape** on desktop (wide 16:9 cards); **Poster** on mobile (2:3 cards) — both shapes are styled | Top tabs, Top bar: **Bar** |
 | **Apple TV** (`CSS Skins/apple-tv.css`) | Custom (no preset): Accent `#1f1f1f`, Background `#050a0d` | **Poster** primary (2:3 cards, generous radius); **Landscape** secondary (wide 3:2 cards) | Top tabs, Top bar: **Bar** |
 | _Future skins (Prime Video, HBO/Max, …)_ | _Record the exact preset or custom Accent/Background hex values used for validation_ | _Record the primary shape from the service references (poster vs. landscape) and any secondary shape_ | _Top tabs, Top bar: Bar (unless the service uses another pattern)_ |
 
 **How to choose:**
 
-* **Palette:** open **Settings → Theme** and pick the palette listed for your skin. The skin's CSS variables (`--brand`, `--background`, `--paper`) are tuned to that palette — e.g. Netflix expects the **Crimson** preset (red `#E50914`), while Apple TV uses a **custom** setup with Accent `#1f1f1f` and Background `#050a0d` (no preset selected).
+* **Palette:** open **Settings → Theme** and pick the palette listed for your skin. Each skin overrides the main colours (`--brand`, `--background`, `--paper`) itself, so the palette only shows where the skin does not set a colour. Netflix pairs with the **Crimson** preset (`#8c1d1d` on `#0c0d10`); Apple TV uses a **custom** setup with Accent `#1f1f1f` and Background `#050a0d` (no preset selected).
 * **Catalog shape:** match the primary shape in the table — **Landscape** for Netflix on desktop, **Poster** for Netflix on mobile and for Apple TV. The skins also style the secondary shape, but artwork cropping and row density follow the primary reference.
 * **Navigation:** set **Settings → Interface → Navigation → On wide screens** to **Top tabs**, then **Top bar** to **Bar** for every skin.
 
@@ -158,32 +160,32 @@ When a new skin is added, extend this table with its palette, catalog shape, and
 
 ### 2. Netflix CSS Skin
 
-1. Open the [Netflix Theme on AIOStreams Community](https://community.aiostreams.org/i/ghdgxvxa9c/netflix-theme), or add the stylesheet URL through **Settings → Theme → CSS from the community / URL**:
+1. Open the [Netflix Theme on AIOStreams Community](https://community.aiostreams.org/i/ghdgxvxa9c/netflix-theme), or add the stylesheet by address: open **Settings → Theme → CSS from the community or an address**, paste the URL and press **Add**:
 
    ```text
    https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/CSS%20Skins/netflix.css
    ```
 
-2. If prompted, click **Keep** within 15 seconds. Add `?safe` to the URL to bypass the confirmation.
+2. If a skin ever hides the page, add `?safe` to the app's address to turn custom CSS off for that visit.
 3. For the closest match, open **Settings → Interface → Navigation**, set **On wide screens** to **Top tabs**, then set **Top bar** to **Bar**. Choose the **Crimson** palette and **Landscape** catalogs on desktop (**Poster** on mobile) — see the [CSS Skin Compatibility Guide](#-css-skin-compatibility-guide).
 4. When a linked Community update is available, click **Update** on the theme page.
 
 ### 3. Apple TV CSS Skin
 
-1. In **AIOStreams**, open **Settings → Theme → CSS from the community / URL** and add the stylesheet URL:
+1. Open the [Apple TV Theme on AIOStreams Community](https://community.aiostreams.org/i/as0240fep2/apple-tv-theme), or add the stylesheet by address: open **Settings → Theme → CSS from the community or an address**, paste the URL and press **Add**:
 
    ```text
    https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/CSS%20Skins/apple-tv.css
    ```
 
-2. If prompted, click **Keep** within 15 seconds. Add `?safe` to the URL to bypass the confirmation.
+2. If a skin ever hides the page, add `?safe` to the app's address to turn custom CSS off for that visit.
 3. For the closest match, open **Settings → Interface → Navigation**, set **On wide screens** to **Top tabs**, then set **Top bar** to **Bar**. In **Settings → Theme**, leave the presets unselected and set **Accent** to `#1f1f1f` and **Background** to `#050a0d`; use **Poster** catalogs (see the [CSS Skin Compatibility Guide](#-css-skin-compatibility-guide)).
-4. When a linked CSS update is available, click **Update** on the theme page.
+4. When an update is available, click **Update** on the theme page.
 
 ### 4. PT-BR Ranked Stream Expressions
 
-1. In **AIOStreams**, navigate to **Filters → Stream Expressions → Ranked Stream Expressions** (or **Synced URLs**).
-2. Search for **TRaSH Guides PT-BR (Release Groups)** on **AIOStreams Community** or add the raw GitHub URL below to keep the PT-BR release group rankings automatically synced:
+1. In **AIOStreams**, switch to **Advanced** mode and open **Filters → Stream Expression → Ranked Stream Expressions → Synced URLs**.
+2. Add [TRaSH Guides PT-BR (Release Groups)](https://community.aiostreams.org/i/9agg72ezrp/trash-guides-pt-br-release-groups) from AIOStreams Community, or add the raw GitHub URL below to keep the PT-BR release group rankings automatically synced:
 
    ```text
    https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/SEL/trash-guides-ptbr.json
@@ -195,7 +197,7 @@ When a new skin is added, extend this table with its palette, catalog shape, and
 
 The PT-BR SEL is meant to sit on top of a general-purpose ranking such as [Tamtaro's Complete SEL Setup](https://github.com/Tam-Taro/SEL-Filtering-and-Sorting), not to replace it.
 
-* **Stacking:** import Tamtaro's template first, then add the PT-BR SEL URL from step 4 to **Synced URLs → Ranked Stream Expressions**. After re-importing or updating the template, check that the URL is still there. AIOStreams adds up the scores of every ranked expression a stream matches.
+* **Stacking:** import Tamtaro's template first, then add the PT-BR SEL URL from step 4 to **Ranked Stream Expressions → Synced URLs**. After re-importing or updating the template, check that the URL is still there. AIOStreams adds up the scores of every ranked expression a stream matches.
 * **Score scale:** the English ranked expressions Tamtaro's template syncs ([Vidhin05/Releases-Regex](https://github.com/Vidhin05/Releases-Regex)) score up to about 2000 per match (negative for unwanted releases), while the PT-BR group tiers here score 10000 / 5000 / 1000. With `Stream Expression Score` in the sort, a listed PT-BR group therefore outranks any English-tier release. That is the point in a PT-BR-first profile; in an English-first profile, keep `Language` above `Stream Expression Score` or leave the PT-BR SEL out.
 * **Media info:** `PT-BR Audio Track`, `PT-BR Subtitle Track`, and the track half of `PT-BR Dual Audio`, only fire when AIOStreams has probed the file's tracks (ffprobe). Without probing, Dual Audio and Dub Only still work from the languages parsed from the file name.
 * **One base, several people:** if you keep a base config with per-person child profiles, put services, Tamtaro's template and the PT-BR SEL in the base, and each person's languages, sort order and formatter in their profile.
@@ -211,7 +213,7 @@ The PT-BR SEL is meant to sit on top of a general-purpose ranking such as [Tamta
 
 Both formatters list the original-language audio first and then your preferred languages, so the same release reads `🎧 EN TrueHD Atmos 7.1 • PT-BR DD 5.1` in either profile; `.github/scripts/formatter-cases.json` checks both language setups.
 
-**Optional, for devices without Dolby Vision (PT-BR-first profile):** Dolby Vision profile 5 has no HDR10-compatible base layer, so it shows wrong colours where Dolby Vision is not supported. In that profile, open **Filters → Stream Expressions → Excluded Stream Expressions** and add:
+**Optional, for devices without Dolby Vision (PT-BR-first profile):** Dolby Vision profile 5 has no HDR10-compatible base layer, so it shows wrong colours where Dolby Vision is not supported. In that profile, open **Filters → Stream Expression → Excluded Stream Expressions** (**Advanced** mode) and add:
 
 ```text
 dvProfile(streams, 5)
@@ -221,8 +223,8 @@ It needs AIOStreams 2.39.0 or later. Only probed releases have a known profile, 
 
 ### 6. mpv Configuration (AIOStreams Desktop)
 
-1. Copy the files from `mpvconf/alienware/` (including `mpv.conf`, `input.conf`, `scripts/`, and `shaders/`) or `mpvconf/lenovo/` (including `mpv.conf`, `input.conf`, and `shaders/`) into your **AIOStreams Desktop** `mpv` configuration directory.
-2. In **AIOStreams Desktop Settings**, keep built-in **Super Resolution** and **Anime upscaling** disabled so they do not conflict with the custom GLSL shader chain.
+1. Copy the files from `mpvconf/alienware/` (including `mpv.conf`, `input.conf`, `scripts/`, and `shaders/`) or `mpvconf/lenovo/` (including `mpv.conf`, `input.conf`, and `shaders/`) into your **AIOStreams Desktop** `mpv` folder (**Settings → Player → mpv → mpv configuration** opens it), replacing the default `mpv.conf` the app creates there.
+2. Under **Settings → Player → Video**, keep the built-in **Super resolution** and **Anime upscaling** disabled so they do not conflict with the custom GLSL shader chain.
 3. _(NVIDIA Control Panel)_ Set **Monitor Technology = Fixed Refresh** for `aiostreams-desktop.exe` to prevent VRR brightness flicker during 24/25fps cinema playback.
 
 ---
@@ -260,7 +262,7 @@ It needs AIOStreams 2.39.0 or later. Only probed releases have a known profile, 
 
 * **AIOStreams Expression Engine:** Combines `{tools.removeLine}`, optional groups (`{? ?}`), and array modifiers (`::pluck`, `::where`, `::unique`, `::lsort`) to keep stream cards compact across mobile and TV interfaces.
 * **Adaptive Lua Supervisor (`auto-shader-fallback.lua`):** Tracks `frame-drop-count` deltas outside `2.5s` seek/buffering grace windows, detects `≥48fps` streams via `estimated-vf-fps`, and syncs manual shader switches via `shader-baseline-updated` messages so user-selected chains (`Ctrl+Shift+1/2/3`) remain the active fallback baseline.
-* **Automated CI & Changelogs:** Pull Requests and pushes to `main` run `.github/scripts/validate.py` (via `.github/workflows/validate.yml`): JSON syntax and layout, EN/PT-BR formatter parity, SEL tiers, YAML, CSS syntax, Lua 5.4, GLSL headers, local Markdown links, and the script tests. Meanwhile `*_changelog.md` files are maintained automatically by `.github/workflows/update-changelogs.yml`. Each changelog regenerates every entry pending since it was last updated, so pushes that land before the changelog PR is merged are not lost; to recover missed entries, run the workflow manually via `workflow_dispatch`.
+* **Automated CI & Changelogs:** Pull Requests and pushes to `main` run `.github/scripts/validate.py` (via `.github/workflows/validate.yml`): text hygiene, JSON syntax and layout, EN/PT-BR formatter parity, SEL tiers, quick filter packs, YAML, CSS syntax, Lua 5.4, GLSL headers, local Markdown links, REUSE licensing and the script tests; pull requests also check DCO sign-off. Meanwhile `*_changelog.md` files are maintained automatically by `.github/workflows/update-changelogs.yml`. Each changelog regenerates every entry pending since it was last updated, so pushes that land before the changelog PR is merged are not lost; to recover missed entries, run the workflow manually via `workflow_dispatch`.
 
 ---
 

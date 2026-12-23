@@ -12,7 +12,7 @@ Every skin must record its recommended app palette and catalog card shape here a
 
 | Skin | App palette | Catalog shape | Navigation |
 | :---- | :---- | :---- | :---- |
-| Netflix (`netflix.css`) | Crimson preset `#E50914` on `#141414`, surfaces `#181818`/`#232323` | Landscape on desktop (wide, 16:9); Poster on mobile (2:3) | Top tabs, Top bar: Bar |
+| Netflix (`netflix.css`) | Crimson preset; the skin sets its own `#E50914` on `#141414`, surfaces `#181818`/`#232323` | Landscape on desktop (wide, 16:9); Poster on mobile (2:3) | Top tabs, Top bar: Bar |
 | Apple TV (`apple-tv.css`) | Custom, no preset: Accent `#1f1f1f`, Background `#050a0d` | Poster primary (2:3, generous radius); Landscape secondary (wide, 3:2) | Top tabs, Top bar: Bar |
 | Future skins (Prime Video, HBO/Max, …) | Record the exact preset or custom Accent/Background hex values used for validation | Record the primary shape from the service references (poster vs. landscape) plus any secondary shape | Top tabs, Top bar: Bar unless the service differs |
 
@@ -30,7 +30,7 @@ When adding a skin: drop `<name>.css` at the top level of `CSS Skins/` — valid
 ## Netflix CSS Skin (`CSS Skins/netflix.css`)
 
 - **Goal: emulate the real Netflix UI as faithfully as possible** — palette (`#141414` background, `#181818/#232323` surfaces, `#E50914` red), typography, hero, rows/cards, title page, player/OSD, and dialogs should match Netflix's look and behavior, not merely "look dark". When in doubt, compare against Netflix itself and prefer the Netflix-faithful choice over a generic dark theme.
-- Design targets AIOStreams / SELection with **`top-tabs`** navigation (Top bar style: **Bar**) and a dark **Crimson (`#E50914`)** palette.
+- Design targets AIOStreams / SELection with **`top-tabs`** navigation (Top bar style: **Bar**) and a dark palette: the skin sets `#E50914` itself; the app's **Crimson** preset is `#8c1d1d` on `#0c0d10`.
 - **Recommended setup:** Crimson preset palette + **Landscape** catalogs on desktop (wide 16:9 cards) and **Poster** catalogs on mobile (2:3 cards) — see the compatibility matrix above.
 - Verify selector specificity and avoid clipping interactive controls on both desktop and mobile viewports.
 - Preserve the app's native profile/menu indicator. Do not add synthetic symbols with `::before`/`::after` to `[data-ui="top-tabs-end"]`; verify any Unicode text in the CSS remains valid UTF-8 to avoid mojibake.

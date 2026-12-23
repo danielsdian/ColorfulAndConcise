@@ -10,7 +10,7 @@ Before making changes, please keep edits aligned with the project's existing lay
 - **TRaSH Guides PT-BR (`SEL/`):** `trash-guides-ptbr.json`
 - **Quick Filters (`QuickFilters/`):** `quick-filters-ptbr.json`, a web app quick filter pack built on the SEL tiers
 - **Regex (`Regex/`):** `preferred-ptbr.json`, a preferred regex list for PT-BR dual audio and dubs
-- **CSS Skins (`CSS Skins/`):** every top-level `.css` file is a skin (`netflix.css`, `apple-tv.css`), plus screenshots of the skins and font licenses
+- **CSS Skins (`CSS Skins/`):** every top-level `.css` file is a skin (`netflix.css`, `apple-tv.css`), plus font licenses
 - **mpv Configurations (`mpvconf/`):** Hardware-specific `mpv.conf`, `input.conf`, Lua scripts, and GLSL shaders
 
 ## How to Contribute
