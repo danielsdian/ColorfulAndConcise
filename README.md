@@ -71,13 +71,14 @@ Curated **Ranked Stream Expressions** (`SEL/trash-guides-ptbr.json`) adapted fro
 * **Tier 3 (`Score: 1000`):** Common public web re-encodes (`BLudV`, `Wolverdon`, `LaPumia`, `Comando`, `Brazukas`, `StarckFilmes`, etc.), kept accessible as a fallback without outranking higher-tier sources.
 * **PT-BR Audio Track (`Score: 3000`, adds to the group tier):** releases whose probed tracks include a Portuguese or Portuguese (Brazil) audio track that is not commentary or audio description. Only media info fills tracks in, so this rewards a confirmed dub rather than a name that claims one: a Tier 1 release with the track scores 13000, and a release from an unlisted group with a confirmed PT-BR track (3000) outranks a Tier 3 re-encode without one (1000).
 * **PT-BR Dual Audio (`Score: 2000`) vs. PT-BR Dub Only (`Score: 500`):** a release with Portuguese **and** the original audio beats one that only has the dub. Dual Audio means the file name lists Portuguese together with `Original`, `Dual Audio` or `Multi`, or the probed tracks hold a Portuguese track plus a track flagged as original. Dub Only is any other Portuguese release (by name, `Dubbed`, or probed track). When the title's original language is Portuguese, Dub Only never fires, so national productions are not marked as dubs.
+* **PT-BR Subtitle Track (`Score: 250`):** releases whose probed tracks include a Portuguese or Portuguese (Brazil) subtitle track that is not forced or commentary, by flag or by track title. Only media info fills tracks in, so a subtitle claimed by the file name alone does not count.
 * **Globoplay Original (`Score: 1000`):** releases whose file or folder name carries the `GLBO` / `Globoplay` source tag, so Globoplay's own WEB-DLs of its originals rank above re-encodes of them.
 
 ### 5. PT-BR Quick Filters
 
 A quick filter **pack** (`QuickFilters/quick-filters-ptbr.json`) for the AIOStreams web app's version list. Each filter is a pill above the versions, which is how you narrow a long list on a TV:
 
-* **SEL tiers:** `🇧🇷 Tier 1`, `🇧🇷 Multi`, `🔬 Faixa PT` (confirmed PT-BR audio track), `👥 Dual Áudio`, `🎙️ Só Dublado` and `🟠 Globoplay` show only the releases the PT-BR SEL ranked in those tiers (field `rseMatched`), not anything that merely mentions the name.
+* **SEL tiers:** `🇧🇷 Tier 1`, `🇧🇷 Multi`, `🔬 Faixa PT` (confirmed PT-BR audio track), `👥 Dual Áudio`, `🎙️ Só Dublado`, `💬 Legenda PT` (confirmed PT-BR subtitle track) and `🟠 Globoplay` show only the releases the PT-BR SEL ranked in those tiers (field `rseMatched`), not anything that merely mentions the name.
 * **Audio, source & quality:** `🗣️ Áudio PT`, `⚡ Em cache`, `📰 Usenet`, `📀 4K`, `🔷 DV/HDR`, `💎 Remux` and `🔊 Atmos`, read from AIOStreams' own fields so they work with any formatter (`⚡` and `📰` read this repository's formatter).
 * **How to use:** in the web app open **Settings → Playback → Versions → Quick filters → Import** and paste `https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/QuickFilters/quick-filters-ptbr.json`. The app fetches the pack again from time to time, so updates arrive on their own.
 
@@ -187,7 +188,7 @@ The PT-BR SEL is meant to sit on top of a general-purpose ranking such as [Tamta
 
 * **Stacking:** import Tamtaro's template first, then add the PT-BR SEL URL from step 4 to **Synced URLs → Ranked Stream Expressions**. After re-importing or updating the template, check that the URL is still there. AIOStreams adds up the scores of every ranked expression a stream matches.
 * **Score scale:** the English ranked expressions Tamtaro's template syncs ([Vidhin05/Releases-Regex](https://github.com/Vidhin05/Releases-Regex)) score up to about 2000 per match (negative for unwanted releases), while the PT-BR group tiers here score 10000 / 5000 / 1000. With `Stream Expression Score` in the sort, a listed PT-BR group therefore outranks any English-tier release. That is the point in a PT-BR-first profile; in an English-first profile, keep `Language` above `Stream Expression Score` or leave the PT-BR SEL out.
-* **Media info:** `PT-BR Audio Track`, and the track half of `PT-BR Dual Audio`, only fire when AIOStreams has probed the file's tracks (ffprobe). Without probing, Dual Audio and Dub Only still work from the languages parsed from the file name.
+* **Media info:** `PT-BR Audio Track`, `PT-BR Subtitle Track`, and the track half of `PT-BR Dual Audio`, only fire when AIOStreams has probed the file's tracks (ffprobe). Without probing, Dual Audio and Dub Only still work from the languages parsed from the file name.
 * **One base, several people:** if you keep a base config with per-person child profiles, put services, Tamtaro's template and the PT-BR SEL in the base, and each person's languages, sort order and formatter in their profile.
 
 | | English first, PT-BR fallback | PT-BR first |
@@ -197,7 +198,7 @@ The PT-BR SEL is meant to sit on top of a general-purpose ranking such as [Tamta
 | **Stream type order** | Usenet → Debrid → P2P → HTTP → Live | Usenet → Debrid → P2P → HTTP → Live |
 | **Formatter** | `Sterzeck_formatter.json` | `Sterzeck_formatter_ptbr.json` |
 | **Quick filters** | optional | `quick-filters-ptbr.json` (`👥 Dual Áudio`, `🎙️ Só Dublado`, `🟠 Globoplay`, …) |
-| **What the PT-BR SEL does here** | labels releases (`rseMatched`) and feeds the quick filters; the sort ignores its score | ranks Tier 1 groups, then dual audio (+2000) over dub only (+500), Globoplay originals (+1000) |
+| **What the PT-BR SEL does here** | labels releases (`rseMatched`) and feeds the quick filters; the sort ignores its score | ranks Tier 1 groups, then dual audio (+2000) over dub only (+500), Globoplay originals (+1000), PT-BR subtitle tracks (+250) |
 
 Both formatters list the original-language audio first and then your preferred languages, so the same release reads `🎧 EN TrueHD Atmos 7.1 • PT-BR DD 5.1` in either profile; `.github/scripts/formatter-cases.json` checks both language setups.
 
