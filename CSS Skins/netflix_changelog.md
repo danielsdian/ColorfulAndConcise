@@ -1,3 +1,8 @@
+## 1.3.0
+
+- Style the phone bottom bar (#95).
+- Style the new filter bar on Discover, Favourites, Activity and Live TV (#94).
+
 ## 1.2.0
 
 - Style version badges, empty quick filters, player lists, errors and mini player; add a TV block (#59).
