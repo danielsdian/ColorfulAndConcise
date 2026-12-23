@@ -1,5 +1,1 @@
-blank_issues_enabled: false
-contact_links:
-  - name: Questions & Setup Help (Discussions)
-    url: https://github.com/danielsdian/ColorfulAndConcise/discussions
-    about: Ask setup questions, share screenshots, or discuss ideas with the community instead of opening an issue.
+blank_issues_enabled: true
