@@ -11,6 +11,7 @@ Usage (from anywhere inside the repository):
     python .github/scripts/validate.py --quiet          # only errors, skipped checks and the summary
     python .github/scripts/validate.py external-links   # same as the weekly CI job
     python .github/scripts/validate.py render           # formatters rendered by upstream's engine
+    python .github/scripts/validate.py sel-engine       # expressions tried on upstream's engine
     python .github/scripts/validate.py dco              # DCO sign-off since origin/main
     python .github/scripts/validate.py coverage         # coverage reports for SonarQube Cloud
     python .github/scripts/validate.py --list           # list the checks
@@ -25,8 +26,9 @@ runs the script tests under coverage.py and Node's test runner and writes
 `coverage/coverage.xml` and `coverage/lcov.info`, which the SonarQube Cloud
 workflow uploads; it only runs when named.
 
-Optional tools: `node`/`npm` (CSS syntax via css-tree), `luac` 5.4 (Lua
-syntax), PyYAML and pytest (`pip install -r .github/scripts/requirements.txt`),
+Optional tools: `node`/`npm` (CSS syntax, ReDoS and the upstream engine checks;
+versions locked in `.github/scripts/package-lock.json`), `luac` 5.4 (Lua
+syntax), PyYAML, pytest and zizmor (`pip install -r .github/scripts/requirements.txt`),
 coverage.py for `coverage` (`.github/scripts/requirements-coverage.txt`).
 Locally a missing tool is a warning; in CI (or with `--strict`) it is an error.
 """
@@ -36,10 +38,12 @@ from __future__ import annotations
 import argparse
 import collections
 import concurrent.futures
+import hashlib
 import json
 import os
 import pathlib
 import re
+import secrets
 import shutil
 import subprocess
 import sys
@@ -53,7 +57,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 SCRIPTS = pathlib.Path(__file__).resolve().parent
 IN_CI = os.environ.get("GITHUB_ACTIONS") == "true"
 
-CSS_TREE_VERSION = "3.1.0"
+# package.json and package-lock.json: every npm tool the checks run.
+NPM_PACKAGE_FILES = ("package.json", "package-lock.json")
 NETFLIX_CSS_LIMIT = 262144  # AIOStreams Community upload limit (bytes)
 TIER_SCORES = [10000, 5000, 1000]
 # Ranked expressions that read probed tracks or file-name keywords instead of
@@ -67,11 +72,15 @@ FORMATTER_FILE_LIMIT = 16 * 1024
 FORMATTER_TEMPLATE_LIMIT = 15000
 FORMATTERS = ["Formatter/Sterzeck_formatter.json", "Formatter/Sterzeck_formatter_ptbr.json"]
 # The render check bundles upstream's formatter engine with esbuild.
-ESBUILD_VERSION = "0.28.2"
 AIOSTREAMS_REPO = "https://github.com/Viren070/AIOStreams.git"
 ENGINE_ENTRY = "packages/core/src/formatters/engine/index.ts"
 # Only these upstream paths are checked out (the engine and what it imports).
 ENGINE_PATHS = ["packages/core/src/formatters/engine/", "packages/core/src/formatters/utils.ts", "packages/core/src/utils/"]
+# The expression engine needs the whole core package and its locked dependencies.
+SEL_ENGINE_ENTRY = "packages/core/src/parser/streamExpression.ts"
+SEL_ENGINE_PATHS = ["/*.json", "/*.yaml", "/.npmrc", "/patches/", "/packages/*/package.json", "/packages/core/"]
+# An expression no engine may accept, to notice a tester that stopped testing.
+SEL_CANARY = "releaseGroup(streams, 'canary'"
 RENDER_CASES = SCRIPTS / "formatter-cases.json"
 
 # Extensions treated as text for the hygiene check (UTF-8, LF, final newline).
@@ -327,8 +336,13 @@ def evaluate_renders(r: Reporter, cases: list[dict], result: dict) -> None:
         r.ok(f"{passed} formatter render expectation(s) met with upstream's engine")
 
 
-def _fetch_engine(r: Reporter) -> pathlib.Path | None:
-    """Return an AIOStreams checkout holding the formatter engine.
+def _fetch_engine(
+    r: Reporter,
+    entry: str = ENGINE_ENTRY,
+    paths: list[str] = ENGINE_PATHS,
+    cache_name: str = "colorfulandconcise-aiostreams",
+) -> pathlib.Path | None:
+    """Return an AIOStreams checkout holding `entry` (default: the formatter engine).
 
     `AIOSTREAMS_SRC` points at a local checkout; otherwise the latest upstream
     `main` is fetched (sparse, shallow) into a temporary cache, matching the
@@ -336,52 +350,73 @@ def _fetch_engine(r: Reporter) -> pathlib.Path | None:
     """
     if os.environ.get("AIOSTREAMS_SRC"):
         src = pathlib.Path(os.environ["AIOSTREAMS_SRC"])
-        if (src / ENGINE_ENTRY).exists():
+        if (src / entry).exists():
             return src
-        r.missing_tool(f"AIOSTREAMS_SRC={src} has no {ENGINE_ENTRY}")
+        r.missing_tool(f"AIOSTREAMS_SRC={src} has no {entry}")
         return None
     git = shutil.which("git")
     if not git:
-        r.missing_tool("git is not installed: cannot fetch AIOStreams' formatter engine")
+        r.missing_tool("git is not installed: cannot fetch AIOStreams' engine")
         return None
-    cache = pathlib.Path(tempfile.gettempdir()) / "colorfulandconcise-aiostreams"
+    cache = pathlib.Path(tempfile.gettempdir()) / cache_name
     if (cache / ".git").exists():
         steps = [[git, "-C", str(cache), "fetch", "--quiet", "--depth", "1", "origin", "HEAD"]]
         target = "FETCH_HEAD"
     else:
         steps = [[git, "clone", "--quiet", "--depth", "1", "--filter=blob:none", "--no-checkout", AIOSTREAMS_REPO, str(cache)]]
         target = "HEAD"
-    steps.append([git, "-C", str(cache), "sparse-checkout", "set", "--no-cone", *ENGINE_PATHS])
+    steps.append([git, "-C", str(cache), "sparse-checkout", "set", "--no-cone", *paths])
     steps.append([git, "-C", str(cache), "checkout", "--quiet", "--force", target])
     for step in steps:
         result = subprocess.run(step, capture_output=True, text=True, encoding="utf-8")
         if result.returncode != 0:
-            r.missing_tool(f"cannot fetch AIOStreams' formatter engine: {(result.stderr or result.stdout).strip()}")
+            r.missing_tool(f"cannot fetch AIOStreams' engine: {(result.stderr or result.stdout).strip()}")
             return None
-    if not (cache / ENGINE_ENTRY).exists():
-        r.missing_tool(f"upstream has no {ENGINE_ENTRY}: the engine moved, update ENGINE_PATHS")
+    if not (cache / entry).exists():
+        r.missing_tool(f"upstream has no {entry}: the engine moved, update its paths in validate.py")
         return None
     return cache
 
 
-def _esbuild() -> str | None:
-    """Return an esbuild binary, installing the pinned version if needed."""
-    cache = pathlib.Path(tempfile.gettempdir()) / f"colorfulandconcise-esbuild-{ESBUILD_VERSION}"
-    binary = cache / "node_modules" / ".bin" / ("esbuild.cmd" if os.name == "nt" else "esbuild")
-    if binary.exists():
-        return str(binary)
+def _npm_modules() -> str | None:
+    """Return the node_modules of .github/scripts/package-lock.json, installing it if needed.
+
+    `npm ci` installs exactly the locked versions, checks their integrity
+    hashes and runs no package scripts. The install goes to a temporary cache
+    keyed by the lock file, never into the repository.
+    """
+    lock = (SCRIPTS / "package-lock.json").read_bytes()
+    cache = pathlib.Path(tempfile.gettempdir()) / f"colorfulandconcise-npm-{hashlib.sha256(lock).hexdigest()[:12]}"
+    modules = cache / "node_modules"
+    installed = cache / ".installed"
+    if installed.exists():
+        return str(modules)
     npm = shutil.which("npm")
     if not npm:
         return None
-    print(f"Installing esbuild@{ESBUILD_VERSION} into {cache} ...")
+    cache.mkdir(parents=True, exist_ok=True)
+    for name in NPM_PACKAGE_FILES:
+        shutil.copyfile(SCRIPTS / name, cache / name)
+    print(f"Installing the locked npm tools into {cache} ...")
     result = subprocess.run(
-        [npm, "install", "--no-save", "--no-audit", "--no-fund", "--prefix", str(cache), f"esbuild@{ESBUILD_VERSION}"],
+        [npm, "ci", "--ignore-scripts", "--no-audit", "--no-fund", "--prefix", str(cache)],
         capture_output=True, text=True,
     )
-    if result.returncode != 0 or not binary.exists():
+    if result.returncode != 0:
         print(result.stdout + result.stderr, file=sys.stderr)
         return None
-    return str(binary)
+    installed.touch()
+    return str(modules)
+
+
+def _npm_bin(modules: str, name: str) -> str:
+    return str(pathlib.Path(modules) / ".bin" / (f"{name}.cmd" if os.name == "nt" else name))
+
+
+def _esbuild() -> str | None:
+    """Return the locked esbuild binary, installing the npm tools if needed."""
+    modules = _npm_modules()
+    return _npm_bin(modules, "esbuild") if modules else None
 
 
 def check_render(r: Reporter, args) -> None:
@@ -392,7 +427,7 @@ def check_render(r: Reporter, args) -> None:
         return
     esbuild = _esbuild()
     if not esbuild:
-        r.missing_tool(f"could not install esbuild@{ESBUILD_VERSION} via npm: formatters not rendered")
+        r.missing_tool("could not install the npm tools (npm ci): formatters not rendered")
         return
     checkout = _fetch_engine(r)
     if checkout is None:
@@ -417,6 +452,178 @@ def check_render(r: Reporter, args) -> None:
         return
     print(f"Rendered with AIOStreams' engine at {commit or 'unknown commit'}")
     evaluate_renders(r, load_json_strict(read_text(RENDER_CASES))["cases"], json.loads(rendered.stdout))
+
+
+def check_sel_engine(r: Reporter, args) -> None:
+    """SEL expressions accepted by upstream AIOStreams' own engine (network: fetches its latest main)."""
+    node = shutil.which("node")
+    if not node:
+        r.missing_tool("node is not installed: SEL expressions not tried on the engine")
+        return
+    modules = _npm_modules()
+    if not modules:
+        r.missing_tool("could not install the npm tools (npm ci): SEL expressions not tried on the engine")
+        return
+    path = ROOT / "SEL/trash-guides-ptbr.json"
+    try:
+        expressions = [item["expression"] for item in load_json_strict(read_text(path))]
+    except Exception as exc:  # noqa: BLE001
+        r.error(f"cannot load SEL file: {exc}", path)
+        return
+    checkout = _fetch_engine(r, SEL_ENGINE_ENTRY, SEL_ENGINE_PATHS, "colorfulandconcise-aiostreams-sel")
+    if checkout is None:
+        return
+    core = checkout / "packages/core"
+    if os.environ.get("AIOSTREAMS_SRC"):
+        # A local checkout belongs to the user: never install into it.
+        if not (core / "node_modules").exists():
+            r.missing_tool(f"{core} has no node_modules (run pnpm install there): SEL expressions not tried")
+            return
+    else:
+        # The versions upstream locked, without running any package script.
+        installed = subprocess.run(
+            [_npm_bin(modules, "pnpm"), "install", "--filter", "@aiostreams/core",
+             "--frozen-lockfile", "--ignore-scripts"],
+            cwd=checkout, capture_output=True, text=True, encoding="utf-8",
+        )
+        if installed.returncode != 0:
+            print(installed.stdout + installed.stderr, file=sys.stderr)
+            r.missing_tool("could not install AIOStreams' dependencies (pnpm install): SEL expressions not tried")
+            return
+    commit = subprocess.run(["git", "-C", str(checkout), "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip() or "unknown commit"
+    # Both files sit inside the core package so that Node finds its node_modules.
+    entry = core / ".cc-sel-entry.ts"
+    bundle = core / ".cc-sel-engine.mjs"
+    try:
+        entry.write_text(
+            "export { StreamSelector } from './src/parser/streamExpression.ts';\n", encoding="utf-8",
+        )
+        built = subprocess.run(
+            [_npm_bin(modules, "esbuild"), str(entry), "--bundle", "--format=esm", "--platform=node",
+             "--packages=external", f"--outfile={bundle}", "--log-level=warning"],
+            capture_output=True, text=True, encoding="utf-8",
+        )
+        if built.returncode != 0:
+            r.error(f"cannot bundle AIOStreams' expression engine ({commit}): {built.stderr.strip()}")
+            return
+        # Upstream code gets no CI variables: only what it needs to start.
+        env = {k: os.environ[k] for k in ("PATH", "SystemRoot", "HOME", "TEMP", "TMP") if k in os.environ}
+        env.update(BASE_URL="http://localhost:3000", SECRET_KEY=secrets.token_hex(32))
+        tested = subprocess.run(
+            [node, str(SCRIPTS / "sel-validate.mjs"), str(bundle)],
+            # The engine writes its data/ folder into the working directory.
+            input=json.dumps([*expressions, SEL_CANARY]), cwd=checkout, env=env, timeout=300,
+            capture_output=True, text=True, encoding="utf-8",
+        )
+    finally:
+        entry.unlink(missing_ok=True)
+        bundle.unlink(missing_ok=True)
+    results = [line for line in tested.stdout.splitlines() if line.startswith("SEL-RESULT:")]
+    if tested.returncode != 0 or not results:
+        r.error(f"SEL helper failed with AIOStreams {commit}: {(tested.stderr or tested.stdout).strip()}")
+        return
+    *errors, canary = json.loads(results[-1].removeprefix("SEL-RESULT:"))
+    if canary is None:
+        r.error(f"AIOStreams {commit} accepted a broken expression: its tester changed, update sel-validate.mjs")
+        return
+    before = r.errors
+    for expression, message in zip(expressions, errors, strict=True):
+        if message is not None:
+            name = (comment_names(expression) or [expression[:80]])[0]
+            r.error(f"AIOStreams {commit} rejects the expression {name!r}: {message}", path)
+    if r.errors == before:
+        r.ok(f"SEL: AIOStreams {commit} accepts all {len(expressions)} expression(s)")
+
+
+def _regex_parts(text: str) -> tuple[str, str]:
+    """Split "/pattern/flags" (or "(?i)pattern") the way AIOStreams reads it."""
+    literal = re.fullmatch(r"/(.*)/([a-z]*)", text, re.S)
+    if literal:
+        return literal.group(1), literal.group(2)
+    if text.startswith("(?i)"):
+        return text[4:], "i"
+    return text, ""
+
+
+def _collect_regexes() -> list[dict]:
+    """Every regex this repository asks AIOStreams to run (unreadable files fail in `json`)."""
+    found = []
+    for folder in ("Regex", "QuickFilters"):
+        for path in sorted((ROOT / folder).glob("*.json")):
+            try:
+                data = load_json_strict(read_text(path))
+            except Exception:  # noqa: BLE001
+                continue
+            if isinstance(data, list):
+                entries = [(item.get("name"), item.get("pattern")) for item in data if isinstance(item, dict)]
+            else:
+                # A quick filter query is a regex only when written as /.../.
+                entries = [
+                    (item.get("name"), item.get("query"))
+                    for item in data.get("quickFilters", [])
+                    if isinstance(item, dict) and re.fullmatch(r"/.*/[a-z]*", str(item.get("query")), re.S)
+                ]
+            for name, text in entries:
+                if isinstance(text, str) and text:
+                    pattern, flags = _regex_parts(text)
+                    found.append({"file": rel(path), "name": name, "pattern": pattern, "flags": flags})
+    return found
+
+
+def check_redos(r: Reporter, args) -> None:
+    """Regexes of Regex/ and QuickFilters/ free of catastrophic backtracking (recheck)."""
+    node = shutil.which("node")
+    if not node:
+        r.missing_tool("node is not installed: regexes not checked for ReDoS")
+        return
+    modules = _npm_modules()
+    if not modules:
+        r.missing_tool("could not install the npm tools (npm ci): regexes not checked for ReDoS")
+        return
+    regexes = _collect_regexes()
+    result = subprocess.run(
+        [node, str(SCRIPTS / "regex-redos.mjs"), modules],
+        input=json.dumps(regexes), capture_output=True, text=True, encoding="utf-8",
+    )
+    if result.returncode != 0:
+        r.error(f"ReDoS helper failed: {result.stderr.strip()}")
+        return
+    before = r.errors
+    for item in json.loads(result.stdout):
+        label = f"{item['name']!r}"
+        if item["status"] == "safe":
+            continue
+        if item["status"] != "vulnerable":
+            r.warning(f"{label}: recheck could not decide ({item.get('detail') or item['status']})", ROOT / item["file"])
+        elif item.get("type") == "polynomial" and item.get("degree") == 2:
+            # Quadratic only matters on inputs far longer than a release name.
+            r.warning(f"{label}: quadratic backtracking on long crafted input", ROOT / item["file"])
+        else:
+            r.error(
+                f"{label}: catastrophic backtracking ({item.get('type')}, degree {item.get('degree', 'n/a')}): "
+                "it can freeze AIOStreams on a crafted name", ROOT / item["file"],
+            )
+    if r.errors == before:
+        r.ok(f"ReDoS: {len(regexes)} regex(es), none exponential or above quadratic")
+
+
+def check_workflows(r: Reporter, args) -> None:
+    """GitHub Actions workflows and dependabot.yml audited by zizmor (offline)."""
+    zizmor = shutil.which("zizmor")
+    if not zizmor:
+        r.missing_tool("zizmor is not installed (pip install -r .github/scripts/requirements.txt, Python 3.11+): workflows not audited")
+        return
+    result = subprocess.run(
+        [zizmor, "--offline", "--no-progress", f"--format={'github' if IN_CI else 'plain'}", "."],
+        cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
+    )
+    if result.returncode == 0:
+        r.ok("zizmor: no findings in the workflows and dependabot.yml")
+        return
+    print(result.stdout)
+    if result.stderr:
+        print(result.stderr, file=sys.stderr)
+    r.error(f"zizmor found problems (exit code {result.returncode}, see above)")
 
 
 def comment_names(expression: str) -> list[str]:
@@ -581,23 +788,7 @@ def _css_tree_node_path() -> str | None:
         candidate = pathlib.Path(os.environ["NODE_PATH"]) / "css-tree"
         if candidate.exists():
             return os.environ["NODE_PATH"]
-    cache = pathlib.Path(tempfile.gettempdir()) / f"colorfulandconcise-css-tree-{CSS_TREE_VERSION}"
-    modules = cache / "node_modules"
-    if (modules / "css-tree").exists():
-        return str(modules)
-    npm = shutil.which("npm")
-    if not npm:
-        return None
-    print(f"Installing css-tree@{CSS_TREE_VERSION} into {cache} ...")
-    result = subprocess.run(
-        [npm, "install", "--no-save", "--no-audit", "--no-fund", "--prefix", str(cache), f"css-tree@{CSS_TREE_VERSION}"],
-        capture_output=True,
-        text=True,
-    )
-    if result.returncode != 0 or not (modules / "css-tree").exists():
-        print(result.stdout + result.stderr, file=sys.stderr)
-        return None
-    return str(modules)
+    return _npm_modules()
 
 
 LEGACY_SCRIPT_CSS = re.compile(r"behavior|expression\s*\(|-moz-binding|javascript:", re.IGNORECASE)
@@ -612,7 +803,7 @@ def check_css(r: Reporter, args) -> None:
     if not node:
         r.missing_tool("node is not installed: CSS syntax not checked")
     elif not node_path:
-        r.missing_tool(f"could not install css-tree@{CSS_TREE_VERSION} via npm: CSS syntax not checked")
+        r.missing_tool("could not install the npm tools (npm ci): CSS syntax not checked")
     else:
         env = dict(os.environ, NODE_PATH=node_path)
         result = subprocess.run(
@@ -814,7 +1005,7 @@ def _run_node_tests(r: Reporter, *extra: str) -> bool:
     """Run the node:test files in .github/scripts/tests; True when they pass."""
     node = shutil.which("node")
     if not node:
-        r.missing_tool("node is not installed: tests of css-syntax.js and formatter-render.mjs not run")
+        r.missing_tool("node is not installed: tests of the Node helpers not run")
         return False
     tests = sorted((SCRIPTS / "tests").glob(NODE_TEST_GLOB))
     result = subprocess.run(
@@ -1006,7 +1197,9 @@ CHECKS: dict[str, Callable[[Reporter, argparse.Namespace], None]] = {
     "formatters": check_formatters,
     "sel": check_sel,
     "quickfilters": check_quickfilters,
+    "redos": check_redos,
     "yaml": check_yaml,
+    "workflows": check_workflows,
     "css": check_css,
     "mpv": check_mpv,
     "links": check_links,
@@ -1014,13 +1207,14 @@ CHECKS: dict[str, Callable[[Reporter, argparse.Namespace], None]] = {
     "tests": check_tests,
     "external-links": check_external_links,
     "render": check_render,
+    "sel-engine": check_sel_engine,
     "dco": check_dco,
     "coverage": check_coverage,
 }
-# Run only when named: external-links and render need the network (CI: their
-# own jobs); dco needs a base branch to compare with (CI: pull requests);
+# Run only when named: external-links, render and sel-engine need the network
+# (CI: their own jobs); dco needs a base branch to compare with (CI: pull requests);
 # coverage repeats the tests for SonarQube Cloud (CI: its own workflow).
-OPT_IN_CHECKS = {"external-links", "render", "dco", "coverage"}
+OPT_IN_CHECKS = {"external-links", "render", "sel-engine", "dco", "coverage"}
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -30,7 +30,7 @@ Supporting tooling (`.github/scripts/`, GitHub Actions workflows) runs only in C
 | Threat actor | Goal | Main controls |
 | :---- | :---- | :---- |
 | Malicious contributor | Sneak in script-running CSS, tracking URLs or harmful Lua | Every PR is reviewed by the maintainer ([`CODEOWNERS`](.github/CODEOWNERS)); `validate.py` rejects `behavior`, proprietary font references and invalid syntax; `main` accepts only PRs with green required checks |
-| Compromised dependency or GitHub Action | Inject code into CI to alter files or steal tokens | Actions pinned by full commit SHA; Python tools installed with `--require-hashes`; Dependabot with a one-day cooldown; workflows default to read-only `permissions`; `persist-credentials: false` on checkout |
+| Compromised dependency or GitHub Action | Inject code into CI to alter files or steal tokens | Actions pinned by full commit SHA; Python tools installed with `--require-hashes` and npm tools with `npm ci` from a lock file; Dependabot with a seven-day cooldown; `zizmor` audits the workflows; workflows default to read-only `permissions`; `persist-credentials: false` on checkout |
 | Network attacker | Tamper with files in transit | All distribution is HTTPS-only from `github.com` and `raw.githubusercontent.com` |
 | Account takeover | Push malicious changes as the maintainer | GitHub-enforced 2FA; secret scanning and push protection; `Protect main` ruleset blocks force pushes and deletion |
 | Third-party shader or font origin | Ship altered upstream files | Origin and license of every bundled file recorded in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); license headers checked by `validate.py` |
@@ -62,8 +62,8 @@ Out of scope: vulnerabilities in AIOStreams, `mpv`, browsers or GPU drivers them
 | CWE-200 (exposure of information) via tracking resources | Skins loading remote images or fonts | No external resource loads in skins; reviewed in every PR |
 | CWE-78 (command injection) | Lua scripts, workflow `run:` steps | Lua uses only the `mp` API with no `os`/`io` calls; workflows do not interpolate untrusted event data into shell commands; CodeQL (`codeql.yml`) analyzes workflows, Python and JavaScript on every pull request |
 | CWE-798 / CWE-312 (hard-coded or exposed credentials) | Any file | No credentials in the repository; secret scanning with push protection |
-| CWE-1104 (unmaintained third-party components) | Actions, Python tools, shaders | Dependabot daily updates; upstream origins recorded for shaders |
-| CWE-20 (improper input validation) | Regex in formatter and SEL expressions | Malformed regex or JSON is rejected by CI; patterns are tested against sample release names before merge |
+| CWE-1104 (unmaintained third-party components) | Actions, Python and npm tools, shaders | Dependabot daily updates; upstream origins recorded for shaders |
+| CWE-20 (improper input validation) | Regex in formatter and SEL expressions | Malformed regex or JSON is rejected by CI; `recheck` rejects catastrophic backtracking; patterns are tested against sample release names before merge |
 
 ## Security Review
 

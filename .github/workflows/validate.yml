@@ -69,9 +69,17 @@ jobs:
         if: ${{ !cancelled() }}
         run: python .github/scripts/validate.py quickfilters
 
+      - name: Check regexes for ReDoS
+        if: ${{ !cancelled() }}
+        run: python .github/scripts/validate.py redos
+
       - name: Validate GitHub YAML files
         if: ${{ !cancelled() }}
         run: python .github/scripts/validate.py yaml
+
+      - name: Audit workflows and Dependabot settings (zizmor)
+        if: ${{ !cancelled() }}
+        run: python .github/scripts/validate.py workflows
 
       - name: Validate CSS Skins
         if: ${{ !cancelled() }}
@@ -106,9 +114,11 @@ jobs:
           globs: "**/*.md"
 
   render:
-    name: Render formatters with upstream engine
+    name: Test against the upstream engine
     # Fetches AIOStreams' latest main, so it is its own job (not a required
     # check): an upstream change shows up here without blocking merges.
+    # Upstream code and its dependencies run here: keep this job's token
+    # read-only and give it no secrets.
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -116,8 +126,17 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: "24"
+
       - name: Render formatters and check expectations
         run: python3 .github/scripts/validate.py render
+
+      - name: Try the SEL expressions on the engine
+        if: ${{ !cancelled() }}
+        run: python3 .github/scripts/validate.py sel-engine
 
   external-links:
     name: Check external Markdown links

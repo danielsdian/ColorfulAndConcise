@@ -1,0 +1,12 @@
+{
+  "name": "colorfulandconcise-scripts",
+  "private": true,
+  "description": "npm tools used by .github/scripts/validate.py, locked in package-lock.json and updated by Dependabot.",
+  "license": "MIT",
+  "dependencies": {
+    "css-tree": "3.1.0",
+    "esbuild": "0.28.2",
+    "pnpm": "11.29.1",
+    "recheck": "4.6.2"
+  }
+}

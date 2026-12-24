@@ -4,3 +4,5 @@
 PyYAML==6.0.5
 pytest==9.2.0
 reuse==6.3.0
+# zizmor needs Python 3.11 or later; on 3.10 the `workflows` check is skipped.
+zizmor==1.33.1; python_version >= "3.11"
