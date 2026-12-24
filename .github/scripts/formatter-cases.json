@@ -1275,6 +1275,182 @@
           ]
         }
       }
+    },
+    {
+      "label": "unprobed audio reads like probed audio: best codec, Atmos, best channels",
+      "fields": {
+        "stream": {
+          "audioTags": [
+            "Atmos",
+            "DD",
+            "TrueHD"
+          ],
+          "audioChannels": [
+            "2.0",
+            "7.1",
+            "5.1"
+          ]
+        }
+      },
+      "expect": {
+        "all": {
+          "lines": [
+            "🎧 TrueHD Atmos 7.1"
+          ],
+          "absent": [
+            "🔊",
+            "DD ",
+            "5.1",
+            "2.0"
+          ]
+        }
+      }
+    },
+    {
+      "label": "unprobed lossless beats DD+",
+      "fields": {
+        "stream": {
+          "audioTags": [
+            "DD+",
+            "DTS-HD MA"
+          ],
+          "audioChannels": [
+            "5.1"
+          ]
+        }
+      },
+      "expect": {
+        "all": {
+          "lines": [
+            "🎧 DTS-HD MA 5.1"
+          ],
+          "absent": [
+            "🔊",
+            "DD+"
+          ]
+        }
+      }
+    },
+    {
+      "label": "unprobed Atmos is never attached to a DTS codec",
+      "fields": {
+        "stream": {
+          "audioTags": [
+            "DTS-HD MA",
+            "DD+",
+            "Atmos"
+          ],
+          "audioChannels": [
+            "5.1"
+          ]
+        }
+      },
+      "expect": {
+        "all": {
+          "lines": [
+            "🎧 DD+ Atmos 5.1"
+          ],
+          "absent": [
+            "🔊",
+            "DTS"
+          ]
+        }
+      }
+    },
+    {
+      "label": "unprobed DTS:X",
+      "fields": {
+        "stream": {
+          "audioTags": [
+            "DTS:X",
+            "DTS-HD MA",
+            "DD"
+          ],
+          "audioChannels": [
+            "7.1"
+          ]
+        }
+      },
+      "expect": {
+        "all": {
+          "lines": [
+            "🎧 DTS-HD MA DTS:X 7.1"
+          ],
+          "absent": [
+            "🔊"
+          ]
+        }
+      }
+    },
+    {
+      "label": "unprobed Atmos without a codec stays bare",
+      "fields": {
+        "stream": {
+          "audioTags": [
+            "Atmos"
+          ]
+        }
+      },
+      "expect": {
+        "all": {
+          "lines": [
+            "🎧 Atmos"
+          ],
+          "absent": [
+            "🔊"
+          ]
+        }
+      }
+    },
+    {
+      "label": "unprobed lossy tags keep the best one",
+      "fields": {
+        "stream": {
+          "audioTags": [
+            "AAC",
+            "DD",
+            "DD+"
+          ],
+          "audioChannels": [
+            "2.0",
+            "5.1"
+          ]
+        }
+      },
+      "expect": {
+        "all": {
+          "lines": [
+            "🎧 DD+ 5.1"
+          ],
+          "absent": [
+            "🔊",
+            "AAC",
+            "2.0"
+          ]
+        }
+      }
+    },
+    {
+      "label": "unprobed channels only",
+      "fields": {
+        "stream": {
+          "audioChannels": [
+            "2.0",
+            "5.1"
+          ]
+        }
+      },
+      "expect": {
+        "all": {
+          "lines": [
+            "🎧 5.1"
+          ],
+          "absent": [
+            "🔊",
+            "2.0"
+          ]
+        }
+      }
     }
   ]
 }
