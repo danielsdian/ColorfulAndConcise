@@ -1,3 +1,7 @@
+## 1.4.2
+
+- One audio track per language, no repeated tags, shorter layout (#103).
+
 ## 1.4.1
 
 - Show Dolby Vision compatibility ID and level (DV P8.1 L6) (#83).
