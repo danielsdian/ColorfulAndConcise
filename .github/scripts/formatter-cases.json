@@ -33,7 +33,7 @@
       "expect": {
         "all": {
           "lines": [
-            "📀 4K UHD 🎥 Remux",
+            "📀 4K 🎥 Remux",
             "🎞️ 50GiB",
             "🏷️ FraMeSToR"
           ],
@@ -986,7 +986,7 @@
       }
     },
     {
-      "label": "episode tag keeps its own line, metadata runtime moves to the size line",
+      "label": "movie runtime from metadata is not shown when the file has no duration",
       "fields": {
         "metadata": {
           "episodeRuntime": 45
@@ -1000,7 +1000,10 @@
         "all": {
           "lines": [
             "🎞️ E01",
-            "⏱️ 45m 🎞️ 2GiB"
+            "🎞️ 2GiB"
+          ],
+          "absent": [
+            "⏱️"
           ]
         }
       }
@@ -1151,6 +1154,124 @@
         "all": {
           "lines": [
             "🧩 ComeTorz"
+          ]
+        }
+      }
+    },
+    {
+      "label": "extended edition is shortened",
+      "fields": {
+        "stream": {
+          "editions": [
+            "Extended Edition"
+          ]
+        }
+      },
+      "expect": {
+        "en": {
+          "lines": [
+            "🎬 Extended"
+          ],
+          "absent": [
+            "Edition"
+          ]
+        },
+        "ptbr": {
+          "lines": [
+            "🎬 Estendida"
+          ],
+          "absent": [
+            "Edição"
+          ]
+        }
+      }
+    },
+    {
+      "label": "age over a year shows in years",
+      "fields": {
+        "stream": {
+          "age": "1096d",
+          "ageHours": 26304
+        }
+      },
+      "expect": {
+        "en": {
+          "lines": [
+            "📅 3y"
+          ],
+          "absent": [
+            "1096d"
+          ]
+        },
+        "ptbr": {
+          "lines": [
+            "📅 3a"
+          ],
+          "absent": [
+            "1096d"
+          ]
+        }
+      }
+    },
+    {
+      "label": "age just under a year stays in days",
+      "fields": {
+        "stream": {
+          "age": "364d",
+          "ageHours": 8736
+        }
+      },
+      "expect": {
+        "en": {
+          "lines": [
+            "📅 364d"
+          ]
+        },
+        "ptbr": {
+          "lines": [
+            "📅 364d"
+          ]
+        }
+      }
+    },
+    {
+      "label": "age of exactly one year",
+      "fields": {
+        "stream": {
+          "age": "365d",
+          "ageHours": 8760
+        }
+      },
+      "expect": {
+        "en": {
+          "lines": [
+            "📅 1y"
+          ]
+        },
+        "ptbr": {
+          "lines": [
+            "📅 1a"
+          ]
+        }
+      }
+    },
+    {
+      "label": "very old releases cap at ten years",
+      "fields": {
+        "stream": {
+          "age": "5000d",
+          "ageHours": 120000
+        }
+      },
+      "expect": {
+        "en": {
+          "lines": [
+            "📅 10y+"
+          ]
+        },
+        "ptbr": {
+          "lines": [
+            "📅 10a+"
           ]
         }
       }
