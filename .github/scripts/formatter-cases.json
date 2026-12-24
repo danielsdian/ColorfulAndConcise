@@ -948,7 +948,7 @@
       "expect": {
         "en": {
           "lines": [
-            "⚙️ HEVC 🗄️ MKV 🔬 📑 Chapters",
+            "⚙️ HEVC 🗄️ MKV 🔬 📑",
             "📡 iTunes 📅 3d ✅ Healthy NZB 🔁 +3"
           ],
           "absent": [
@@ -958,12 +958,49 @@
         },
         "ptbr": {
           "lines": [
-            "⚙️ HEVC 🗄️ MKV 🔬 📑 Capítulos",
+            "⚙️ HEVC 🗄️ MKV 🔬 📑",
             "📡 iTunes 📅 3d ✅ NZB Saudável 🔁 +3"
           ],
           "absent": [
             "Reserva",
             "Verificado"
+          ]
+        }
+      }
+    },
+    {
+      "label": "runtime shares the file size line",
+      "fields": {
+        "stream": {
+          "title": "Interstellar",
+          "duration": 10140000,
+          "size": 2147483648
+        }
+      },
+      "expect": {
+        "all": {
+          "lines": [
+            "⏱️ 2h 49m 🎞️ 2GiB"
+          ]
+        }
+      }
+    },
+    {
+      "label": "episode tag keeps its own line, metadata runtime moves to the size line",
+      "fields": {
+        "metadata": {
+          "episodeRuntime": 45
+        },
+        "stream": {
+          "formattedEpisodes": "E01",
+          "size": 2147483648
+        }
+      },
+      "expect": {
+        "all": {
+          "lines": [
+            "🎞️ E01",
+            "⏱️ 45m 🎞️ 2GiB"
           ]
         }
       }
