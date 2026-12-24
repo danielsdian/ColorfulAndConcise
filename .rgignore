@@ -1,0 +1,5 @@
+# Third-party neural shader weights (~1.2 MB): keep them out of ripgrep searches.
+# Bare file names on purpose: ripgrep before 15 ignores path patterns from a
+# parent directory when a subfolder is searched.
+02_ArtCNN_*.glsl
+02_FSRCNNX_*.glsl

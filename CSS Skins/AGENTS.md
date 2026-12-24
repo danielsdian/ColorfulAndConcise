@@ -4,7 +4,7 @@ These rules apply to all files in this directory.
 
 ## Upstream Documentation
 
-- Consult <https://aiostreams.org/reference/web-app-css/> for AIOStreams web app themes, custom CSS syntax, and SELection UI structure before changing selectors or theme variables.
+- When a selector or theme variable is not already used by a skin, check <https://aiostreams.org/reference/web-app-css/> (AIOStreams web app themes, custom CSS syntax and SELection UI structure).
 
 ## CSS Skin Compatibility Matrix (all skins)
 

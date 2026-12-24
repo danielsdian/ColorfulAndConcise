@@ -710,6 +710,21 @@ def test_main_runs_the_named_checks(repo, monkeypatch, capsys):
     assert "Validation passed: 0 error(s)" in capsys.readouterr().out
 
 
+def test_main_quiet_prints_only_errors_skipped_checks_and_summary(repo, monkeypatch, capsys):
+    def noisy(reporter, args):
+        reporter.ok("fine")
+        reporter.warning("routine note")
+        reporter.missing_tool("tool is not installed")
+
+    monkeypatch.setattr(validate, "CHECKS", {"noisy": noisy})
+    monkeypatch.setattr(validate, "IN_CI", False)
+    monkeypatch.chdir(repo)
+    assert validate.main(["--quiet", "noisy"]) == 0
+    captured = capsys.readouterr()
+    assert captured.out == "\nValidation passed: 0 error(s), 2 warning(s)\n"
+    assert "tool is not installed" in captured.err and "routine note" not in captured.err
+
+
 def test_main_fails_on_errors_with_ci_groups(repo, monkeypatch, capsys):
     write(repo, "a.json", "{oops}\n")
     monkeypatch.chdir(repo)
