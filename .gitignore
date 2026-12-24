@@ -20,12 +20,14 @@ coverage/
 # Node.js
 node_modules/
 package-lock.json
+# ... but the lock of validate.py's npm tools is versioned
+!.github/scripts/package-lock.json
 
 # Ad-hoc agent test scripts (Playwright audits of the CSS skins)
 *.cjs
 *.mjs
-# ... but the render helper of validate.py is a real script
-!.github/scripts/formatter-render.mjs
+# ... but the helpers of validate.py are real scripts
+!.github/scripts/*.mjs
 .*-audit.cjs
 .*-audit.js
 

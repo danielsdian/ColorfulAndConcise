@@ -208,39 +208,44 @@ def test_fetch_engine_notices_a_moved_engine(temp, monkeypatch):
     assert reporter.errors == 1
 
 
-# --- render: esbuild --------------------------------------------------------
+# --- the locked npm tools ----------------------------------------------------
 
-def esbuild_binary(temp: pathlib.Path) -> pathlib.Path:
-    name = "esbuild.cmd" if validate.os.name == "nt" else "esbuild"
-    return temp / f"colorfulandconcise-esbuild-{validate.ESBUILD_VERSION}" / "node_modules" / ".bin" / name
-
-
-def test_esbuild_reuses_an_installed_binary(temp):
-    write(esbuild_binary(temp).parent, esbuild_binary(temp).name, "")
-    assert validate._esbuild() == str(esbuild_binary(temp))
+def npm_cache(temp: pathlib.Path) -> pathlib.Path:
+    lock = (validate.SCRIPTS / "package-lock.json").read_bytes()
+    return temp / f"colorfulandconcise-npm-{validate.hashlib.sha256(lock).hexdigest()[:12]}"
 
 
-def test_esbuild_needs_npm(temp, monkeypatch):
+def test_npm_modules_reuses_a_finished_install(temp):
+    write(npm_cache(temp), ".installed", "")
+    assert validate._npm_modules() == str(npm_cache(temp) / "node_modules")
+
+
+def test_npm_modules_needs_npm(temp, monkeypatch):
     monkeypatch.setattr(validate.shutil, "which", which())
+    assert validate._npm_modules() is None
     assert validate._esbuild() is None
 
 
-def test_esbuild_reports_a_failed_install(temp, monkeypatch, capsys):
+def test_npm_modules_reports_a_failed_install_and_tries_again(temp, monkeypatch, capsys):
     monkeypatch.setattr(validate.shutil, "which", which("npm"))
     monkeypatch.setattr(validate.subprocess, "run", FakeRun(npm=done(1, "", "E404")))
-    assert validate._esbuild() is None
+    assert validate._npm_modules() is None
     assert "E404" in capsys.readouterr().err
+    assert not (npm_cache(temp) / ".installed").exists()
 
 
-def test_esbuild_installs_the_pinned_version(temp, monkeypatch):
+def test_npm_modules_installs_the_locked_versions_without_scripts(temp, monkeypatch):
     def npm(cmd, **kwargs):
-        assert f"esbuild@{validate.ESBUILD_VERSION}" in cmd
-        write(esbuild_binary(temp).parent, esbuild_binary(temp).name, "")
+        assert cmd[1:3] == ["ci", "--ignore-scripts"]
+        assert cmd[-1] == str(npm_cache(temp))
+        for name in validate.NPM_PACKAGE_FILES:
+            assert (npm_cache(temp) / name).read_bytes() == (validate.SCRIPTS / name).read_bytes()
         return done()
 
     monkeypatch.setattr(validate.shutil, "which", which("npm"))
     monkeypatch.setattr(validate.subprocess, "run", FakeRun(npm=npm))
-    assert validate._esbuild() == str(esbuild_binary(temp))
+    assert validate._npm_modules() == str(npm_cache(temp) / "node_modules")
+    assert validate._esbuild() == validate._npm_bin(str(npm_cache(temp) / "node_modules"), "esbuild")
 
 
 # --- render: the whole check --------------------------------------------------
@@ -351,46 +356,16 @@ def test_yaml_without_pyyaml_is_a_missing_tool(repo, monkeypatch):
 
 # --- css: css-tree ------------------------------------------------------------
 
-def css_tree_modules(temp: pathlib.Path) -> pathlib.Path:
-    return temp / f"colorfulandconcise-css-tree-{validate.CSS_TREE_VERSION}" / "node_modules"
-
-
-def test_css_tree_from_node_path(tmp_path, temp, monkeypatch):
+def test_css_tree_from_node_path(tmp_path, monkeypatch):
     (tmp_path / "css-tree").mkdir()
     monkeypatch.setenv("NODE_PATH", str(tmp_path))
     assert validate._css_tree_node_path() == str(tmp_path)
 
 
-def test_css_tree_from_the_cache(tmp_path, temp, monkeypatch):
+def test_css_tree_otherwise_comes_from_the_locked_install(tmp_path, monkeypatch):
     monkeypatch.setenv("NODE_PATH", str(tmp_path))  # no css-tree there
-    (css_tree_modules(temp) / "css-tree").mkdir(parents=True)
-    assert validate._css_tree_node_path() == str(css_tree_modules(temp))
-
-
-def test_css_tree_needs_npm(temp, monkeypatch):
-    monkeypatch.delenv("NODE_PATH", raising=False)
-    monkeypatch.setattr(validate.shutil, "which", which())
-    assert validate._css_tree_node_path() is None
-
-
-def test_css_tree_reports_a_failed_install(temp, monkeypatch, capsys):
-    monkeypatch.delenv("NODE_PATH", raising=False)
-    monkeypatch.setattr(validate.shutil, "which", which("npm"))
-    monkeypatch.setattr(validate.subprocess, "run", FakeRun(npm=done(1, "", "E404")))
-    assert validate._css_tree_node_path() is None
-    assert "E404" in capsys.readouterr().err
-
-
-def test_css_tree_installs_the_pinned_version(temp, monkeypatch):
-    def npm(cmd, **kwargs):
-        assert f"css-tree@{validate.CSS_TREE_VERSION}" in cmd
-        (css_tree_modules(temp) / "css-tree").mkdir(parents=True)
-        return done()
-
-    monkeypatch.delenv("NODE_PATH", raising=False)
-    monkeypatch.setattr(validate.shutil, "which", which("npm"))
-    monkeypatch.setattr(validate.subprocess, "run", FakeRun(npm=npm))
-    assert validate._css_tree_node_path() == str(css_tree_modules(temp))
+    monkeypatch.setattr(validate, "_npm_modules", lambda: "/locked")
+    assert validate._css_tree_node_path() == "/locked"
 
 
 # --- css: the syntax helper's output --------------------------------------------
@@ -568,7 +543,10 @@ def test_node_tests_pass(repo, monkeypatch):
     assert reporter.errors == 0
     command = fake.calls[0]
     assert command[1:5] == ["--test", "--test-reporter=tap", "--test-reporter-destination=stdout", "--extra"]
-    assert {pathlib.Path(c).name for c in command[5:]} == {"css-syntax.test.js", "formatter-render.test.js", "preferred-regex.test.js"}
+    assert {pathlib.Path(c).name for c in command[5:]} == {
+        "css-syntax.test.js", "formatter-render.test.js", "preferred-regex.test.js",
+        "regex-redos.test.js", "sel-validate.test.js",
+    }
 
 
 def test_node_tests_fail(monkeypatch, capsys):
@@ -758,3 +736,179 @@ def test_script_entry_point(monkeypatch, capsys):
     assert exit_info.value.code == 0
     assert "hygiene" in capsys.readouterr().out
 
+
+
+# --- redos --------------------------------------------------------------------
+
+@pytest.fixture
+def redos_tools(repo, monkeypatch):
+    write(repo, "Regex/list.json", json.dumps([{"name": "a", "pattern": "/a+/i"}, {"name": "b", "pattern": "(?i)b"}]))
+    write(repo, "QuickFilters/pack.json", json.dumps({"quickFilters": [
+        {"name": "re", "query": "/c/"}, {"name": "plain text", "query": "c++"},
+    ]}))
+    write(repo, "QuickFilters/broken.json", "{oops}\n")
+    monkeypatch.setattr(validate.shutil, "which", which("node"))
+    monkeypatch.setattr(validate, "_npm_modules", lambda: "/locked")
+
+
+def redos_answer(**by_name):
+    def node(cmd, **kwargs):
+        asked = json.loads(kwargs["input"])
+        return done(0, json.dumps([{**item, **by_name.get(item["name"], {"status": "safe"})} for item in asked]))
+
+    return node
+
+
+def test_redos_collects_every_regex_with_its_flags(redos_tools):
+    assert [(r["name"], r["pattern"], r["flags"]) for r in validate._collect_regexes()] == [
+        ("a", "a+", "i"), ("b", "b", "i"), ("re", "c", ""),
+    ]
+
+
+def test_redos_reads_a_bare_pattern_without_flags():
+    assert validate._regex_parts("a|b") == ("a|b", "")
+
+
+def test_redos_passes_safe_regexes(redos_tools, monkeypatch, capsys):
+    monkeypatch.setattr(validate.subprocess, "run", FakeRun(node=redos_answer()))
+    reporter = run(validate.check_redos)
+    assert (reporter.errors, reporter.warnings) == (0, 0)
+    assert "3 regex(es)" in capsys.readouterr().out
+
+
+def test_redos_warns_on_quadratic_and_undecided_regexes(redos_tools, monkeypatch):
+    fake = FakeRun(node=redos_answer(
+        a={"status": "vulnerable", "type": "polynomial", "degree": 2},
+        b={"status": "unknown", "detail": "timeout"},
+    ))
+    monkeypatch.setattr(validate.subprocess, "run", fake)
+    reporter = run(validate.check_redos)
+    assert (reporter.errors, reporter.warnings) == (0, 2)
+
+
+def test_redos_fails_on_catastrophic_backtracking(redos_tools, monkeypatch):
+    fake = FakeRun(node=redos_answer(
+        a={"status": "vulnerable", "type": "exponential"},
+        b={"status": "vulnerable", "type": "polynomial", "degree": 3},
+    ))
+    monkeypatch.setattr(validate.subprocess, "run", fake)
+    assert run(validate.check_redos).errors == 2
+
+
+def test_redos_reports_a_crashed_helper(redos_tools, monkeypatch):
+    monkeypatch.setattr(validate.subprocess, "run", FakeRun(node=done(1, "", "boom")))
+    assert run(validate.check_redos).errors == 1
+
+
+def test_redos_without_node_or_npm_tools_is_a_missing_tool(redos_tools, monkeypatch):
+    monkeypatch.setattr(validate, "_npm_modules", lambda: None)
+    assert run(validate.check_redos, strict=True).errors == 1
+    monkeypatch.setattr(validate.shutil, "which", which())
+    assert run(validate.check_redos, strict=True).errors == 1
+
+
+# --- workflows: zizmor --------------------------------------------------------
+
+def test_workflows_pass_when_zizmor_finds_nothing(repo, monkeypatch):
+    fake = FakeRun(zizmor=done())
+    monkeypatch.setattr(validate.shutil, "which", which("zizmor"))
+    monkeypatch.setattr(validate.subprocess, "run", fake)
+    assert run(validate.check_workflows).errors == 0
+    assert "--offline" in fake.calls[0] and "--format=plain" in fake.calls[0]
+
+
+def test_workflows_fail_on_findings_with_ci_annotations(repo, monkeypatch, capsys):
+    fake = FakeRun(zizmor=done(13, "::warning file=x::finding", "log"))
+    monkeypatch.setattr(validate, "IN_CI", True)
+    monkeypatch.setattr(validate.shutil, "which", which("zizmor"))
+    monkeypatch.setattr(validate.subprocess, "run", fake)
+    assert run(validate.check_workflows).errors == 1
+    assert "--format=github" in fake.calls[0]
+    assert "::warning file=x::finding" in capsys.readouterr().out
+
+
+def test_workflows_without_zizmor_is_a_missing_tool(monkeypatch):
+    monkeypatch.setattr(validate.shutil, "which", which())
+    assert run(validate.check_workflows, strict=True).errors == 1
+
+
+# --- sel-engine ---------------------------------------------------------------
+
+@pytest.fixture
+def sel_tools(repo, tmp_path, monkeypatch):
+    """node, the npm tools and a fetched AIOStreams checkout, all faked."""
+    write(repo, "SEL/trash-guides-ptbr.json", json.dumps([{"expression": "/*Tier*/ x", "score": 1}]))
+    checkout = tmp_path / "aiostreams"
+    (checkout / "packages/core").mkdir(parents=True)
+    monkeypatch.delenv("AIOSTREAMS_SRC", raising=False)
+    monkeypatch.setenv("CHANGELOG_APP_TOKEN", "do-not-pass")
+    monkeypatch.setattr(validate.shutil, "which", which("node"))
+    monkeypatch.setattr(validate, "_npm_modules", lambda: "/locked")
+    monkeypatch.setattr(validate, "_fetch_engine", lambda *a: checkout)
+    return checkout
+
+
+def sel_fake(results, **answers):
+    def node(cmd, **kwargs):
+        assert "CHANGELOG_APP_TOKEN" not in kwargs["env"]
+        assert json.loads(kwargs["input"])[-1] == validate.SEL_CANARY
+        return done(0, "engine log\nSEL-RESULT:" + json.dumps(results) + "\n")
+
+    return FakeRun(**{"git": done(0, "abc1234\n"), "node": node, **answers})
+
+
+def test_sel_engine_passes_and_leaves_no_files(sel_tools, monkeypatch, capsys):
+    fake = sel_fake([None, "rejected canary"])
+    monkeypatch.setattr(validate.subprocess, "run", fake)
+    assert run(validate.check_sel_engine).errors == 0
+    assert "accepts all 1 expression(s)" in capsys.readouterr().out
+    assert list((sel_tools / "packages/core").iterdir()) == []
+    install = fake.calls[0]
+    assert "--frozen-lockfile" in install and "--ignore-scripts" in install
+
+
+def test_sel_engine_reports_a_rejected_expression(sel_tools, monkeypatch, capsys):
+    monkeypatch.setattr(validate.subprocess, "run", sel_fake(["unexpected EOF", "rejected canary"]))
+    assert run(validate.check_sel_engine).errors == 1
+    assert "'Tier': unexpected EOF" in capsys.readouterr().err
+
+
+def test_sel_engine_notices_a_tester_that_accepts_anything(sel_tools, monkeypatch):
+    monkeypatch.setattr(validate.subprocess, "run", sel_fake([None, None]))
+    assert run(validate.check_sel_engine).errors == 1
+
+
+@pytest.mark.parametrize("answers", [
+    {"esbuild": done(1, stderr="syntax error")},
+    {"node": done(2, stderr="cannot load")},
+])
+def test_sel_engine_reports_a_failed_bundle_or_helper(sel_tools, monkeypatch, answers):
+    monkeypatch.setattr(validate.subprocess, "run", sel_fake([], **answers))
+    assert run(validate.check_sel_engine).errors == 1
+
+
+def test_sel_engine_needs_the_dependencies(sel_tools, monkeypatch):
+    monkeypatch.setattr(validate.subprocess, "run", sel_fake([], pnpm=done(1, stderr="ERR_PNPM")))
+    assert run(validate.check_sel_engine, strict=True).errors == 1
+
+
+def test_sel_engine_never_installs_into_a_local_checkout(sel_tools, monkeypatch):
+    fake = sel_fake([None, "rejected canary"])
+    monkeypatch.setenv("AIOSTREAMS_SRC", str(sel_tools))
+    monkeypatch.setattr(validate.subprocess, "run", fake)
+    assert run(validate.check_sel_engine, strict=True).errors == 1
+    assert fake.calls == []
+    (sel_tools / "packages/core/node_modules").mkdir()
+    assert run(validate.check_sel_engine, strict=True).errors == 0
+    assert not any(pathlib.Path(call[0]).name.startswith("pnpm") for call in fake.calls)
+
+
+def test_sel_engine_stops_without_tools_checkout_or_file(sel_tools, repo, monkeypatch):
+    monkeypatch.setattr(validate, "_fetch_engine", lambda *a: None)
+    assert run(validate.check_sel_engine).errors == 0
+    (repo / "SEL/trash-guides-ptbr.json").write_text("{oops}", encoding="utf-8")
+    assert run(validate.check_sel_engine).errors == 1
+    monkeypatch.setattr(validate, "_npm_modules", lambda: None)
+    assert run(validate.check_sel_engine, strict=True).errors == 1
+    monkeypatch.setattr(validate.shutil, "which", which())
+    assert run(validate.check_sel_engine, strict=True).errors == 1

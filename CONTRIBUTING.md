@@ -58,18 +58,19 @@ Reviewers comment on the pull request; the author addresses each comment or expl
 
 ## Static Analysis and Security Checks
 
-- **CI checks (`validate.yml`):** CSS syntax via `css-tree`, Lua syntax via `luac`, JSON and YAML parsing, Markdown linting with `markdownlint-cli2`, and project-specific rules (for example, rejecting script-running CSS such as `behavior`).
+- **CI checks (`validate.yml`):** CSS syntax via `css-tree`, Lua syntax via `luac`, JSON and YAML parsing, Markdown linting with `markdownlint-cli2`, ReDoS analysis of the regexes with `recheck`, a workflow and Dependabot audit with `zizmor`, and project-specific rules (for example, rejecting script-running CSS such as `behavior`).
+- **Upstream engine (same workflow, not a required check):** renders the formatters and tries every SEL expression on AIOStreams' own engine, from its latest `main`.
 - **CodeQL (`codeql.yml`):** code scanning analyzes the workflows, the Python scripts and the JavaScript helpers in `.github/scripts/` on every pull request and push to `main` (no path filter) and weekly; findings appear under the repository's Security tab and must be fixed or triaged before merge.
-- **Dependency review (`dependency-review.yml`):** every pull request that adds or updates a GitHub Action or Python tool with a known vulnerability of moderate severity or higher fails this check and cannot be merged.
-- **OpenSSF Scorecard and Dependabot:** `scorecard.yml` scores the repository's supply-chain practices weekly, and Dependabot keeps pinned actions and hash-locked Python tools up to date.
+- **Dependency review (`dependency-review.yml`):** every pull request that adds or updates a GitHub Action, Python tool or npm tool with a known vulnerability of moderate severity or higher fails this check and cannot be merged.
+- **OpenSSF Scorecard and Dependabot:** `scorecard.yml` scores the repository's supply-chain practices weekly, and Dependabot keeps pinned actions and hash-locked Python and npm tools up to date.
 
 ## Dependencies
 
 The shipped files (formatters, SEL, skins, `mpv` profiles) have no package dependencies; they run inside AIOStreams and `mpv`. Dependencies exist only for tooling and bundled third-party files:
 
 - **Selection:** prefer the standard tool for the job (official GitHub Actions, PyPI packages already common in the ecosystem) and add nothing that the checks do not need. New third-party code needs an OSI-approved license.
-- **Obtaining:** GitHub Actions are pinned by full commit SHA in `.github/workflows/`; Python tools (PyYAML, pytest) are declared in `.github/scripts/requirements.in` and installed from the hash-locked `.github/scripts/requirements.txt` with `pip install --require-hashes`; `css-tree` and `markdownlint-cli2` are fetched from npm by the scripts that use them.
-- **Tracking:** Dependabot (`.github/dependabot.yml`) proposes updates daily for actions and Python tools, with a one-day cooldown, and Dependabot security updates are enabled. Bundled shaders and the embedded Inter font record their upstream source and license in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); they are updated by hand when upstream changes.
+- **Obtaining:** GitHub Actions are pinned by full commit SHA in `.github/workflows/`; Python tools (PyYAML, pytest) are declared in `.github/scripts/requirements.in` and installed from the hash-locked `.github/scripts/requirements.txt` with `pip install --require-hashes`; `css-tree`, `esbuild`, `pnpm` and `recheck` are declared in `.github/scripts/package.json` and installed from `package-lock.json` with `npm ci --ignore-scripts`; `markdownlint-cli2` comes with its pinned GitHub Action. The upstream engine check also installs AIOStreams' dependencies from its own lock file, without package scripts.
+- **Tracking:** Dependabot (`.github/dependabot.yml`) proposes updates daily for actions, Python tools and npm tools, with a seven-day cooldown, and Dependabot security updates are enabled. Bundled shaders and the embedded Inter font record their upstream source and license in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); they are updated by hand when upstream changes.
 
 ## Reporting Bugs or Suggesting Improvements
 

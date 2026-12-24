@@ -4,9 +4,10 @@ updates:
     directory: "/"
     schedule:
       interval: "daily"
-    # Wait a day after a release before proposing it (supply-chain safety).
+    # Wait a week after a release before proposing it (supply-chain safety).
+    # Security updates are not delayed by the cooldown.
     cooldown:
-      default-days: 1
+      default-days: 7
     # One PR for all action updates instead of one PR per action.
     groups:
       github-actions:
@@ -19,6 +20,15 @@ updates:
     schedule:
       interval: "daily"
     cooldown:
-      default-days: 1
+      default-days: 7
+    commit-message:
+      prefix: "ci"
+  # css-tree, esbuild, pnpm and recheck, used by validate.py.
+  - package-ecosystem: "npm"
+    directory: "/.github/scripts"
+    schedule:
+      interval: "daily"
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: "ci"

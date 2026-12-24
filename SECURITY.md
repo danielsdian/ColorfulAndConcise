@@ -24,7 +24,7 @@ Please **do not** report security vulnerabilities through public GitHub issues. 
 
 ## Remediation Thresholds
 
-These thresholds apply to findings from software composition analysis (Dependabot alerts and updates for GitHub Actions and Python tools), static analysis (CodeQL code scanning of workflows, Python and JavaScript via `codeql.yml`) and license review:
+These thresholds apply to findings from software composition analysis (Dependabot alerts and updates for GitHub Actions, Python tools and npm tools), static analysis (CodeQL code scanning of workflows, Python and JavaScript via `codeql.yml`) and license review:
 
 | Severity | Remediation target |
 | :---- | :---- |
