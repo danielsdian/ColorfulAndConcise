@@ -8,6 +8,7 @@ Usage (from anywhere inside the repository):
 
     python .github/scripts/validate.py                  # same as CI on push/PR
     python .github/scripts/validate.py formatters sel   # only these checks
+    python .github/scripts/validate.py --quiet          # only errors, skipped checks and the summary
     python .github/scripts/validate.py external-links   # same as the weekly CI job
     python .github/scripts/validate.py render           # formatters rendered by upstream's engine
     python .github/scripts/validate.py dco              # DCO sign-off since origin/main
@@ -86,8 +87,9 @@ NO_TRAILING_WS_EXTS = {".json", ".css", ".lua", ".conf", ".yml", ".yaml", ".py",
 class Reporter:
     """Collects errors/warnings and prints them (as annotations in CI)."""
 
-    def __init__(self, strict: bool) -> None:
+    def __init__(self, strict: bool, quiet: bool = False) -> None:
         self.strict = strict
+        self.quiet = quiet
         self.errors = 0
         self.warnings = 0
 
@@ -111,7 +113,8 @@ class Reporter:
         return msg.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
 
     def ok(self, msg: str) -> None:
-        print(f"OK: {msg}")
+        if not self.quiet:
+            print(f"OK: {msg}")
 
     def error(self, msg: str, path=None, line=None) -> None:
         self.errors += 1
@@ -121,8 +124,10 @@ class Reporter:
         else:
             print(f"ERROR: {prefix}{msg}", file=sys.stderr)
 
-    def warning(self, msg: str, path=None, line=None) -> None:
+    def warning(self, msg: str, path=None, line=None, *, always: bool = False) -> None:
         self.warnings += 1
+        if self.quiet and not always:
+            return
         props, prefix = self._where(path, line)
         if IN_CI:
             print(f"::warning{props}::{self._escape(msg)}")
@@ -134,7 +139,7 @@ class Reporter:
         if self.strict:
             self.error(msg)
         else:
-            self.warning(f"{msg} (check skipped locally; CI enforces it)")
+            self.warning(f"{msg} (check skipped locally; CI enforces it)", always=True)
 
 
 def rel(path: pathlib.Path) -> str:
@@ -1030,6 +1035,10 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--strict", action="store_true", help="treat missing tools as errors (default in CI)")
     parser.add_argument("--list", action="store_true", help="list available checks and exit")
+    parser.add_argument(
+        "--quiet", action="store_true",
+        help="print only errors, skipped checks and the summary (for AI agents)",
+    )
     args = parser.parse_args(argv)
 
     if args.list:
@@ -1043,15 +1052,17 @@ def main(argv: list[str] | None = None) -> int:
         parser.error(f"unknown check(s): {', '.join(unknown)}. Use --list.")
 
     os.chdir(ROOT)
-    reporter = Reporter(strict=args.strict or IN_CI)
+    reporter = Reporter(strict=args.strict or IN_CI, quiet=args.quiet)
     selected = args.checks or [name for name in CHECKS if name not in OPT_IN_CHECKS]
     for name in selected:
-        if IN_CI:
+        if args.quiet:
+            pass
+        elif IN_CI:
             print(f"::group::{name}")
         else:
             print(f"\n--- {name} ---")
         CHECKS[name](reporter, args)
-        if IN_CI:
+        if IN_CI and not args.quiet:
             print("::endgroup::")
 
     summary = f"{reporter.errors} error(s), {reporter.warnings} warning(s)"

@@ -26,7 +26,9 @@
     "deny": [
       "Edit(/**/*_changelog.md)",
       "Read(./.env)",
-      "Read(./.env.*)"
+      "Read(./.env.*)",
+      "Read(/mpvconf/alienware/shaders/02_ArtCNN_*.glsl)",
+      "Read(/mpvconf/alienware/shaders/02_FSRCNNX_*.glsl)"
     ]
   },
   "enabledMcpjsonServers": [

@@ -289,7 +289,7 @@ Rules for AI coding assistants (Claude Code, Codex, Copilot, Cursor and Gemini C
 * **`.github/instructions/*.instructions.md`** with `applyTo` — domain rules inject only for matching files (Copilot), and `.gemini/settings.json` points Gemini CLI at `AGENTS.md`.
 * **`.github/scripts/`** — `validate.py`, the validation used by both CI and local runs (`python .github/scripts/validate.py`; `validate-all.ps1` is a Windows wrapper; in VS Code, **Ctrl+Shift+B**).
 
-See [Domain Routing Guide](.github/instructions/domain-routing.instructions.md) for how to engage expert agents selectively.
+The routing table in [`AGENTS.md`](AGENTS.md#4-domain-routing--validation) says which rules to load for each area.
 
 ---
 
