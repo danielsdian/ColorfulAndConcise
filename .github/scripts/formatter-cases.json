@@ -60,7 +60,7 @@
       "expect": {
         "all": {
           "lines": [
-            "🎨 DV • HDR10 🔷 DV P8.1 L6"
+            "🔷 DV P8.1 L6 • HDR10"
           ],
           "absent": [
             "{",
@@ -84,7 +84,7 @@
       "expect": {
         "all": {
           "lines": [
-            "🎨 DV • HLG 🔷 DV P8.4"
+            "🔷 DV P8.4 • HLG"
           ],
           "absent": [
             "P8.4 L",
@@ -110,7 +110,7 @@
       "expect": {
         "all": {
           "lines": [
-            "🎨 DV • HDR10 🔷 DV P7 L6"
+            "🔷 DV P7 L6 • HDR10"
           ],
           "absent": [
             "P7.6"
@@ -133,7 +133,7 @@
       "expect": {
         "all": {
           "lines": [
-            "🎨 DV 🔷 DV P5 L9"
+            "🔷 DV P5 L9"
           ],
           "absent": [
             "P5.0"
@@ -155,7 +155,7 @@
       "expect": {
         "all": {
           "lines": [
-            "🎨 DV • HDR10 🔷 DV P8"
+            "🔷 DV P8 • HDR10"
           ],
           "absent": [
             "P8.",
@@ -1448,6 +1448,235 @@
           "absent": [
             "🔊",
             "2.0"
+          ]
+        }
+      }
+    },
+    {
+      "label": "a DV profile replaces the plain DV tag, best HDR after it",
+      "fields": {
+        "stream": {
+          "visualTags": [
+            "10bit",
+            "DV",
+            "HDR10+",
+            "HDR10",
+            "HDR"
+          ],
+          "dvProfile": 8,
+          "dvCompatibilityId": 1
+        }
+      },
+      "expect": {
+        "all": {
+          "lines": [
+            "🔷 DV P8.1 • HDR10+"
+          ],
+          "absent": [
+            "🎨",
+            "10bit",
+            "HDR10 ",
+            "• HDR "
+          ]
+        }
+      }
+    },
+    {
+      "label": "HDR10+ beats plain HDR without HDR10",
+      "fields": {
+        "stream": {
+          "visualTags": [
+            "HDR",
+            "HDR10+"
+          ]
+        }
+      },
+      "expect": {
+        "all": {
+          "lines": [
+            "🎨 HDR10+"
+          ],
+          "absent": [
+            "HDR •"
+          ]
+        }
+      }
+    },
+    {
+      "label": "10bit is dropped on AI upscales with HDR",
+      "fields": {
+        "stream": {
+          "visualTags": [
+            "10bit",
+            "AI",
+            "HDR10"
+          ]
+        }
+      },
+      "expect": {
+        "all": {
+          "lines": [
+            "🎨 AI • HDR10"
+          ],
+          "absent": [
+            "10bit"
+          ]
+        }
+      }
+    },
+    {
+      "label": "probed: languages already on the audio line are not repeated",
+      "fields": {
+        "metadata": {
+          "originalLanguage": "English"
+        },
+        "user": {
+          "languages": [
+            "English",
+            "Portuguese (Brazil)"
+          ]
+        },
+        "stream": {
+          "title": "X",
+          "dubbed": true,
+          "uLanguages": [
+            "English",
+            "Portuguese (Brazil)"
+          ],
+          "languages": [
+            "English",
+            "Portuguese (Brazil)"
+          ],
+          "audioTracks": [
+            {
+              "lang": "English",
+              "tags": [
+                "TrueHD"
+              ],
+              "channels": "7.1"
+            },
+            {
+              "lang": "Portuguese (Brazil)",
+              "tags": [
+                "DD"
+              ],
+              "channels": "5.1"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "all": {
+          "lines": [
+            "🎧 EN TrueHD 7.1 • PT-BR DD 5.1"
+          ],
+          "absent": [
+            "🗣",
+            "👥",
+            "English",
+            "Inglês",
+            "Portugu"
+          ]
+        }
+      }
+    },
+    {
+      "label": "probed: a preferred language the audio line leaves out stays listed",
+      "fields": {
+        "metadata": {
+          "originalLanguage": "Japanese"
+        },
+        "user": {
+          "languages": [
+            "English",
+            "Portuguese (Brazil)"
+          ]
+        },
+        "stream": {
+          "title": "X",
+          "uLanguages": [
+            "English",
+            "Portuguese (Brazil)"
+          ],
+          "audioTracks": [
+            {
+              "lang": "Japanese",
+              "tags": [
+                "FLAC"
+              ],
+              "channels": "2.0"
+            },
+            {
+              "lang": "English",
+              "tags": [
+                "AAC"
+              ],
+              "channels": "2.0"
+            },
+            {
+              "lang": "English",
+              "tags": [
+                "DD"
+              ],
+              "channels": "5.1"
+            },
+            {
+              "lang": "Portuguese (Brazil)",
+              "tags": [
+                "AAC"
+              ],
+              "channels": "2.0"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "all": {
+          "lines": [
+            "🎧 JA FLAC 2.0 • PT-BR AAC 2.0",
+            "🗣️ EN"
+          ],
+          "absent": [
+            "👥",
+            "English",
+            "Inglês"
+          ]
+        }
+      }
+    },
+    {
+      "label": "the Library addon name is dropped next to 📚",
+      "fields": {
+        "addon": {
+          "name": "Library"
+        },
+        "stream": {
+          "library": true
+        }
+      },
+      "expect": {
+        "all": {
+          "absent": [
+            "🧩",
+            "Library"
+          ]
+        }
+      }
+    },
+    {
+      "label": "another addon keeps its name on a library stream",
+      "fields": {
+        "addon": {
+          "name": "TorBox Search"
+        },
+        "stream": {
+          "library": true
+        }
+      },
+      "expect": {
+        "all": {
+          "lines": [
+            "🧩 TorBox Search"
           ]
         }
       }
