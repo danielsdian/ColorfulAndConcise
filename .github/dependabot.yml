@@ -31,5 +31,10 @@ updates:
       interval: "daily"
     cooldown:
       default-days: 7
+    # AIOStreams' packageManager is pnpm 11, and pnpm 12 does not run when
+    # installed with --ignore-scripts. Lift this when upstream moves to 12.
+    ignore:
+      - dependency-name: "pnpm"
+        update-types: ["version-update:semver-major"]
     commit-message:
       prefix: "ci"
