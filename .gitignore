@@ -21,7 +21,7 @@ coverage/
 node_modules/
 package-lock.json
 # ... but the lock of validate.py's npm tools is versioned
-!.github/scripts/package-lock.json
+!tools/npm/package-lock.json
 
 # Ad-hoc agent test scripts (Playwright audits of the CSS skins)
 *.cjs

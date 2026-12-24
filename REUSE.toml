@@ -25,6 +25,7 @@ path = [
   "Regex/**",
   "SEL/**",
   "mpvconf/**",
+  "tools/**",
 ]
 precedence = "closest"
 SPDX-FileCopyrightText = "2026 Daniel Sterzeck Dian"

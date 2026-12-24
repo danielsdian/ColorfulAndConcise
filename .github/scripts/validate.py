@@ -27,7 +27,7 @@ runs the script tests under coverage.py and Node's test runner and writes
 workflow uploads; it only runs when named.
 
 Optional tools: `node`/`npm` (CSS syntax, ReDoS and the upstream engine checks;
-versions locked in `.github/scripts/package-lock.json`), `luac` 5.4 (Lua
+versions locked in `tools/npm/package-lock.json`), `luac` 5.4 (Lua
 syntax), PyYAML, pytest and zizmor (`pip install -r .github/scripts/requirements.txt`),
 coverage.py for `coverage` (`.github/scripts/requirements-coverage.txt`).
 Locally a missing tool is a warning; in CI (or with `--strict`) it is an error.
@@ -57,7 +57,9 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 SCRIPTS = pathlib.Path(__file__).resolve().parent
 IN_CI = os.environ.get("GITHUB_ACTIONS") == "true"
 
-# package.json and package-lock.json: every npm tool the checks run.
+# package.json and package-lock.json: every npm tool the checks run. They live
+# outside .github/, where Dependabot could not open npm update pull requests.
+NPM_DIR = SCRIPTS.parents[1] / "tools" / "npm"
 NPM_PACKAGE_FILES = ("package.json", "package-lock.json")
 NETFLIX_CSS_LIMIT = 262144  # AIOStreams Community upload limit (bytes)
 TIER_SCORES = [10000, 5000, 1000]
@@ -379,13 +381,13 @@ def _fetch_engine(
 
 
 def _npm_modules() -> str | None:
-    """Return the node_modules of .github/scripts/package-lock.json, installing it if needed.
+    """Return the node_modules of tools/npm/package-lock.json, installing it if needed.
 
     `npm ci` installs exactly the locked versions, checks their integrity
     hashes and runs no package scripts. The install goes to a temporary cache
     keyed by the lock file, never into the repository.
     """
-    lock = (SCRIPTS / "package-lock.json").read_bytes()
+    lock = (NPM_DIR / "package-lock.json").read_bytes()
     cache = pathlib.Path(tempfile.gettempdir()) / f"colorfulandconcise-npm-{hashlib.sha256(lock).hexdigest()[:12]}"
     modules = cache / "node_modules"
     installed = cache / ".installed"
@@ -396,7 +398,7 @@ def _npm_modules() -> str | None:
         return None
     cache.mkdir(parents=True, exist_ok=True)
     for name in NPM_PACKAGE_FILES:
-        shutil.copyfile(SCRIPTS / name, cache / name)
+        shutil.copyfile(NPM_DIR / name, cache / name)
     print(f"Installing the locked npm tools into {cache} ...")
     result = subprocess.run(
         [npm, "ci", "--ignore-scripts", "--no-audit", "--no-fund", "--prefix", str(cache)],
