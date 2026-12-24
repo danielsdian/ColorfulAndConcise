@@ -1004,6 +1004,156 @@
           ]
         }
       }
+    },
+    {
+      "label": "only HDR10+ of the HDR formats, next to DV",
+      "fields": {
+        "stream": {
+          "visualTags": [
+            "10bit",
+            "DV",
+            "HDR10+",
+            "HDR10",
+            "HDR"
+          ]
+        }
+      },
+      "expect": {
+        "all": {
+          "lines": [
+            "🎨 DV • HDR10+"
+          ],
+          "absent": [
+            "HDR10 •",
+            "10bit",
+            "• HDR "
+          ]
+        }
+      }
+    },
+    {
+      "label": "HDR10 beats plain HDR",
+      "fields": {
+        "stream": {
+          "visualTags": [
+            "HDR",
+            "HDR10",
+            "10bit"
+          ]
+        }
+      },
+      "expect": {
+        "all": {
+          "lines": [
+            "🎨 HDR10"
+          ],
+          "absent": [
+            "HDR •",
+            "10bit"
+          ]
+        }
+      }
+    },
+    {
+      "label": "HDR alone drops 10bit",
+      "fields": {
+        "stream": {
+          "visualTags": [
+            "10bit",
+            "HDR"
+          ]
+        }
+      },
+      "expect": {
+        "all": {
+          "lines": [
+            "🎨 HDR"
+          ],
+          "absent": [
+            "10bit"
+          ]
+        }
+      }
+    },
+    {
+      "label": "HLG drops 10bit",
+      "fields": {
+        "stream": {
+          "visualTags": [
+            "10bit",
+            "HLG"
+          ]
+        }
+      },
+      "expect": {
+        "all": {
+          "lines": [
+            "🎨 HLG"
+          ],
+          "absent": [
+            "10bit"
+          ]
+        }
+      }
+    },
+    {
+      "label": "10bit stays on SDR files",
+      "fields": {
+        "stream": {
+          "visualTags": [
+            "10bit",
+            "IMAX"
+          ]
+        }
+      },
+      "expect": {
+        "all": {
+          "lines": [
+            "🎨 10bit"
+          ],
+          "absent": [
+            "IMAX"
+          ]
+        }
+      }
+    },
+    {
+      "label": "addon name is hidden when the indexer is shown",
+      "fields": {
+        "stream": {
+          "indexer": "omgwtfnzbs"
+        },
+        "addon": {
+          "name": "Prowlarr"
+        }
+      },
+      "expect": {
+        "all": {
+          "lines": [
+            "🗂️ omgwtfnzbs"
+          ],
+          "absent": [
+            "🧩",
+            "Prowlarr"
+          ]
+        }
+      }
+    },
+    {
+      "label": "addon name shows without an indexer",
+      "fields": {
+        "stream": {},
+        "addon": {
+          "name": "ComeTorz"
+        }
+      },
+      "expect": {
+        "all": {
+          "lines": [
+            "🧩 ComeTorz"
+          ]
+        }
+      }
     }
   ]
 }
