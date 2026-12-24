@@ -211,7 +211,7 @@ def test_fetch_engine_notices_a_moved_engine(temp, monkeypatch):
 # --- the locked npm tools ----------------------------------------------------
 
 def npm_cache(temp: pathlib.Path) -> pathlib.Path:
-    lock = (validate.SCRIPTS / "package-lock.json").read_bytes()
+    lock = (validate.NPM_DIR / "package-lock.json").read_bytes()
     return temp / f"colorfulandconcise-npm-{validate.hashlib.sha256(lock).hexdigest()[:12]}"
 
 
@@ -239,7 +239,7 @@ def test_npm_modules_installs_the_locked_versions_without_scripts(temp, monkeypa
         assert cmd[1:3] == ["ci", "--ignore-scripts"]
         assert cmd[-1] == str(npm_cache(temp))
         for name in validate.NPM_PACKAGE_FILES:
-            assert (npm_cache(temp) / name).read_bytes() == (validate.SCRIPTS / name).read_bytes()
+            assert (npm_cache(temp) / name).read_bytes() == (validate.NPM_DIR / name).read_bytes()
         return done()
 
     monkeypatch.setattr(validate.shutil, "which", which("npm"))

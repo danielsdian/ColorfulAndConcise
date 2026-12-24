@@ -23,9 +23,10 @@ updates:
       default-days: 7
     commit-message:
       prefix: "ci"
-  # css-tree, esbuild, pnpm and recheck, used by validate.py.
+  # css-tree, esbuild, pnpm and recheck, used by validate.py. Kept outside
+  # .github/: Dependabot's npm pull requests were refused from there.
   - package-ecosystem: "npm"
-    directory: "/.github/scripts"
+    directory: "/tools/npm"
     schedule:
       interval: "daily"
     cooldown:
