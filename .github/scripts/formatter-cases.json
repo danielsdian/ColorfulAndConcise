@@ -362,7 +362,7 @@
       "expect": {
         "all": {
           "lines": [
-            "🎧 Atmos • TrueHD"
+            "🎧 EN TrueHD Atmos 7.1"
           ],
           "absent": [
             "AC3",
@@ -424,7 +424,7 @@
       }
     },
     {
-      "label": "tracks without languages keep the tag list and channels",
+      "label": "tracks without languages show the best track and its channels",
       "fields": {
         "stream": {
           "audioChannels": [
@@ -443,7 +443,7 @@
       "expect": {
         "all": {
           "lines": [
-            "🎧 DD+ 🔊 5.1"
+            "🎧 DD+ 5.1"
           ]
         }
       }
@@ -535,7 +535,7 @@
       }
     },
     {
-      "label": "English-first profile on anime: original Japanese first, then English and PT-BR",
+      "label": "English-first profile on anime: original Japanese plus PT-BR only",
       "fields": {
         "metadata": {
           "originalLanguage": "Japanese"
@@ -575,7 +575,10 @@
       "expect": {
         "all": {
           "lines": [
-            "🎧 JA FLAC 2.0 • EN AAC 2.0 • PT-BR AAC 2.0"
+            "🎧 JA FLAC 2.0 • PT-BR AAC 2.0"
+          ],
+          "absent": [
+            "EN AAC"
           ]
         }
       }
@@ -648,6 +651,319 @@
         "all": {
           "lines": [
             "🎧 PT-BR AAC 5.1"
+          ]
+        }
+      }
+    },
+    {
+      "label": "at most two tracks: the best original and the best PT-BR",
+      "fields": {
+        "metadata": {
+          "originalLanguage": "English"
+        },
+        "user": {
+          "languages": [
+            "English",
+            "Portuguese (Brazil)"
+          ]
+        },
+        "stream": {
+          "audioTracks": [
+            {
+              "lang": "English",
+              "tags": [
+                "DD"
+              ],
+              "channels": "5.1"
+            },
+            {
+              "lang": "English",
+              "tags": [
+                "DD+",
+                "Atmos"
+              ],
+              "channels": "7.1"
+            },
+            {
+              "lang": "English",
+              "tags": [
+                "DD+",
+                "Atmos"
+              ],
+              "channels": "5.1"
+            },
+            {
+              "lang": "English",
+              "tags": [
+                "PCM"
+              ],
+              "channels": "7.1"
+            },
+            {
+              "lang": "English",
+              "tags": [
+                "TrueHD",
+                "Atmos"
+              ],
+              "channels": "7.1"
+            },
+            {
+              "lang": "Portuguese (Brazil)",
+              "tags": [
+                "DD"
+              ],
+              "channels": "5.1"
+            },
+            {
+              "lang": "Portuguese (Brazil)",
+              "tags": [
+                "DD+"
+              ],
+              "channels": "5.1"
+            },
+            {
+              "lang": "Portuguese",
+              "tags": [
+                "DTS-HD MA"
+              ],
+              "channels": "7.1"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "all": {
+          "lines": [
+            "🎧 EN TrueHD Atmos 7.1 • PT-BR DD+ 5.1"
+          ],
+          "absent": [
+            "PCM",
+            "DTS"
+          ]
+        }
+      }
+    },
+    {
+      "label": "best track: lossless beats DD+, then more channels",
+      "fields": {
+        "metadata": {
+          "originalLanguage": "English"
+        },
+        "stream": {
+          "audioTracks": [
+            {
+              "lang": "English",
+              "tags": [
+                "DD+"
+              ],
+              "channels": "7.1"
+            },
+            {
+              "lang": "English",
+              "tags": [
+                "DTS-HD MA"
+              ],
+              "channels": "2.0"
+            },
+            {
+              "lang": "English",
+              "tags": [
+                "DTS-HD MA"
+              ],
+              "channels": "5.1"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "all": {
+          "lines": [
+            "🎧 EN DTS-HD MA 5.1"
+          ],
+          "absent": [
+            "DD+",
+            "2.0"
+          ]
+        }
+      }
+    },
+    {
+      "label": "PT track shows even outside the preferred languages",
+      "fields": {
+        "metadata": {
+          "originalLanguage": "English"
+        },
+        "stream": {
+          "audioTracks": [
+            {
+              "lang": "English",
+              "tags": [
+                "TrueHD"
+              ],
+              "channels": "7.1"
+            },
+            {
+              "lang": "Portuguese",
+              "tags": [
+                "DD"
+              ],
+              "channels": "5.1"
+            },
+            {
+              "lang": "French",
+              "tags": [
+                "DD"
+              ],
+              "channels": "5.1"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "all": {
+          "lines": [
+            "🎧 EN TrueHD 7.1 • PT DD 5.1"
+          ],
+          "absent": [
+            "FR "
+          ]
+        }
+      }
+    },
+    {
+      "label": "national title with an English dub lists one track per language",
+      "fields": {
+        "metadata": {
+          "originalLanguage": "Portuguese"
+        },
+        "user": {
+          "languages": [
+            "Portuguese (Brazil)",
+            "Portuguese"
+          ]
+        },
+        "stream": {
+          "audioTracks": [
+            {
+              "lang": "Portuguese (Brazil)",
+              "tags": [
+                "AAC"
+              ],
+              "channels": "2.0"
+            },
+            {
+              "lang": "Portuguese (Brazil)",
+              "tags": [
+                "DD+"
+              ],
+              "channels": "5.1"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "all": {
+          "lines": [
+            "🎧 PT-BR DD+ 5.1"
+          ],
+          "absent": [
+            "AAC"
+          ]
+        }
+      }
+    },
+    {
+      "label": "probed English-only file drops the generic dubbed tag",
+      "fields": {
+        "metadata": {
+          "originalLanguage": "English"
+        },
+        "stream": {
+          "title": "Interstellar",
+          "dubbed": true,
+          "mediaInfoQuality": "probe",
+          "audioTracks": [
+            {
+              "lang": "English",
+              "tags": [
+                "DTS-HD MA"
+              ],
+              "channels": "5.1"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "all": {
+          "lines": [
+            "🎧 EN DTS-HD MA 5.1",
+            "🔬"
+          ],
+          "absent": [
+            "Dubbed",
+            "Dublado",
+            "Probed",
+            "Verificado",
+            "🗣"
+          ]
+        }
+      }
+    },
+    {
+      "label": "unprobed dubbed release keeps the generic dubbed tag",
+      "fields": {
+        "stream": {
+          "title": "Interstellar",
+          "dubbed": true
+        }
+      },
+      "expect": {
+        "en": {
+          "lines": [
+            "🗣️ Dubbed"
+          ]
+        },
+        "ptbr": {
+          "lines": [
+            "🗣️ Dublado"
+          ]
+        }
+      }
+    },
+    {
+      "label": "probe marker follows the container, failover count closes the last line without a label",
+      "fields": {
+        "stream": {
+          "mediaInfoQuality": "probe",
+          "failovers": 3,
+          "encode": "HEVC",
+          "container": "mkv",
+          "hasChapters": true,
+          "network": "iTunes",
+          "message": "NZB Health: ✅",
+          "age": "3d",
+          "ageHours": 72
+        }
+      },
+      "expect": {
+        "en": {
+          "lines": [
+            "⚙️ HEVC 🗄️ MKV 🔬 📑 Chapters",
+            "📡 iTunes 📅 3d ✅ Healthy NZB 🔁 +3"
+          ],
+          "absent": [
+            "Backup",
+            "Probed"
+          ]
+        },
+        "ptbr": {
+          "lines": [
+            "⚙️ HEVC 🗄️ MKV 🔬 📑 Capítulos",
+            "📡 iTunes 📅 3d ✅ NZB Saudável 🔁 +3"
+          ],
+          "absent": [
+            "Reserva",
+            "Verificado"
           ]
         }
       }
