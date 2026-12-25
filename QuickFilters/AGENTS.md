@@ -11,3 +11,8 @@ These rules apply to all files in this directory.
 - Prefer AIOStreams' own fields over formatter text, so the pack works with any formatter. `⚡ Em cache` is the exception: it reads the `⚡` that `Formatter/Sterzeck_formatter*.json` writes in the stream name.
 - Filter names are the pills users tap on a TV: keep them short, in PT-BR, and starting with the emoji the formatter uses for the same thing.
 - Consult <https://aiostreams.org/reference/version-badges/> for the pack format, fields and matching rules.
+
+## English Quick Filter Pack (`QuickFilters/quick-filters-en.json`)
+
+- Same format and rules as the PT-BR pack, with English pill names. It must work without any SEL, so it has no `rseMatched` filters (the only tier names live in the PT-BR SEL).
+- `⚡ Cached` and `📰 Usenet` read the icons that `Formatter/Sterzeck_formatter*.json` writes in the stream name; keep the other filters on AIOStreams' own fields.

@@ -8,6 +8,8 @@ This roadmap describes what Colorful & Concise intends to do, and not do, over r
 - **Skin screenshots:** add desktop screenshots of the skins to the README.
 - **PT-BR release groups:** keep `SEL/trash-guides-ptbr.json` current as Brazilian release groups appear, change names or disappear, and review the short-tag expressions for false positives.
 - **Formatter parity:** keep the English and PT-BR formatters in lockstep and adopt new AIOStreams formatter fields as they are released.
+- **AIOStreams source review:** regularly review the AIOStreams source, using nightly as the base, for new features the project can use.
+- **AIOStreams Community review:** regularly browse the items published on AIOStreams Community for inspiration and new features, respecting their licences.
 - **mpv profiles:** track new `mpv` / `libmpv` releases and shader updates for the Alienware (dedicated GPU) and Lenovo (integrated GPU) profiles.
 - **Project health:** keep the OpenSSF Scorecard high, keep every GitHub Action pinned and hash-locked, and work towards the higher OpenSSF Best Practices badge levels.
 

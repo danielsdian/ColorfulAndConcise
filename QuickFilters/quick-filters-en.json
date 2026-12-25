@@ -1,0 +1,60 @@
+{
+  "quickFilters": [
+    {
+      "name": "⚡ Cached",
+      "query": "/⚡/",
+      "fields": [
+        "name"
+      ]
+    },
+    {
+      "name": "📰 Usenet",
+      "query": "/📰/",
+      "fields": [
+        "name"
+      ]
+    },
+    {
+      "name": "📀 4K",
+      "query": "/2160p/",
+      "fields": [
+        "resolution"
+      ]
+    },
+    {
+      "name": "💿 1080p",
+      "query": "/1080p/",
+      "fields": [
+        "resolution"
+      ]
+    },
+    {
+      "name": "💎 Remux",
+      "query": "/remux/",
+      "fields": [
+        "quality"
+      ]
+    },
+    {
+      "name": "🔷 DV/HDR",
+      "query": "/^(dv|hdr|hlg)/",
+      "fields": [
+        "visualTags"
+      ]
+    },
+    {
+      "name": "🔊 Atmos",
+      "query": "/atmos/",
+      "fields": [
+        "audioTags"
+      ]
+    },
+    {
+      "name": "🥇 SeaDex",
+      "query": "/seadex/",
+      "fields": [
+        "seadex"
+      ]
+    }
+  ]
+}
