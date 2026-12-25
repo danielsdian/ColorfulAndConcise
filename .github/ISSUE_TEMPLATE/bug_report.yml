@@ -23,6 +23,8 @@ body:
         - CSS Skin - HBO Max (CSS Skins/hbo-max.css)
         - CSS Skin - Globoplay (CSS Skins/globoplay.css)
         - CSS Skin - Paramount+ (CSS Skins/paramount-plus.css)
+        - Badge Packs (Badges/)
+        - PT-BR Template (Templates/colorful-concise-ptbr.json)
         - mpv Configuration / Shaders / Lua (mpvconf/)
         - Other / Documentation
     validations:
