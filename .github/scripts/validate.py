@@ -53,6 +53,11 @@ import urllib.parse
 import urllib.request
 from typing import Callable
 
+SCRIPTS_DIR = pathlib.Path(__file__).resolve().parent
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
+import build_skins  # noqa: E402
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SCRIPTS = pathlib.Path(__file__).resolve().parent
 IN_CI = os.environ.get("GITHUB_ACTIONS") == "true"
@@ -73,6 +78,9 @@ TRACK_TIER_MAX = 5000
 FORMATTER_FILE_LIMIT = 16 * 1024
 FORMATTER_TEMPLATE_LIMIT = 15000
 FORMATTERS = ["Formatter/Sterzeck_formatter.json", "Formatter/Sterzeck_formatter_ptbr.json"]
+# The emoji-free English variant: same stream tokens as EN, outside EN/PT-BR parity.
+MONO_FORMATTER = "Formatter/Sterzeck_formatter_mono.json"
+EMOJI = re.compile(r"[\U0001F000-\U0001FAFF\u2300-\u23FF\u2600-\u2604\u2606-\u27BF\u2B00-\u2B55]")
 # The render check bundles upstream's formatter engine with esbuild.
 AIOSTREAMS_REPO = "https://github.com/Viren070/AIOStreams.git"
 ENGINE_ENTRY = "packages/core/src/formatters/engine/index.ts"
@@ -245,8 +253,51 @@ def check_json(r: Reporter, args) -> None:
         r.ok(rel(path))
 
 
+TEMPLATE = "Templates/colorful-concise-ptbr.json"
+TEMPLATE_LIMITS = {"name": 100, "description": 1000, "author": 20, "category": 20}
+RAW_MAIN = "https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/"
+
+
+def check_template(r: Reporter) -> None:
+    """The PT-BR template: metadata limits, embedded formatter in sync, links, nothing personal."""
+    path = ROOT / TEMPLATE
+    if not path.exists():
+        return
+    before = r.errors
+    try:
+        template = load_json_strict(read_text(path))
+        metadata, config = template["metadata"], template["config"]
+        embedded = config["formatter"]["__value"]["definitions"]["custom"]
+        formatter = load_json_strict(read_text(ROOT / FORMATTERS[1]))
+    except Exception as exc:  # noqa: BLE001
+        r.error(f"cannot load the template or its formatter: {exc!r}", path)
+        return
+    for key, limit in TEMPLATE_LIMITS.items():
+        if not 1 <= len(metadata.get(key, "")) <= limit:
+            r.error(f"metadata.{key} must have 1 to {limit} characters", path)
+    if not re.fullmatch(r"\d+\.\d+\.\d+", metadata.get("version", "")):
+        r.error("metadata.version must be x.y.z", path)
+    tags = metadata.get("tags", [])
+    if len(tags) > 5 or any(len(tag) > 20 for tag in tags):
+        r.error("metadata.tags takes up to 5 tags of up to 20 characters", path)
+    if embedded != formatter:
+        r.error(f"embedded formatter differs from {FORMATTERS[1]}: run python .github/scripts/sync_template.py", path)
+    for key in ("presets", "services"):
+        if key in config:
+            r.error(f"config.{key} would replace the user's own {key}", path)
+    text = read_text(path)
+    if re.search(r'"(?:apiKey|password|credentials)"', text):
+        r.error("a template must not carry keys or login fields", path)
+    for target in re.findall(re.escape(RAW_MAIN) + r"([\w./-]*\w)", text):
+        if not (ROOT / target).is_file():
+            r.error(f"links to a file this repository does not have: {target}", path)
+    if r.errors == before:
+        r.ok(f"{rel(path)} metadata, links and embedded formatter")
+
+
 def check_formatters(r: Reporter, args) -> None:
-    """EN vs PT-BR formatter parity (keys, sections, tokens) and Community size budget."""
+    """EN vs PT-BR formatter parity (keys, sections, tokens), Community size budget and the PT-BR template."""
+    check_template(r)
     en_path = ROOT / FORMATTERS[0]
     pt_path = ROOT / FORMATTERS[1]
     before = r.errors
@@ -257,7 +308,17 @@ def check_formatters(r: Reporter, args) -> None:
         r.error(f"cannot load formatters: {exc}")
         return
 
-    for path, data in ((en_path, en), (pt_path, pt)):
+    files = [(en_path, en), (pt_path, pt)]
+    mono_path, mono = ROOT / MONO_FORMATTER, None
+    if mono_path.exists():
+        try:
+            mono = load_json_strict(read_text(mono_path))
+        except Exception as exc:  # noqa: BLE001
+            r.error(f"cannot load formatter: {exc}", mono_path)
+            return
+        files.append((mono_path, mono))
+
+    for path, data in files:
         size = len(path.read_bytes())
         if size >= FORMATTER_FILE_LIMIT:
             r.error(
@@ -293,19 +354,28 @@ def check_formatters(r: Reporter, args) -> None:
         if en_tokens[key] != pt_tokens[key]:
             r.error(f"Token count differs for {key}: EN={en_tokens[key]} PT-BR={pt_tokens[key]}", pt_path)
 
+    if mono is not None:
+        if set(mono) != set(en):
+            r.error(f"Formatter keys differ: EN={sorted(en)} mono={sorted(mono)}", mono_path)
+        mono_tokens = tokens(mono)
+        for key in sorted(set(en_tokens) | set(mono_tokens)):
+            if en_tokens[key] != mono_tokens[key]:
+                r.error(f"Token count differs for {key}: EN={en_tokens[key]} mono={mono_tokens[key]}", mono_path)
+
     if r.errors == before:
-        sizes = ", ".join(f"{len((ROOT / f).read_bytes())}/{FORMATTER_FILE_LIMIT} bytes" for f in FORMATTERS)
+        sizes = ", ".join(f"{len(path.read_bytes())}/{FORMATTER_FILE_LIMIT} bytes" for path, _ in files)
         r.ok(f"Formatter parity ({len(en_headers)} sections, {sum(en_tokens.values())} tokens); size {sizes}")
 
 
 def evaluate_renders(r: Reporter, cases: list[dict], result: dict) -> None:
     """Compare the render helper's output with each case's expectations.
 
-    A case's `expect` maps a formatter variant (`en`, `ptbr`, or `all`) to
-    `lines` (each must be one whole rendered line of the description) and
+    A case's `expect` maps a formatter variant (`en`, `ptbr`, `mono`, or `all`
+    for `en` and `ptbr`) to `lines` (each must be one whole rendered line of the description) and
     `absent` (substrings that must not appear in the name or description).
+    Every case also has to render without emoji in the mono formatter.
     """
-    variants = {"en": FORMATTERS[0], "ptbr": FORMATTERS[1]}
+    variants = {"en": FORMATTERS[0], "ptbr": FORMATTERS[1], "mono": MONO_FORMATTER}
     for file, templates in result.get("diagnostics", {}).items():
         for key, messages in templates.items():
             for message in messages:
@@ -315,7 +385,7 @@ def evaluate_renders(r: Reporter, cases: list[dict], result: dict) -> None:
     for case in cases:
         label = case["label"]
         for variant, expect in case.get("expect", {}).items():
-            targets = list(variants) if variant == "all" else [variant]
+            targets = ["en", "ptbr"] if variant == "all" else [variant]
             for target in targets:
                 file = variants[target]
                 rendered = renders.get(file, {}).get(label)
@@ -334,6 +404,10 @@ def evaluate_renders(r: Reporter, cases: list[dict], result: dict) -> None:
                         ok = False
                         r.error(f"case '{label}': {needle!r} should not appear, got {text.splitlines()}", ROOT / file)
                 passed += ok
+    for label, rendered in renders.get(MONO_FORMATTER, {}).items():
+        found = EMOJI.findall("\n".join(rendered.get("name", []) + rendered.get("description", [])))
+        if found:
+            r.error(f"case '{label}': the mono formatter rendered emoji {sorted(set(found))}", ROOT / MONO_FORMATTER)
     if passed:
         r.ok(f"{passed} formatter render expectation(s) met with upstream's engine")
 
@@ -446,7 +520,7 @@ def check_render(r: Reporter, args) -> None:
             r.error(f"cannot bundle AIOStreams' formatter engine ({commit}): {built.stderr.strip()}")
             return
         rendered = subprocess.run(
-            [node, str(SCRIPTS / "formatter-render.mjs"), str(bundle), str(RENDER_CASES), *FORMATTERS],
+            [node, str(SCRIPTS / "formatter-render.mjs"), str(bundle), str(RENDER_CASES), *FORMATTERS, *([MONO_FORMATTER] if (ROOT / MONO_FORMATTER).exists() else [])],
             cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
         )
     if rendered.returncode != 0:
@@ -550,7 +624,7 @@ def _regex_parts(text: str) -> tuple[str, str]:
 def _collect_regexes() -> list[dict]:
     """Every regex this repository asks AIOStreams to run (unreadable files fail in `json`)."""
     found = []
-    for folder in ("Regex", "QuickFilters"):
+    for folder in ("Regex", "QuickFilters", "Badges"):
         for path in sorted((ROOT / folder).glob("*.json")):
             try:
                 data = load_json_strict(read_text(path))
@@ -558,6 +632,8 @@ def _collect_regexes() -> list[dict]:
                 continue
             if isinstance(data, list):
                 entries = [(item.get("name"), item.get("pattern")) for item in data if isinstance(item, dict)]
+            elif "badges" in data:
+                entries = [(item.get("label"), item.get("match")) for item in data["badges"] if isinstance(item, dict)]
             else:
                 # A quick filter query is a regex only when written as /.../.
                 entries = [
@@ -718,8 +794,55 @@ QUICK_FILTER_FIELDS = {
 }
 
 
+BADGE_KEYS = {"label", "match", "image", "color", "background", "border", "group", "fields"}
+BADGE_COLOR = re.compile(r"#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|transparent|rgba?\([\d\s.,%/]+\)", re.IGNORECASE)
+
+
+def check_badges(r: Reporter) -> None:
+    """Badges/*.json: keys, colours, fields, regexes old TVs compile, SEL names that exist."""
+    packs = sorted((ROOT / "Badges").glob("*.json"))
+    if not packs:
+        return
+    try:
+        sel = load_json_strict(read_text(ROOT / "SEL/trash-guides-ptbr.json"))
+        sel_names = {name for item in sel for name in comment_names(item.get("expression", ""))}
+    except Exception:  # noqa: BLE001
+        sel_names = set()
+    before = r.errors
+    for path in packs:
+        try:
+            badges = load_json_strict(read_text(path))["badges"]
+        except Exception as exc:  # noqa: BLE001
+            r.error(f"cannot load badge pack: {exc!r}", path)
+            continue
+        for idx, badge in enumerate(badges):
+            if not badge.get("label") or not badge.get("match"):
+                r.error(f"badge {idx} needs a label and a match", path)
+                continue
+            label, pattern = badge["label"], badge["match"]
+            if unknown := sorted(set(badge) - BADGE_KEYS):
+                r.error(f"{label}: unknown keys {unknown}", path)
+            if unknown := sorted(set(badge.get("fields", [])) - QUICK_FILTER_FIELDS):
+                r.error(f"{label}: unknown fields {unknown}", path)
+            for key in ("color", "background", "border"):
+                if key in badge and not BADGE_COLOR.fullmatch(badge[key]):
+                    r.error(f"{label}: {key} is not a colour the app reads: {badge[key]}", path)
+            if re.search(r"\(\?<[=!]|\(\?>|[*+?}]\+", pattern):
+                r.error(f"{label}: older TVs cannot compile lookbehind, atomic groups or possessive quantifiers", path)
+            try:
+                re.compile(pattern)
+            except re.error as exc:
+                r.error(f"{label}: invalid regex {pattern}: {exc}", path)
+            anchored = re.fullmatch(r"\^(.+)\$", pattern)
+            if badge.get("fields") == ["rseMatched"] and anchored and sel_names and anchored.group(1) not in sel_names:
+                r.error(f"{label}: no SEL expression is named {anchored.group(1)!r}", path)
+    if r.errors == before:
+        r.ok(f"{len(packs)} badge pack(s)")
+
+
 def check_quickfilters(r: Reporter, args) -> None:
-    """QuickFilters/*.json: pack shape, known fields, valid regexes, SEL names that exist."""
+    """QuickFilters/*.json and Badges/*.json: pack shape, known fields, valid regexes, SEL names that exist."""
+    check_badges(r)
     packs = sorted((ROOT / "QuickFilters").glob("*.json"))
     if not packs:
         return
@@ -796,9 +919,29 @@ def _css_tree_node_path() -> str | None:
 LEGACY_SCRIPT_CSS = re.compile(r"behavior|expression\s*\(|-moz-binding|javascript:", re.IGNORECASE)
 
 
+def check_skin_sources(r: Reporter, skins: list[pathlib.Path]) -> None:
+    """Skins match what build_skins.py makes of CSS Skins/src (skipped without that folder)."""
+    try:
+        outputs = build_skins.build_all(ROOT)
+    except build_skins.SkinError as exc:
+        r.error(f"skin sources: {exc}")
+        return
+    if not outputs:
+        return
+    stale = build_skins.stale(outputs)
+    for path in stale:
+        r.error("differs from its sources: edit CSS Skins/src and run python .github/scripts/build_skins.py", path)
+    for path in skins:
+        if path not in outputs:
+            r.error("has no theme in CSS Skins/src/themes", path)
+    if not stale:
+        r.ok(f"{len(outputs)} skin(s) match CSS Skins/src")
+
+
 def check_css(r: Reporter, args) -> None:
-    """CSS skins: css-tree syntax, no Netflix Sans, no script-running CSS, Netflix size and @font-face."""
+    """CSS skins: built from their sources, css-tree syntax, no Netflix Sans, no script-running CSS, Netflix size and @font-face."""
     skins = sorted((ROOT / "CSS Skins").glob("*.css"))
+    check_skin_sources(r, skins)
 
     node = shutil.which("node")
     node_path = _css_tree_node_path() if node else None

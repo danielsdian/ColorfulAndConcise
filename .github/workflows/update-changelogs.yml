@@ -13,12 +13,15 @@ on:
     paths:
       - 'Formatter/Sterzeck_formatter.json'
       - 'Formatter/Sterzeck_formatter_ptbr.json'
+      - 'Formatter/Sterzeck_formatter_mono.json'
       - 'SEL/trash-guides-ptbr.json'
       - 'QuickFilters/quick-filters-ptbr.json'
       - 'QuickFilters/quick-filters-en.json'
       - 'Regex/preferred-ptbr.json'
+      - 'Badges/*.json'
       # Every top-level .css in CSS Skins/ is an active skin (no per-skin list).
       - 'CSS Skins/*.css'
+      - 'CSS Skins/src/**'
 
 # The pull request is created with CHANGELOG_APP_TOKEN, so GITHUB_TOKEN only reads.
 permissions:

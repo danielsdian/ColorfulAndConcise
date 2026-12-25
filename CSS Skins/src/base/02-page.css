@@ -1,0 +1,25 @@
+/* 02. Global Typography & Page Background */
+html,
+body {
+  font-family: var(--{{prefix}}-font);
+  color: var(--foreground);
+  -webkit-font-smoothing: antialiased;
+}
+
+html:not(.playing) [data-ui="page-background"] {
+  background: {{page}} !important;
+}
+
+[data-ui="art-wash"] canvas {
+  display: none;
+}
+
+html:not(.playing) [data-ui="art-wash"] {
+  background: {{page}} !important;
+}
+
+html:not(.playing) [data-page="home"]::before {
+  display: none;
+}
+
+

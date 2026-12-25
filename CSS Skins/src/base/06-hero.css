@@ -1,0 +1,154 @@
+/* ==========================================================================
+   06. Home Page & Featured Hero
+   ========================================================================== */
+[data-page="home"] {
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+[data-page="home"] [data-ui="shell"],
+[data-page="home"] [data-ui="page-body"],
+[data-page="home"] [data-ui="page-header"],
+[data-page="home"] [data-ui="hero-rows"] {
+  padding: 0 !important;
+  margin: 0 !important;
+}
+/* @slot 06-hero */
+
+:is([data-ui="item-backdrop"], [data-ui="hero-backdrops"]) {
+  animation: none !important;
+  transform: none !important;
+}
+
+[data-ui="hero-art"] {
+  mask-image: none !important;
+  -webkit-mask-image: none !important;
+}
+
+[data-ui="hero-art"],
+[data-ui="hero-backdrops"],
+[data-ui="backdrop-frame"],
+[data-ui="hero-backdrop"] {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  max-width: none !important;
+  height: 100% !important;
+  border-radius: inherit !important;
+}
+
+[data-ui="hero-backdrop"] img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center center !important;
+  background: {{page}} !important;
+}
+
+[data-ui="hero-art"] img,
+[data-ui="hero-backdrops"] img,
+[data-ui="backdrop-frame"] img,
+[data-ui="hero-backdrop"] picture,
+[data-ui="hero-backdrop"] picture img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center center !important;
+  background: {{page}} !important;
+}
+
+[data-ui="hero-shade"][data-name="side"] {
+  background: linear-gradient(77deg, rgb(0 0 0 / 0.82) 0%, rgb(0 0 0 / 0.32) 48%, rgb(0 0 0 / 0) 85%) !important;
+}
+
+[data-ui="hero-shade"][data-name="bottom"] {
+  background: linear-gradient(180deg, rgb(0 0 0 / 0) 48%, rgb(0 0 0 / 0.9) 100%) !important;
+}
+
+[data-ui="hero-content"] {
+  padding: 2.5rem 2.5rem 5rem;
+}
+
+[data-ui="hero-logo"] {
+  max-height: 7.5rem;
+  max-width: 24rem;
+  object-fit: contain;
+  object-position: left bottom;
+}
+
+[data-ui="hero-title"] {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+[data-ui="hero-meta"] {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 0.45rem !important;
+  margin-top: 0.65rem !important;
+  font-size: 0.9rem !important;
+  font-weight: 500 !important;
+  color: rgb(255 255 255 / 0.88) !important;
+}
+
+[data-ui="hero-meta"] [data-name="score"] {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 0.25rem !important;
+  padding: 0.05rem 0.45rem !important;
+  border-radius: 4px !important;
+  background-color: rgb(255 255 255 / 0.14) !important;
+  border: 1px solid rgb(255 255 255 / 0.25) !important;
+  font-size: 0.8rem !important;
+  font-weight: 600 !important;
+  color: #ffffff !important;
+}
+/* @slot 06-hero-meta */
+
+[data-ui="hero-overview"] {
+  display: -webkit-box !important;
+  -webkit-line-clamp: 3 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+  max-width: 34rem !important;
+  margin: 0.7rem 0 1.15rem !important;
+  font-size: 0.95rem !important;
+  line-height: 1.45 !important;
+}
+/* @slot 06-hero-dots */
+
+[data-ui="hero-action"] {
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  height: 2.75rem !important;
+  padding-inline: 1.5rem !important;
+  border-radius: 4px !important;
+  font-size: 0.95rem !important;
+  font-weight: 600 !important;
+  transition: background-color 200ms var(--{{prefix}}-ease);
+}
+
+[data-ui="hero-action"][data-name="play"] {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+}
+
+[data-ui="hero-action"][data-name="play"]:hover,
+[data-ui="hero-action"][data-name="play"]:focus-visible {
+  background-color: rgb(255 255 255 / 0.75) !important;
+}
+
+[data-ui="hero-action"][data-name="info"] {
+  background-color: rgba(109, 109, 110, 0.65) !important;
+  color: #ffffff !important;
+  backdrop-filter: blur(8px);
+}
+
+[data-ui="hero-action"][data-name="info"]:hover,
+[data-ui="hero-action"][data-name="info"]:focus-visible {
+  background-color: rgba(109, 109, 110, 0.42) !important;
+}
+
+

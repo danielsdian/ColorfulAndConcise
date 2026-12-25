@@ -1,0 +1,243 @@
+/* ==========================================================================
+   08. Title Item Page
+   ========================================================================== */
+/* @slot 08-comment */
+
+html:is([data-nav="top"], [data-nav="tv-top"]) [data-page="item"] {
+  padding-top: 0.25rem !important;
+}
+
+[data-page="item"] {
+  position: relative !important;
+}
+
+body:has([data-ui="item-trailer"]) [data-page="item"] {
+  background: transparent !important;
+  overflow: hidden !important;
+}
+
+body:has([data-ui="item-trailer"]) [data-page="item"] [data-ui="item-body"] {
+  background: transparent !important;
+}
+
+[data-ui="item-poster"] {
+  display: none;
+}
+/* @slot 08-item-backdrop */
+
+html:has([data-page="item"]) :is([data-ui="item-trailer"], [data-ui="trailer-preview-embed"]) {
+  top: 1.5rem !important;
+  left: 50% !important;
+  right: auto !important;
+  width: min(68rem, 100vw) !important;
+  height: min(21.5rem, max(17.5rem, 56.25vw)) !important;
+  transform: translateX(-50%) !important;
+  overflow: hidden !important;
+  border-radius: 0.75rem !important;
+}
+
+[data-page="item"] [data-ui="item-backdrop"] :is([data-ui="backdrop-frame"], img) {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center 30% !important;
+}
+
+[data-page="item"] [data-ui="item-backdrop-shade"][data-name="side"] {
+  background: linear-gradient(77deg, rgb(0 0 0 / 0.58) 0%, rgb(0 0 0 / 0.16) 55%, transparent 100%) !important;
+}
+/* @slot 08-item-backdrop-shade */
+
+html:is([data-nav="top"], [data-nav="tv-top"]) [data-page="item"] [data-ui="item-header"] {
+  align-items: flex-start !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+/* @slot 08-item-header */
+
+[data-ui="item-logo"] {
+  max-height: 7rem;
+  max-width: 22rem;
+  object-fit: contain;
+  object-position: left bottom;
+}
+
+[data-ui="item-title"] {
+  font-weight: 700 !important;
+  letter-spacing: -0.02em;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
+}
+
+[data-ui="item-meta"] {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 0.5rem !important;
+  color: #bcbcbc !important;
+  font-size: 0.95rem !important;
+  font-weight: 500 !important;
+}
+
+[data-ui="item-meta"] [data-name="age-rating"],
+[data-ui="item-meta"] [data-name="score"] {
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 0 0.4rem !important;
+  border: 1px solid rgba(255, 255, 255, 0.4) !important;
+  border-radius: 3px !important;
+  font-size: 0.75rem !important;
+  font-weight: 600 !important;
+  color: rgba(255, 255, 255, 0.9) !important;
+  line-height: 1.45 !important;
+}
+
+[data-ui="item-genres"],
+[data-ui="item-details"] {
+  font-size: 0.875rem !important;
+  line-height: 1.45 !important;
+  color: #dddddd !important;
+}
+
+[data-ui="item-genres"] > * {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  color: #dddddd !important;
+  font-size: 0.875rem !important;
+}
+
+[data-ui="item-genres"] > *:not(:last-child)::after {
+  content: ",";
+  margin-right: 0.25rem;
+}
+
+[data-page="item"] [data-ui="overview-text"] {
+  max-width: 38rem !important;
+  font-size: 0.95rem !important;
+  line-height: 1.5 !important;
+}
+
+[data-ui="hero"] [data-ui="hero-overview"],
+[data-ui="hero"] [data-ui="hero-overview"] *,
+[data-page="item"] [data-ui="overview-text"],
+[data-page="item"] [data-ui="overview-text"] * {
+  color: #ffffff !important;
+  opacity: 1 !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 2px 10px rgba(0, 0, 0, 0.85) !important;
+}
+
+[data-ui="item-actions"] {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 0.5rem !important;
+}
+
+[data-ui="item-action"] {
+  border-radius: 9999px !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  font-weight: 600 !important;
+  transition: background-color 180ms var(--{{prefix}}-ease), border-color 180ms var(--{{prefix}}-ease);
+}
+
+[data-ui="item-action"]:is([data-name="play"], [data-name="restart"]) {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  border-radius: 4px !important;
+  padding-inline: 1.5rem !important;
+  height: 2.5rem !important;
+}
+
+[data-ui="item-action"]:is([data-name="play"], [data-name="restart"]):hover,
+[data-ui="item-action"]:is([data-name="play"], [data-name="restart"]):focus-visible {
+  background-color: rgba(255, 255, 255, 0.78) !important;
+}
+
+[data-ui="item-action"][data-name="trailer"] {
+  background-color: rgba(109, 109, 110, 0.45) !important;
+  color: #ffffff !important;
+  border-radius: 4px !important;
+  padding-inline: 1.15rem !important;
+  height: 2.5rem !important;
+}
+
+[data-ui="item-action"][data-name="trailer"]:hover,
+[data-ui="item-action"][data-name="trailer"]:focus-visible {
+  background-color: rgba(109, 109, 110, 0.3) !important;
+}
+
+[data-ui="item-action"]:not([data-name="play"], [data-name="restart"], [data-name="trailer"]) {
+  width: 2.5rem !important;
+  height: 2.5rem !important;
+  padding: 0 !important;
+  justify-content: center !important;
+  background-color: rgba(42, 42, 42, 0.6) !important;
+  border: 2px solid rgba(255, 255, 255, 0.5) !important;
+  color: #ffffff !important;
+}
+
+[data-ui="item-action"]:not([data-name="play"], [data-name="restart"], [data-name="trailer"]):hover,
+[data-ui="item-action"]:not([data-name="play"], [data-name="restart"], [data-name="trailer"]):focus-visible {
+  border-color: #ffffff !important;
+  background-color: rgba(255, 255, 255, 0.12) !important;
+}
+/* @slot 08-item-action */
+
+[data-ui="section"][data-name="episodes"] [data-ui="section-title"] {
+  font-size: 1.5rem !important;
+  font-weight: 600 !important;
+  color: #ffffff !important;
+}
+
+[data-ui="season-indicator"] {
+  background-color: var(--{{prefix}}-{{accent-name}}) !important;
+  height: 3px !important;
+  border-radius: 9999px !important;
+}
+
+[data-ui="episode-list-item"] {
+  padding: 1rem 1.25rem !important;
+  border-bottom: 1px solid #404040 !important;
+  border-radius: 4px !important;
+  transition: background-color 180ms var(--{{prefix}}-ease);
+}
+
+[data-ui="episode-card"] {
+  border-radius: 6px !important;
+  transition: background-color 180ms var(--{{prefix}}-ease);
+}
+
+:is([data-ui="episode-list-item"], [data-ui="episode-card"]):hover,
+:is([data-ui="episode-list-item"], [data-ui="episode-card"]):focus-visible {
+  background-color: #262626 !important;
+}
+
+[data-ui="episode-list-item"][data-highlighted] {
+  background-color: #333333 !important;
+}
+
+[data-ui="episode-number"] {
+  font-size: 1.4rem !important;
+  font-weight: 400 !important;
+  color: #d2d2d2 !important;
+}
+
+[data-ui="episode-title"] {
+  font-size: 1rem !important;
+  font-weight: 600 !important;
+  color: #ffffff !important;
+}
+
+[data-ui="episode-meta"] {
+  font-size: 0.875rem !important;
+  color: #a3a3a3 !important;
+}
+
+[data-ui="episode-synopsis"] {
+  font-size: 0.875rem !important;
+  line-height: 1.4 !important;
+  color: #d2d2d2 !important;
+}
+
+
