@@ -82,6 +82,26 @@ def test_sel_rejects_groups_repeated_in_or_across_tiers(repo):
     assert run(validate.check_sel).errors == 2
 
 
+def test_sel_accepts_a_tier_split_into_parts(repo):
+    tiers = json.loads(sel((10000, ["Alpha"]), (10000, ["Delta"]), (5000, ["Beta"]), (1000, ["Gamma"])))
+    tiers[1]["expression"] = tiers[1]["expression"].replace("/*Tier 10000*/", "/*Tier 10000 B*/")
+    write(repo, "SEL/trash-guides-ptbr.json", json.dumps(tiers, indent=2) + "\n")
+    assert run(validate.check_sel).errors == 0
+
+
+def test_sel_rejects_a_group_repeated_across_parts_of_a_tier(repo):
+    tiers = json.loads(sel((10000, ["Alpha"]), (10000, ["alpha"]), (5000, ["Beta"]), (1000, ["Gamma"])))
+    tiers[1]["expression"] = tiers[1]["expression"].replace("/*Tier 10000*/", "/*Tier 10000 B*/")
+    write(repo, "SEL/trash-guides-ptbr.json", json.dumps(tiers, indent=2) + "\n")
+    assert run(validate.check_sel).errors == 1
+
+
+def test_sel_rejects_an_expression_over_the_default_limit(repo):
+    groups = [f"Group{i}" for i in range(200)]
+    write(repo, "SEL/trash-guides-ptbr.json", sel((10000, groups), (5000, ["Beta"]), (1000, ["Gamma"])))
+    assert run(validate.check_sel).errors == 1
+
+
 TRACK = {"score": 3000, "expression": "/*#Sterzeck*/ /*PT-BR Audio Track*/ audioTrack(streams, 'lang=Portuguese', '!commentary')"}
 
 
