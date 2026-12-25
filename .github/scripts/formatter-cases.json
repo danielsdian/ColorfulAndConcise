@@ -34,7 +34,7 @@
         "all": {
           "lines": [
             "📀 4K 🎥 Remux",
-            "🎞️ 50GiB",
+            "💾 50GiB",
             "🏷️ FraMeSToR"
           ],
           "absent": [
@@ -274,7 +274,7 @@
       "expect": {
         "en": {
           "lines": [
-            "💬 Portuguese (Brazil) ⚡ Forced"
+            "💬 Portuguese (Brazil) 📌 Forced"
           ],
           "absent": [
             "English"
@@ -282,7 +282,7 @@
         },
         "ptbr": {
           "lines": [
-            "💬 Português (Brasil) ⚡ Forçada"
+            "💬 Português (Brasil) 📌 Forçada"
           ],
           "absent": [
             "Inglês"
@@ -323,7 +323,7 @@
         "all": {
           "lines": [
             "📦 S01",
-            "📦 100GiB 🎞️ 2GiB"
+            "📦 100GiB 💾 2GiB"
           ]
         }
       }
@@ -980,7 +980,7 @@
       "expect": {
         "all": {
           "lines": [
-            "⏱️ 2h 49m 🎞️ 2GiB"
+            "⏱️ 2h 49m 💾 2GiB"
           ]
         }
       }
@@ -1000,7 +1000,7 @@
         "all": {
           "lines": [
             "🎞️ E01",
-            "🎞️ 2GiB"
+            "💾 2GiB"
           ],
           "absent": [
             "⏱️"
