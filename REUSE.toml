@@ -25,6 +25,7 @@ path = [
   "Formatter/**",
   "QuickFilters/**",
   "Regex/**",
+  "Screenshots/**",
   "SEL/**",
   "Templates/**",
   "mpvconf/**",
