@@ -32,6 +32,7 @@ From decluttering stream metadata, styling web player interfaces, and ranking Br
 | `CSS Skins/paramount-plus.css` | Paramount+-inspired CSS skin for AIOStreams / SELection (first version). |
 | `mpvconf/alienware/` | Dedicated GPU (`RTX 4070 8GB`) `mpv` / `libmpv` configuration with GLSL shaders, conditional display profiles, and Lua frame-drop supervisor. |
 | `mpvconf/lenovo/` | Lightweight `mpv` / `libmpv` profile for laptops with integrated graphics (CfL + SGSR shaders, 4K and high-FPS bypass). |
+| `Screenshots/` | Screenshots and silent videos of each item, ready to upload to AIOStreams Community ([index](Screenshots/README.md)). |
 | `LICENSE` | MIT License for the repository's original content. |
 | `THIRD_PARTY_NOTICES.md`, `LICENSES/` | Origin and license of the bundled third-party files (shaders, embedded Inter font) and their license texts. |
 
@@ -71,7 +72,7 @@ Custom dark theme (`CSS Skins/apple-tv.css`) designed for **AIOStreams / SELecti
 
 * **Apple TV Navigation:** Centers the app tabs and uses an outlined search field while keeping the native settings and profile controls.
 * **Apple TV Palette:** Uses charcoal page surfaces, a black navigation bar, bright white controls, and the system font stack. Pairs with a custom app theme (Accent `#1f1f1f`, Background `#050a0d`).
-* **Full-Bleed Featured Artwork:** Gives the home hero and title backdrops an edge-to-edge presentation.
+* **Featured Artwork:** An inset home hero and wide title backdrops, as on tv.apple.com.
 * **Filter Bar & Phone Navigation:** Soft translucent capsules for the title picker and filter bar (AIOStreams builds newer than 2.39.2), plus a floating dark capsule as the bottom bar on phones.
 * **TV Side Rail:** Styles the TV apps' default side navigation, docked or floating, with a white capsule on the focused entry.
 * **Rounded Catalog Cards:** Uses generous image corners with poster-shaped rows as the primary layout (wide landscape rows also styled), inspired by the Apple TV catalog.
@@ -136,6 +137,26 @@ Complete `mpv` configuration profiles tailored for **AIOStreams Desktop** (`0.26
   * **Lightweight GLSL Chain:** `01_CfL_Prediction.glsl` → `02_SGSR.glsl` (Snapdragon Game Super Resolution), with `spline36` scaling, single-pass debanding and blue-noise (`fruit`) dithering.
   * **Load Guards:** `[4k-native]` and `[high-fps-guard]` drop shaders and debanding on 4K or `≥48fps` streams; `[hdr-to-sdr]` tone-maps HDR to a 210-nit SDR target, and `[auto-hdr10plus]` uses HDR10+ metadata when present.
 * **Third-party shaders:** authors and licenses are listed under [Credits & Acknowledgments](#-credits--acknowledgments) and in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+
+---
+
+## 🖼️ CSS Skin Gallery
+
+Screenshots of the formatters, quick filters, badges and ranking lists are in [`Screenshots/`](Screenshots/README.md). Layout illustrations drawn for this project; each links to real screenshots and two short videos of the skin.
+
+[![Netflix skin](Screenshots/art/netflix.svg)](Screenshots/skins/netflix/README.md)
+
+[![Apple TV skin](Screenshots/art/apple-tv.svg)](Screenshots/skins/apple-tv/README.md)
+
+[![Prime Video skin](Screenshots/art/prime-video.svg)](Screenshots/skins/prime-video/README.md)
+
+[![Disney+ skin](Screenshots/art/disney-plus.svg)](Screenshots/skins/disney-plus/README.md)
+
+[![HBO Max skin](Screenshots/art/hbo-max.svg)](Screenshots/skins/hbo-max/README.md)
+
+[![Globoplay skin](Screenshots/art/globoplay.svg)](Screenshots/skins/globoplay/README.md)
+
+[![Paramount+ skin](Screenshots/art/paramount-plus.svg)](Screenshots/skins/paramount-plus/README.md)
 
 ---
 
