@@ -18,6 +18,7 @@ From decluttering stream metadata, styling web player interfaces, and ranking Br
 | `Formatter/Sterzeck_formatter_ptbr.json` | Custom AIOStreams stream formatter localized for **Brazilian Portuguese (PT-BR)** ([Changelog](Formatter/Sterzeck_formatter_ptbr_changelog.md)). |
 | `Formatter/Sterzeck_formatter_mono.json` | English stream formatter **without emojis**, in short text. |
 | `SEL/trash-guides-ptbr.json` | Tiered **Ranked Stream Expressions** prioritizing PT-BR release groups, dual-audio encodes, and fansubs ([Changelog](SEL/trash-guides-ptbr_changelog.md)). |
+| `Badges/` | **Badge packs** for the AIOStreams web app: an English core pack and a PT-BR add-on. |
 | `QuickFilters/quick-filters-ptbr.json` | PT-BR **quick filter pack** for the AIOStreams web app, with pills for the SEL tiers, PT audio, dual audio vs. dub only, Globoplay, Usenet, 4K, 1080p, HDR, Remux, Atmos and PT subtitles ([Changelog](QuickFilters/quick-filters-ptbr_changelog.md)). |
 | `QuickFilters/quick-filters-en.json` | English **quick filter pack** for the AIOStreams web app: cached, Usenet, 4K, 1080p, Remux, DV/HDR, Atmos and SeaDex. |
 | `Templates/colorful-concise-ptbr.json` | **AIOStreams template** that sets up the PT-BR formatter, ranking and sort order in one import. |
@@ -90,6 +91,13 @@ A quick filter **pack** (`QuickFilters/quick-filters-ptbr.json`) for the AIOStre
 * **Audio, source & quality:** `🗣️ Áudio PT`, `⚡ Em cache`, `📰 Usenet`, `📀 4K`, `💿 1080p`, `🔷 DV/HDR`, `💎 Remux` and `🔊 Atmos`, read from AIOStreams' own fields so they work with any formatter (`⚡` and `📰` read this repository's formatter).
 * **How to use:** in the web app open **Settings → Playback → Versions → Quick filters → Import** and paste `https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/QuickFilters/quick-filters-ptbr.json`. The app fetches the pack again from time to time, so updates arrive on their own.
 * **English pack:** `QuickFilters/quick-filters-en.json` has `⚡ Cached`, `📰 Usenet`, `📀 4K`, `💿 1080p`, `💎 Remux`, `🔷 DV/HDR`, `🔊 Atmos` and `🥇 SeaDex`; import `https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/QuickFilters/quick-filters-en.json` the same way. It does not need the PT-BR SEL. `⚡ Cached` and `📰 Usenet` only match this repository's formatter.
+
+### Badge packs
+
+Small labels on each version in the AIOStreams apps. In **Settings → Playback → Versions**, link the packs by address:
+
+* **Core (English):** `https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/Badges/colorful-concise-core.json`, with resolution, Dolby Vision and HDR, TrueHD Atmos, DTS:X, DTS-HD MA, Remux and video codec.
+* **PT-BR add-on:** `https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/Badges/colorful-concise-ptbr.json`, with `🇧🇷 Dual Áudio`, `🇧🇷 Dublado`, `🔬 Faixa PT-BR`, `💬 Legenda PT` and `Globoplay`. They read the names matched by the PT-BR SEL, so they only show when that SEL is in use. Link both packs for the full PT-BR set.
 
 ### 6. PT-BR Preferred Regex List
 

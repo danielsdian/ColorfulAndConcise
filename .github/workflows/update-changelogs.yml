@@ -18,6 +18,7 @@ on:
       - 'QuickFilters/quick-filters-ptbr.json'
       - 'QuickFilters/quick-filters-en.json'
       - 'Regex/preferred-ptbr.json'
+      - 'Badges/*.json'
       # Every top-level .css in CSS Skins/ is an active skin (no per-skin list).
       - 'CSS Skins/*.css'
 

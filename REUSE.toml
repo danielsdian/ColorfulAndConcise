@@ -19,6 +19,7 @@ path = [
   ".github/**",
   ".vscode/**",
   ".well-known/**",
+  "Badges/**",
   "CSS Skins/*",
   "Formatter/**",
   "QuickFilters/**",
