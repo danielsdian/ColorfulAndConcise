@@ -22,6 +22,9 @@ Describe the changes introduced in this Pull Request and link any related issue 
 - [ ] `CSS Skins/globoplay.css`
 - [ ] `CSS Skins/paramount-plus.css`
 - [ ] `mpvconf/`
+- [ ] `Badges/`
+- [ ] `Templates/colorful-concise-ptbr.json`
+- [ ] `Screenshots/`
 - [ ] Other
 
 ## Checklist

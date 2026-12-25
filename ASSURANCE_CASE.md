@@ -10,6 +10,9 @@ The project results are configuration files that users import into other softwar
 | :---- | :---- | :---- |
 | `Formatter/*.json` | AIOStreams custom formatter (template strings rendered by AIOStreams) | No; AIOStreams interprets the template language |
 | `SEL/trash-guides-ptbr.json` | AIOStreams Stream Expression Language | No; expressions are evaluated by AIOStreams |
+| `QuickFilters/*.json`, `Badges/*.json` | AIOStreams web app quick filters and version badges | No; names, patterns and colours |
+| `Regex/preferred-ptbr.json` | AIOStreams preferred regex list | No; patterns are evaluated by AIOStreams |
+| `Templates/colorful-concise-ptbr.json` | AIOStreams template import | No; settings, with optional links to this repository's SEL and regex lists |
 | `CSS Skins/*.css` | AIOStreams / SELection web app (custom CSS) | No; plain CSS, with script-running CSS rejected by CI |
 | `mpvconf/*/mpv.conf`, `input.conf` | `mpv` / `libmpv` | No; option and key-binding files |
 | `mpvconf/*/scripts/*.lua` | `mpv` Lua scripting | Yes, inside `mpv`'s Lua sandbox, using only the `mp` API |
@@ -46,7 +49,7 @@ Out of scope: vulnerabilities in AIOStreams, `mpv`, browsers or GPU drivers them
 ## Secure Design Principles Applied
 
 - **Least privilege:** workflows default to read-only or no `permissions`; write access is granted only to the jobs that need it (Dependabot auto-merge, the changelog pull request), and `CHANGELOG_APP_TOKEN` is a fine-grained token limited to contents and pull requests.
-- **Economy of mechanism:** the results are plain data files with no build step, so there is no compiler or packaging chain to attack.
+- **Economy of mechanism:** the results are plain data files, with no compiler or packaging chain to attack. The only build step joins the CSS sources into the committed skins (`build_skins.py`), and CI fails when they differ.
 - **Fail-safe defaults:** `validate.py` treats a missing tool as an error in CI (`--strict`), so a check cannot silently skip.
 - **Complete mediation:** every change, including automated changelog and Dependabot updates, goes through a pull request and the same required checks.
 - **Open design:** everything is public and MIT-licensed; security does not depend on secrecy.

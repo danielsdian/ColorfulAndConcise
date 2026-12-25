@@ -4,8 +4,8 @@ This roadmap describes what Colorful & Concise intends to do, and not do, over r
 
 ## Planned
 
-- **CSS skin fidelity:** compare the Prime Video, Disney+, HBO Max, Globoplay and Paramount+ skins with the real services and refine them, each with the same accessibility guarantees as the existing skins ([Accessibility Statement](ACCESSIBILITY.md)).
-- **Skin screenshots:** add desktop screenshots of the skins to the README.
+- **CSS skin fidelity:** compare the Globoplay and Paramount+ skins with the real services, and keep every skin close as the services change their look, with the same accessibility guarantees ([Accessibility Statement](ACCESSIBILITY.md)).
+- **Screenshots:** add the PT-BR template import and the two mpv profiles to [`Screenshots/`](Screenshots/README.md).
 - **PT-BR release groups:** keep `SEL/trash-guides-ptbr.json` current as Brazilian release groups appear, change names or disappear, and review the short-tag expressions for false positives.
 - **Formatter parity:** keep the English and PT-BR formatters in lockstep and adopt new AIOStreams formatter fields as they are released.
 - **AIOStreams source review:** regularly review the AIOStreams source, using nightly as the base, for new features the project can use.

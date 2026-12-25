@@ -25,11 +25,11 @@ From decluttering stream metadata, styling web player interfaces, and ranking Br
 | `Regex/preferred-ptbr.json` | PT-BR **preferred regex list** for dual-audio and dubbed releases, for setups that rank by regex instead of Stream Expressions ([Changelog](Regex/preferred-ptbr_changelog.md)). |
 | `CSS Skins/netflix.css` | Netflix-inspired dark **Crimson** CSS skin for AIOStreams / SELection ([Changelog](CSS%20Skins/netflix_changelog.md)). |
 | `CSS Skins/apple-tv.css` | Apple TV-inspired charcoal CSS skin for AIOStreams / SELection ([Changelog](CSS%20Skins/apple-tv_changelog.md)). |
-| `CSS Skins/prime-video.css` | Prime Video-inspired CSS skin for AIOStreams / SELection (first version). |
-| `CSS Skins/disney-plus.css` | Disney+-inspired CSS skin for AIOStreams / SELection (first version). |
-| `CSS Skins/hbo-max.css` | HBO Max-inspired CSS skin for AIOStreams / SELection (first version). |
-| `CSS Skins/globoplay.css` | Globoplay-inspired CSS skin for AIOStreams / SELection (first version). |
-| `CSS Skins/paramount-plus.css` | Paramount+-inspired CSS skin for AIOStreams / SELection (first version). |
+| `CSS Skins/prime-video.css` | Prime Video-inspired CSS skin for AIOStreams / SELection ([Changelog](CSS%20Skins/prime-video_changelog.md)). |
+| `CSS Skins/disney-plus.css` | Disney+-inspired CSS skin for AIOStreams / SELection ([Changelog](CSS%20Skins/disney-plus_changelog.md)). |
+| `CSS Skins/hbo-max.css` | HBO Max-inspired CSS skin for AIOStreams / SELection ([Changelog](CSS%20Skins/hbo-max_changelog.md)). |
+| `CSS Skins/globoplay.css` | Globoplay-inspired CSS skin for AIOStreams / SELection ([Changelog](CSS%20Skins/globoplay_changelog.md)). |
+| `CSS Skins/paramount-plus.css` | Paramount+-inspired CSS skin for AIOStreams / SELection ([Changelog](CSS%20Skins/paramount-plus_changelog.md)). |
 | `mpvconf/alienware/` | Dedicated GPU (`RTX 4070 8GB`) `mpv` / `libmpv` configuration with GLSL shaders, conditional display profiles, and Lua frame-drop supervisor. |
 | `mpvconf/lenovo/` | Lightweight `mpv` / `libmpv` profile for laptops with integrated graphics (CfL + SGSR shaders, 4K and high-FPS bypass). |
 | `Screenshots/` | Screenshots and silent videos of each item, ready to upload to AIOStreams Community ([index](Screenshots/README.md)). |
@@ -76,16 +76,16 @@ Custom dark theme (`CSS Skins/apple-tv.css`) designed for **AIOStreams / SELecti
 * **Filter Bar & Phone Navigation:** Soft translucent capsules for the title picker and filter bar (AIOStreams builds newer than 2.39.2), plus a floating dark capsule as the bottom bar on phones.
 * **TV Side Rail:** Styles the TV apps' default side navigation, docked or floating, with a white capsule on the focused entry.
 * **Rounded Catalog Cards:** Uses generous image corners with poster-shaped rows as the primary layout (wide landscape rows also styled), inspired by the Apple TV catalog.
-* **Player Styling:** Keeps the OSD minimal with white playback accents and rounded actions.
+* **Player Styling:** As on tv.apple.com: episode line above the title, white timeline with a pill thumb and the times under it, and large back, play and forward buttons in the middle of the picture (from 1024px).
 * **Accessible Navigation:** Same visible focus ring and reduced-motion support as the Netflix skin.
 
 ### Prime Video, Disney+, HBO Max, Globoplay and Paramount+ CSS Skins
 
-First versions, built on the same shared base as the two skins above, with the same TV and accessibility blocks, system fonts and no official logos or artwork:
+Built on the same shared base as the two skins above, with the same TV and accessibility blocks, system fonts and no official logos or artwork. Prime Video, Disney+ and HBO Max were compared side by side with the services' web apps; Globoplay and Paramount+ are first versions that have not been compared yet.
 
-* **Prime Video** (`CSS Skins/prime-video.css`): dark navy, blue accent, white rounded buttons.
-* **Disney+** (`CSS Skins/disney-plus.css`): deep blue, centred hero, light card border on hover.
-* **HBO Max** (`CSS Skins/hbo-max.css`): black and white, uppercase tabs, square-cornered buttons.
+* **Prime Video** (`CSS Skins/prime-video.css`): dark navy, blue accent, a lit tile on the open tab, white rounded buttons and a white player timeline.
+* **Disney+** (`CSS Skins/disney-plus.css`): dark grey, centred tabs, inset rounded hero with left-aligned content, uppercase pill buttons and a light card outline on focus.
+* **HBO Max** (`CSS Skins/hbo-max.css`): black and white, plain tabs, square artwork with a white outline on focus and a light grey play button.
 * **Globoplay** (`CSS Skins/globoplay.css`): near-black, red-orange gradient play button.
 * **Paramount+** (`CSS Skins/paramount-plus.css`): black and navy, blue pill tabs and buttons.
 
@@ -93,7 +93,7 @@ First versions, built on the same shared base as the two skins above, with the s
 
 Curated **Ranked Stream Expressions** (`SEL/trash-guides-ptbr.json`) adapted from [marcosviniciusi/trash-guides-ptbr](https://github.com/marcosviniciusi/trash-guides-ptbr) and expanded with community indexer data, designed to elevate high-quality Brazilian Portuguese releases and fansubs over low-bitrate web re-encodes:
 
-* **Tier 1 (`Score: 10000`):** Curated Brazilian P2P and private tracker groups, dedicated dual-audio encoders, and established PT-BR anime fansubs (`AlfaHD`, `BiOMA`, `BRHD`, `FileHD`, `MakingOff`, `BJ-Share`, `CapybaraBR`, `MDAN`, `PunchFansub`, `Anbient`, `DarkMahou`, and others).
+* **Tier 1 (`Score: 10000`):** Curated Brazilian P2P and private tracker groups, dedicated dual-audio encoders, and established PT-BR anime fansubs (`AlfaHD`, `BiOMA`, `BRHD`, `FileHD`, `MakingOff`, `BJ-Share`, `CapybaraBR`, `MDAN`, `PunchFansub`, `Anbient`, `DarkMahou`, and others). The tier is split into three expressions (`PT-BR Tier 1`, `Tier 1 B` and `Tier 1 Fansubs`) to stay within AIOStreams' default `MAX_SEL_LENGTH` of 3000 characters.
 * **Tier 2 (`Score: 5000`):** Trusted international and multi-language release groups with reliable PT-BR or multi-subtitle support (`ToonsHub`, `Yatogam1`, `Tsundere-Raws`, `Erai-raws`, `SubsPlease`, `EMBER`, `Judas`, `ASW`, `VARYG`).
 * **Tier 3 (`Score: 1000`):** Common public web re-encodes (`BLudV`, `Wolverdon`, `LaPumia`, `Comando`, `Brazukas`, `StarckFilmes`, etc.), kept accessible as a fallback without outranking higher-tier sources.
 * **PT-BR Audio Track (`Score: 3000`, adds to the group tier):** releases whose probed tracks include a Portuguese or Portuguese (Brazil) audio track that is not commentary or audio description. Only media info fills tracks in, so this rewards a confirmed dub rather than a name that claims one: a Tier 1 release with the track scores 13000, and a release from an unlisted group with a confirmed PT-BR track (3000) outranks a Tier 3 re-encode without one (1000).
@@ -339,7 +339,7 @@ It needs AIOStreams 2.39.0 or later. Only probed releases have a known profile, 
 
 * **AIOStreams Expression Engine:** Combines `{tools.removeLine}`, optional groups (`{? ?}`), and array modifiers (`::pluck`, `::where`, `::unique`, `::lsort`) to keep stream cards compact across mobile and TV interfaces.
 * **Adaptive Lua Supervisor (`auto-shader-fallback.lua`):** Tracks `frame-drop-count` deltas outside `2.5s` seek/buffering grace windows, detects `≥48fps` streams via `estimated-vf-fps`, and syncs manual shader switches via `shader-baseline-updated` messages so user-selected chains (`Ctrl+Shift+1/2/3`) remain the active fallback baseline.
-* **Automated CI & Changelogs:** Pull Requests and pushes to `main` run `.github/scripts/validate.py` (via `.github/workflows/validate.yml`): text hygiene, JSON syntax and layout, EN/PT-BR formatter parity, SEL tiers, quick filter packs, YAML, CSS syntax, Lua 5.4, GLSL headers, local Markdown links, REUSE licensing and the script tests; pull requests also check DCO sign-off. Meanwhile `*_changelog.md` files are maintained automatically by `.github/workflows/update-changelogs.yml`. Each changelog regenerates every entry pending since it was last updated, so pushes that land before the changelog PR is merged are not lost; to recover missed entries, run the workflow manually via `workflow_dispatch`.
+* **Automated CI & Changelogs:** Pull Requests and pushes to `main` run `.github/scripts/validate.py` (via `.github/workflows/validate.yml`): text hygiene, JSON syntax and layout, EN/PT-BR formatter parity, SEL tiers, quick filter and badge packs, regex backtracking (ReDoS), YAML, the workflow audit (`zizmor`), CSS syntax, Lua 5.4, GLSL headers, local Markdown links, REUSE licensing and the script tests; pull requests also check DCO sign-off. Meanwhile `*_changelog.md` files are maintained automatically by `.github/workflows/update-changelogs.yml`. Each changelog regenerates every entry pending since it was last updated, so pushes that land before the changelog PR is merged are not lost; to recover missed entries, run the workflow manually via `workflow_dispatch`.
 
 ---
 
@@ -358,10 +358,14 @@ Rules for AI coding assistants (Claude Code, Codex, Copilot, Cursor and Gemini C
 
 * **Root [`AGENTS.md`](AGENTS.md)** — global rules, always loaded.
 * **Domain `AGENTS.md` files** — expert knowledge per domain, loaded only when relevant:
+  * [`Badges/AGENTS.md`](Badges/AGENTS.md)
   * [`Formatter/AGENTS.md`](Formatter/AGENTS.md)
   * [`SEL/AGENTS.md`](SEL/AGENTS.md)
+  * [`Regex/AGENTS.md`](Regex/AGENTS.md)
+  * [`QuickFilters/AGENTS.md`](QuickFilters/AGENTS.md)
   * [`CSS Skins/AGENTS.md`](CSS%20Skins/AGENTS.md)
   * [`mpvconf/AGENTS.md`](mpvconf/AGENTS.md)
+  * [`Screenshots/AGENTS.md`](Screenshots/AGENTS.md)
 * **`.github/instructions/*.instructions.md`** with `applyTo` — domain rules inject only for matching files (Copilot), and `.gemini/settings.json` points Gemini CLI at `AGENTS.md`.
 * **`.github/scripts/`** — `validate.py`, the validation used by both CI and local runs (`python .github/scripts/validate.py`; `validate-all.ps1` is a Windows wrapper; in VS Code, **Ctrl+Shift+B**).
 

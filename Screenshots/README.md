@@ -1,6 +1,6 @@
 # Screenshots
 
-Ready-to-upload images and silent videos for AIOStreams Community (at most 10 images and 2 videos per item).
+Ready-to-upload images and silent videos for AIOStreams Community (at most 10 files per item, up to 2 of them videos).
 
 - **CSS skins:** [Netflix](skins/netflix/README.md) · [Apple TV](skins/apple-tv/README.md) · [Prime Video](skins/prime-video/README.md) · [Disney+](skins/disney-plus/README.md) · [HBO Max](skins/hbo-max/README.md) · [Globoplay](skins/globoplay/README.md) · [Paramount+](skins/paramount-plus/README.md)
 - **Formatters:** [English](formatters/en/README.md) · [PT-BR](formatters/pt-br/README.md) · [Mono](formatters/mono/README.md)

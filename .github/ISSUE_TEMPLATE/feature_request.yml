@@ -20,6 +20,8 @@ body:
         - CSS Skin Improvement - HBO Max (CSS Skins/hbo-max.css)
         - CSS Skin Improvement - Globoplay (CSS Skins/globoplay.css)
         - CSS Skin Improvement - Paramount+ (CSS Skins/paramount-plus.css)
+        - Badge Packs (Badges/)
+        - PT-BR Template (Templates/colorful-concise-ptbr.json)
         - mpv Configuration / Lua Script / Shader
         - Other
     validations:
