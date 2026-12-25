@@ -13,6 +13,7 @@ on:
     paths:
       - 'Formatter/Sterzeck_formatter.json'
       - 'Formatter/Sterzeck_formatter_ptbr.json'
+      - 'Formatter/Sterzeck_formatter_mono.json'
       - 'SEL/trash-guides-ptbr.json'
       - 'QuickFilters/quick-filters-ptbr.json'
       - 'QuickFilters/quick-filters-en.json'
