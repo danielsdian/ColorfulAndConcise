@@ -80,6 +80,13 @@
       ]
     },
     {
+      "name": "💿 1080p",
+      "query": "/1080p/",
+      "fields": [
+        "resolution"
+      ]
+    },
+    {
       "name": "🔷 DV/HDR",
       "query": "/^(dv|hdr|hlg)/",
       "fields": [

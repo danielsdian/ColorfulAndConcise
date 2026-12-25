@@ -205,3 +205,12 @@ def test_regex_list_changelog_is_created_on_its_first_change(repo):
 
     text = (root / "Regex/preferred-ptbr_changelog.md").read_text(encoding="utf-8")
     assert text == "## 1.1.0\n\n- Add regex list.\n"
+
+
+def test_creates_the_english_quick_filter_changelog_on_first_change(repo):
+    root, _ = repo
+    (root / "QuickFilters").mkdir()
+    source = "QuickFilters/quick-filters-en.json"
+    sources, creatable = uc.targets()
+    assert sources[source] == "QuickFilters/quick-filters-en_changelog.md"
+    assert source in creatable

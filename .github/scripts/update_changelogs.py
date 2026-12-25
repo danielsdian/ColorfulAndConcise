@@ -30,10 +30,11 @@ FIXED_TARGETS = {
     "SEL/trash-guides-ptbr.json": "SEL/trash-guides-ptbr_changelog.md",
     "QuickFilters/quick-filters-ptbr.json": "QuickFilters/quick-filters-ptbr_changelog.md",
     "Regex/preferred-ptbr.json": "Regex/preferred-ptbr_changelog.md",
+    "QuickFilters/quick-filters-en.json": "QuickFilters/quick-filters-en_changelog.md",
 }
 
 # Fixed targets that have no changelog yet: it is created on their next change.
-CREATE_IF_MISSING = {"Regex/preferred-ptbr.json"}
+CREATE_IF_MISSING = {"Regex/preferred-ptbr.json", "QuickFilters/quick-filters-en.json"}
 
 
 def git(*args: str) -> str:
