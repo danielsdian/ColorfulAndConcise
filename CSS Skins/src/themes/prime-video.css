@@ -64,9 +64,9 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
   right: 0 !important;
   width: 100% !important;
   z-index: 60 !important;
-  height: 4.5rem !important;
-  padding-inline: 3rem !important;
-  background: linear-gradient(180deg, rgb(0 5 13 / 0.96) 0%, rgb(0 5 13 / 0.82) 70%, rgb(0 5 13 / 0.6) 100%) !important;
+  height: 4.125rem !important;
+  padding-inline: 4.25vw !important;
+  background: linear-gradient(180deg, rgb(0 5 13 / 0.85) 0%, rgb(0 5 13 / 0) 100%) !important;
   box-shadow: none !important;
   border: 0 !important;
 }
@@ -114,24 +114,23 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
 }
 
 [data-ui="top-tabs-pages"] [data-ui="nav-item"]:not([data-name="search"]) {
-  position: relative;
+  border-radius: 8px !important;
 }
 
+/* The open page is a lit tile with a glow along its top edge. */
 [data-ui="top-tabs-pages"] [data-ui="nav-item"][aria-current]:not([data-name="search"]) {
-  background-color: transparent !important;
+  background-color: rgb(255 255 255 / 0.2) !important;
+  background-image: radial-gradient(50% 50% at 50% 0, rgb(255 255 255 / 0.8), rgb(255 255 255 / 0)) !important;
+  box-shadow: 0 -4px 16px rgb(255 255 255 / 0.2) !important;
   color: #ffffff !important;
-  font-weight: 700 !important;
 }
 
-[data-ui="top-tabs-pages"] [data-ui="nav-item"][aria-current]:not([data-name="search"])::after {
-  content: "";
-  position: absolute;
-  left: 0.95rem;
-  right: 0.95rem;
-  bottom: -0.1rem;
-  height: 3px;
-  border-radius: 9999px;
-  background: #ffffff;
+@media (min-width: 768px) {
+  [data-ui="top-tabs-pages"] [data-ui="nav-item"]:not([data-name="search"]) {
+    height: 2.625rem !important;
+    padding-inline: 0.875rem !important;
+    font-size: 1rem !important;
+  }
 }
 /* @end */
 
@@ -311,9 +310,7 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
   align-items: center !important;
   gap: 0.55rem !important;
   padding: 0.55rem 0.8rem !important;
-  border-radius: 9999px !important;
-  background: rgb(0 0 0 / 0.72) !important;
-  backdrop-filter: blur(14px) saturate(160%);
+  background: transparent !important;
   transform: translateX(-50%);
 }
 
@@ -324,10 +321,38 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
   background: rgb(255 255 255 / 0.35) !important;
 }
 
-[data-ui="hero-dot"][data-current] {
-  width: 0.5rem !important;
-  height: 0.5rem !important;
+html [data-ui="hero-dots"] [data-ui="hero-dot"][data-current] {
+  width: 0.9rem !important;
+  height: 0.45rem !important;
+  border-radius: 9999px !important;
   background: #ffffff !important;
+}
+
+/* Hero buttons as on primevideo.com; two attributes outrank the shared button rule. */
+[data-ui="hero-actions"] [data-ui="hero-action"] {
+  border-radius: 8px !important;
+}
+
+[data-ui="hero-actions"] [data-ui="hero-action"][data-name="play"] {
+  color: #00050d !important;
+}
+
+[data-ui="hero-actions"] [data-ui="hero-action"][data-name="info"] {
+  background-color: rgb(255 255 255 / 0.2) !important;
+}
+
+[data-ui="hero-actions"] [data-ui="hero-action"][data-name="info"]:hover,
+[data-ui="hero-actions"] [data-ui="hero-action"][data-name="info"]:focus-visible {
+  background-color: rgb(255 255 255 / 0.32) !important;
+}
+
+@media (min-width: 1024px) {
+  [data-ui="hero-actions"] [data-ui="hero-action"] {
+    height: 3.875rem !important;
+    padding-inline: 1.25rem !important;
+    font-size: 1.25rem !important;
+    font-weight: 500 !important;
+  }
 }
 
 html [data-ui="hero-shade"][data-name="side"] {
@@ -343,10 +368,10 @@ html [data-ui="hero-shade"][data-name="bottom"] {
 
 
 [data-ui="media-row-title"] {
-  font-size: 1.2rem !important;
+  font-size: 1.25rem !important;
   font-weight: 700 !important;
   letter-spacing: -0.01em;
-  color: #e5e5e5 !important;
+  color: #ffffff !important;
 }
 
 :is([data-ui="media-row"][data-row^="view:"], [data-ui="media-row"] [data-row^="view:"]) [data-ui="media-row-title"] a > span {
@@ -354,8 +379,18 @@ html [data-ui="hero-shade"][data-name="bottom"] {
 }
 
 [data-ui="home-rows"] [data-ui="media-row"][data-shape="wide"] [data-ui="media-row-item"] {
-  flex: 0 0 17.5vw !important;
-  max-width: 17.5vw !important;
+  flex: 0 0 17.9vw !important;
+  max-width: 17.9vw !important;
+}
+
+@media (min-width: 1280px) {
+  [data-ui="home-rows"] {
+    padding-inline: 4.25vw !important;
+  }
+
+  [data-ui="hero-content"] {
+    padding-left: 4.25vw !important;
+  }
 }
 /* @end */
 
