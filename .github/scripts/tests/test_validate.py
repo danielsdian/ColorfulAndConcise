@@ -218,7 +218,7 @@ def test_render_cases_cover_both_formatters():
     labels = [case["label"] for case in cases]
     assert len(labels) == len(set(labels)), "case labels must be unique"
     variants = {variant for case in cases for variant in case["expect"]}
-    assert variants <= {"all", "en", "ptbr"}
+    assert variants <= {"all", "en", "ptbr", "mono"}
     assert variants & {"all", "ptbr"} and variants & {"all", "en"}
 
 

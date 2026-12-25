@@ -73,6 +73,9 @@ TRACK_TIER_MAX = 5000
 FORMATTER_FILE_LIMIT = 16 * 1024
 FORMATTER_TEMPLATE_LIMIT = 15000
 FORMATTERS = ["Formatter/Sterzeck_formatter.json", "Formatter/Sterzeck_formatter_ptbr.json"]
+# The emoji-free English variant: same stream tokens as EN, outside EN/PT-BR parity.
+MONO_FORMATTER = "Formatter/Sterzeck_formatter_mono.json"
+EMOJI = re.compile(r"[\U0001F000-\U0001FAFF\u2300-\u23FF\u2600-\u2604\u2606-\u27BF\u2B00-\u2B55]")
 # The render check bundles upstream's formatter engine with esbuild.
 AIOSTREAMS_REPO = "https://github.com/Viren070/AIOStreams.git"
 ENGINE_ENTRY = "packages/core/src/formatters/engine/index.ts"
@@ -257,7 +260,17 @@ def check_formatters(r: Reporter, args) -> None:
         r.error(f"cannot load formatters: {exc}")
         return
 
-    for path, data in ((en_path, en), (pt_path, pt)):
+    files = [(en_path, en), (pt_path, pt)]
+    mono_path, mono = ROOT / MONO_FORMATTER, None
+    if mono_path.exists():
+        try:
+            mono = load_json_strict(read_text(mono_path))
+        except Exception as exc:  # noqa: BLE001
+            r.error(f"cannot load formatter: {exc}", mono_path)
+            return
+        files.append((mono_path, mono))
+
+    for path, data in files:
         size = len(path.read_bytes())
         if size >= FORMATTER_FILE_LIMIT:
             r.error(
@@ -293,19 +306,28 @@ def check_formatters(r: Reporter, args) -> None:
         if en_tokens[key] != pt_tokens[key]:
             r.error(f"Token count differs for {key}: EN={en_tokens[key]} PT-BR={pt_tokens[key]}", pt_path)
 
+    if mono is not None:
+        if set(mono) != set(en):
+            r.error(f"Formatter keys differ: EN={sorted(en)} mono={sorted(mono)}", mono_path)
+        mono_tokens = tokens(mono)
+        for key in sorted(set(en_tokens) | set(mono_tokens)):
+            if en_tokens[key] != mono_tokens[key]:
+                r.error(f"Token count differs for {key}: EN={en_tokens[key]} mono={mono_tokens[key]}", mono_path)
+
     if r.errors == before:
-        sizes = ", ".join(f"{len((ROOT / f).read_bytes())}/{FORMATTER_FILE_LIMIT} bytes" for f in FORMATTERS)
+        sizes = ", ".join(f"{len(path.read_bytes())}/{FORMATTER_FILE_LIMIT} bytes" for path, _ in files)
         r.ok(f"Formatter parity ({len(en_headers)} sections, {sum(en_tokens.values())} tokens); size {sizes}")
 
 
 def evaluate_renders(r: Reporter, cases: list[dict], result: dict) -> None:
     """Compare the render helper's output with each case's expectations.
 
-    A case's `expect` maps a formatter variant (`en`, `ptbr`, or `all`) to
-    `lines` (each must be one whole rendered line of the description) and
+    A case's `expect` maps a formatter variant (`en`, `ptbr`, `mono`, or `all`
+    for `en` and `ptbr`) to `lines` (each must be one whole rendered line of the description) and
     `absent` (substrings that must not appear in the name or description).
+    Every case also has to render without emoji in the mono formatter.
     """
-    variants = {"en": FORMATTERS[0], "ptbr": FORMATTERS[1]}
+    variants = {"en": FORMATTERS[0], "ptbr": FORMATTERS[1], "mono": MONO_FORMATTER}
     for file, templates in result.get("diagnostics", {}).items():
         for key, messages in templates.items():
             for message in messages:
@@ -315,7 +337,7 @@ def evaluate_renders(r: Reporter, cases: list[dict], result: dict) -> None:
     for case in cases:
         label = case["label"]
         for variant, expect in case.get("expect", {}).items():
-            targets = list(variants) if variant == "all" else [variant]
+            targets = ["en", "ptbr"] if variant == "all" else [variant]
             for target in targets:
                 file = variants[target]
                 rendered = renders.get(file, {}).get(label)
@@ -334,6 +356,10 @@ def evaluate_renders(r: Reporter, cases: list[dict], result: dict) -> None:
                         ok = False
                         r.error(f"case '{label}': {needle!r} should not appear, got {text.splitlines()}", ROOT / file)
                 passed += ok
+    for label, rendered in renders.get(MONO_FORMATTER, {}).items():
+        found = EMOJI.findall("\n".join(rendered.get("name", []) + rendered.get("description", [])))
+        if found:
+            r.error(f"case '{label}': the mono formatter rendered emoji {sorted(set(found))}", ROOT / MONO_FORMATTER)
     if passed:
         r.ok(f"{passed} formatter render expectation(s) met with upstream's engine")
 
@@ -446,7 +472,7 @@ def check_render(r: Reporter, args) -> None:
             r.error(f"cannot bundle AIOStreams' formatter engine ({commit}): {built.stderr.strip()}")
             return
         rendered = subprocess.run(
-            [node, str(SCRIPTS / "formatter-render.mjs"), str(bundle), str(RENDER_CASES), *FORMATTERS],
+            [node, str(SCRIPTS / "formatter-render.mjs"), str(bundle), str(RENDER_CASES), *FORMATTERS, *([MONO_FORMATTER] if (ROOT / MONO_FORMATTER).exists() else [])],
             cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
         )
     if rendered.returncode != 0:

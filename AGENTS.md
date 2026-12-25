@@ -6,9 +6,11 @@ This file defines architecture rules, conventions, and guardrails for AI coding 
 
 - **Active Modules:**
   - `Formatter/Sterzeck_formatter.json` & `Formatter/Sterzeck_formatter_ptbr.json` (AIOStreams custom stream formatters)
+  - `Formatter/Sterzeck_formatter_mono.json` (emoji-free English variant, outside EN/PT-BR parity)
   - `SEL/trash-guides-ptbr.json` (PT-BR release group Ranked Stream Expressions)
   - `Regex/preferred-ptbr.json` (AIOStreams preferred regex list for PT-BR dual audio and dubs)
   - `QuickFilters/quick-filters-ptbr.json` (AIOStreams web app quick filter pack; its tier filters match the SEL expression names)
+  - `QuickFilters/quick-filters-en.json` (English quick filter pack, without SEL tiers)
   - `CSS Skins/netflix.css` (Dark Crimson theme for AIOStreams / SELection)
   - `CSS Skins/apple-tv.css` (charcoal and white theme inspired by Apple TV)
   - **Rule:** every top-level `.css` file in `CSS Skins/` is an active skin. `.github/scripts/validate.py` (used by CI and local runs) and `update-changelogs.yml` discover skins by this rule — there is no per-skin list to update in scripts or workflows.
