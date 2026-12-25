@@ -812,13 +812,17 @@ BADGE_COLOR = re.compile(r"#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|transparen
 
 
 def names_an_expression(pattern: str, names: set[str]) -> bool:
-    """Whether the text between ^ and $ is a SEL name, or a regex that matches one (split tiers)."""
+    """Whether the text between ^ and $ is a SEL name, or names every part of a split tier.
+
+    A split tier is written Name( B| Fansubs)?, and each of those names must exist. The text
+    is compared, never compiled, so a pack cannot feed the checker a slow regex.
+    """
     if pattern in names:
         return True
-    try:
-        return any(re.fullmatch(pattern, name) for name in names)
-    except re.error:
+    base, opened, rest = pattern.partition("(")
+    if not opened or not rest.endswith(")?"):
         return False
+    return all(name in names for name in [base, *(base + suffix for suffix in rest[:-2].split("|"))])
 
 
 def check_badges(r: Reporter) -> None:
