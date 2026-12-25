@@ -70,7 +70,7 @@ Custom dark theme (`CSS Skins/netflix.css`) designed for **AIOStreams / SELectio
 Custom dark theme (`CSS Skins/apple-tv.css`) designed for **AIOStreams / SELection**:
 
 * **Apple TV Navigation:** Centers the app tabs and uses an outlined search field while keeping the native settings and profile controls.
-* **Apple TV Palette:** Uses charcoal page surfaces, a black glass navigation bar, bright white controls, and the system font stack. Pairs with a custom app theme (Accent `#1f1f1f`, Background `#050a0d`).
+* **Apple TV Palette:** Uses charcoal page surfaces, a black navigation bar, bright white controls, and the system font stack. Pairs with a custom app theme (Accent `#1f1f1f`, Background `#050a0d`).
 * **Full-Bleed Featured Artwork:** Gives the home hero and title backdrops an edge-to-edge presentation.
 * **Filter Bar & Phone Navigation:** Soft translucent capsules for the title picker and filter bar (AIOStreams builds newer than 2.39.2), plus a floating dark capsule as the bottom bar on phones.
 * **TV Side Rail:** Styles the TV apps' default side navigation, docked or floating, with a white capsule on the focused entry.
@@ -148,7 +148,7 @@ Each skin is tuned for a specific AIOStreams app palette and catalog card shape.
 | **Netflix** (`CSS Skins/netflix.css`) | **Crimson** preset; the skin sets its own `#E50914` on `#141414` background, `#181818`/`#232323` surfaces | **Landscape** on desktop (wide 16:9 cards); **Poster** on mobile (2:3 cards) — both shapes are styled | Top tabs, Top bar: **Bar** |
 | **Apple TV** (`CSS Skins/apple-tv.css`) | Custom (no preset): Accent `#1f1f1f`, Background `#050a0d` | **Poster** primary (2:3 cards, generous radius); **Landscape** secondary (wide 3:2 cards) | Top tabs, Top bar: **Bar** |
 | **Prime Video** (`CSS Skins/prime-video.css`) | Custom (no preset): Accent `#1a98ff`, Background `#00050d` | **Landscape** primary (16:9); **Poster** on mobile (2:3) | Top tabs, Top bar: **Bar** |
-| **Disney+** (`CSS Skins/disney-plus.css`) | Custom (no preset): Accent `#0063e5`, Background `#0c111b` | **Landscape** primary (16:9); **Poster** secondary (2:3) | Top tabs, Top bar: **Bar** |
+| **Disney+** (`CSS Skins/disney-plus.css`) | Custom (no preset): Accent `#0063e5`, Background `#17171b` | **Landscape** primary (16:9); **Poster** secondary (2:3) | Top tabs, Top bar: **Bar** |
 | **HBO Max** (`CSS Skins/hbo-max.css`) | Custom (no preset): Accent `#ffffff`, Background `#000000` | **Poster** primary (2:3); **Landscape** secondary (16:9) | Top tabs, Top bar: **Bar** |
 | **Globoplay** (`CSS Skins/globoplay.css`) | Custom (no preset): Accent `#fb4a1f`, Background `#0d0d0d` | **Poster** primary (2:3); **Landscape** secondary (16:9) | Top tabs, Top bar: **Bar** |
 | **Paramount+** (`CSS Skins/paramount-plus.css`) | Custom (no preset): Accent `#0064ff`, Background `#000000` | **Landscape** primary (16:9); **Poster** secondary (2:3) | Top tabs, Top bar: **Bar** |

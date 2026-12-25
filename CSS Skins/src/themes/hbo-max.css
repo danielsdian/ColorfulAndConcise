@@ -64,9 +64,9 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
   right: 0 !important;
   width: 100% !important;
   z-index: 60 !important;
-  height: 4.5rem !important;
-  padding-inline: 3rem !important;
-  background: linear-gradient(180deg, rgb(0 0 0 / 0.96) 0%, rgb(0 0 0 / 0.82) 70%, rgb(0 0 0 / 0.6) 100%) !important;
+  height: 5rem !important;
+  padding-inline: 3.5vw !important;
+  background: linear-gradient(180deg, rgb(0 0 0 / 0.85) 0%, rgb(0 0 0 / 0) 100%) !important;
   box-shadow: none !important;
   border: 0 !important;
 }
@@ -94,7 +94,6 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
 
 /* @slot 04-top-tabs-pages-2 */
 
-
 /* A tab the app leaves out for lack of room stays out (it is in the account
    menu), so the tabs never run into the search field or the actions. */
 [data-ui="top-tabs-pages"] [data-ui="nav-item"]:not([data-shown]) {
@@ -102,9 +101,8 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
 }
 
 [data-ui="top-tabs-pages"] [data-ui="nav-item"]:not([data-name="search"]) {
-  text-transform: uppercase !important;
-  letter-spacing: 0.08em !important;
-  font-weight: 500 !important;
+  font-weight: 400 !important;
+  color: rgb(255 255 255 / 0.7) !important;
 }
 
 [data-ui="top-tabs-pages"] [data-ui="nav-item"]:not([data-name="search"]):hover,
@@ -113,25 +111,16 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
   background-color: rgb(255 255 255 / 0.1) !important;
 }
 
-[data-ui="top-tabs-pages"] [data-ui="nav-item"]:not([data-name="search"]) {
-  position: relative;
-}
-
-[data-ui="top-tabs-pages"] [data-ui="nav-item"][aria-current]:not([data-name="search"]) {
+[data-ui="top-tabs-pages"] [data-ui="nav-item"]:not([data-name="search"])[aria-current] {
   background-color: transparent !important;
   color: #ffffff !important;
   font-weight: 700 !important;
 }
 
-[data-ui="top-tabs-pages"] [data-ui="nav-item"][aria-current]:not([data-name="search"])::after {
-  content: "";
-  position: absolute;
-  left: 0.95rem;
-  right: 0.95rem;
-  bottom: -0.1rem;
-  height: 3px;
-  border-radius: 9999px;
-  background: #ffffff;
+@media (min-width: 768px) {
+  [data-ui="top-tabs-pages"] [data-ui="nav-item"]:not([data-name="search"]) {
+    font-size: 1rem !important;
+  }
 }
 /* @end */
 
@@ -311,9 +300,7 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
   align-items: center !important;
   gap: 0.55rem !important;
   padding: 0.55rem 0.8rem !important;
-  border-radius: 9999px !important;
-  background: rgb(0 0 0 / 0.72) !important;
-  backdrop-filter: blur(14px) saturate(160%);
+  background: transparent !important;
   transform: translateX(-50%);
 }
 
@@ -337,16 +324,50 @@ html [data-ui="hero-shade"][data-name="side"] {
 html [data-ui="hero-shade"][data-name="bottom"] {
   background: linear-gradient(180deg, rgb(0 0 0 / 0) 45%, rgb(0 0 0 / 0.72) 78%, #000000 100%) !important;
 }
+
+html [data-ui="hero-dots"] [data-ui="hero-dot"][data-current] {
+  background: #ffffff !important;
+}
+
+/* Light grey play and a dark square beside it, as on hbomax.com. */
+[data-ui="hero-actions"] [data-ui="hero-action"] {
+  border-radius: 8px !important;
+  font-weight: 700 !important;
+}
+
+[data-ui="hero-actions"] [data-ui="hero-action"][data-name="play"] {
+  background-color: #e0e0e0 !important;
+}
+
+[data-ui="hero-actions"] [data-ui="hero-action"][data-name="play"]:hover,
+[data-ui="hero-actions"] [data-ui="hero-action"][data-name="play"]:focus-visible {
+  background-color: #ffffff !important;
+}
+
+[data-ui="hero-actions"] [data-ui="hero-action"][data-name="info"] {
+  background-color: rgb(255 255 255 / 0.14) !important;
+}
+
+[data-ui="hero-actions"] [data-ui="hero-action"][data-name="info"]:hover,
+[data-ui="hero-actions"] [data-ui="hero-action"][data-name="info"]:focus-visible {
+  background-color: rgb(255 255 255 / 0.26) !important;
+}
+
+@media (min-width: 1024px) {
+  [data-ui="hero-actions"] [data-ui="hero-action"] {
+    height: 3.25rem !important;
+    font-size: 1rem !important;
+  }
+}
 /* @end */
 
 /* @slot 07-media-row-title */
 
 
 [data-ui="media-row-title"] {
-  font-size: 1.15rem !important;
+  font-size: 1.0625rem !important;
   font-weight: 700 !important;
-  letter-spacing: -0.01em;
-  color: #e5e5e5 !important;
+  color: #ffffff !important;
 }
 
 :is([data-ui="media-row"][data-row^="view:"], [data-ui="media-row"] [data-row^="view:"]) [data-ui="media-row-title"] a > span {
@@ -428,7 +449,7 @@ html [data-ui="hero-shade"][data-name="bottom"] {
 [data-ui="poster-card-image"],
 [data-ui="wide-card-image"],
 [data-ui="episode-image"] {
-  border-radius: 6px !important;
+  border-radius: 0 !important;
   overflow: hidden;
   transition: transform 250ms var(--hbo-ease), box-shadow 250ms var(--hbo-ease);
 }
@@ -437,7 +458,7 @@ html [data-ui="hero-shade"][data-name="bottom"] {
   [data-ui="poster-card-image"],
   [data-ui="wide-card-image"],
   [data-ui="episode-image"] {
-    border-radius: 6px !important;
+    border-radius: 0 !important;
   }
 }
 /* @end */
@@ -455,7 +476,7 @@ html [data-ui="hero-shade"][data-name="bottom"] {
 
 [data-ui="focus-ring"] {
   border-color: #ffffff;
-  border-radius: 6px;
+  border-radius: 0;
 }
 
 [data-ui="card-preview"] {
@@ -693,6 +714,32 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-page="item"] [data-ui="item
 /* Player controls remain visible for every playback feature. */
 
 /* Seek / Progress Bar (Neutral White Track + Thumb + Preview Tooltip) */
+
+/* White timeline, as in the service's own player. */
+html [data-ui="seek-bar"] [data-ui="seek-bar-progress"],
+html [data-ui="seek-bar"] [data-ui="seek-bar-thumb"] {
+  background: #ffffff !important;
+}
+
+/* Back, play and forward sit in the middle. Below 1440px the app's own row
+   keeps them on the left, so they never cover the other buttons. */
+@media (min-width: 1440px) {
+  [data-ui="player-bottom-bar"] [data-ui="player-button"]:is([data-name="back"], [data-name="play"], [data-name="forward"]) {
+    position: absolute !important;
+  }
+
+  [data-ui="player-bottom-bar"] [data-ui="player-button"][data-name="back"] {
+    left: calc(50% - 5.5rem) !important;
+  }
+
+  [data-ui="player-bottom-bar"] [data-ui="player-button"][data-name="play"] {
+    left: calc(50% - 1.5rem) !important;
+  }
+
+  [data-ui="player-bottom-bar"] [data-ui="player-button"][data-name="forward"] {
+    left: calc(50% + 2.5rem) !important;
+  }
+}
 /* @end */
 
 /* @slot 10-seek-bar-thumb */
@@ -762,16 +809,15 @@ select {
 [data-ui="poster-card-image"],
 [data-ui="wide-card-image"],
 [data-ui="episode-image"] {
-  border-radius: 6px !important;
+  border-radius: 0 !important;
   outline: 2px solid transparent;
-  outline-offset: 2px;
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1);
+  outline-offset: 0;
 }
 
 :is([data-ui="poster-card"], [data-ui="wide-card"]):is(:hover, :focus-visible) :is([data-ui="poster-card-image"], [data-ui="wide-card-image"]) {
-  transform: scale(1.04);
+  transform: none;
   outline-color: #ffffff;
-  box-shadow: 0 16px 32px rgb(0 0 0 / 0.7);
+  box-shadow: none;
 }
 
 [data-ui="media-row-title"] {

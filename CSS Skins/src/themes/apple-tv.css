@@ -65,12 +65,11 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
   right: 0 !important;
   width: 100% !important;
   z-index: 60 !important;
-  height: 4.25rem !important;
-  padding-inline: 3.25rem !important;
-  background: rgb(0 0 0 / 0.94) !important;
-  backdrop-filter: blur(18px) saturate(180%) !important;
-  box-shadow: 0 1px 0 rgb(255 255 255 / 0.08) !important;
-  border-bottom: 1px solid rgb(255 255 255 / 0.05) !important;
+  height: 3.25rem !important;
+  padding-inline: 2.7vw !important;
+  background: #000000 !important;
+  box-shadow: none !important;
+  border: 0 !important;
 }
 
 [data-ui="top-tabs"] > div,
@@ -114,6 +113,23 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
   background-color: transparent !important;
   color: #ffffff !important;
   font-weight: 600 !important;
+}
+
+/* tv.apple.com: centred text links, the open one in full white. */
+[data-ui="top-tabs-pages"] {
+  justify-content: center !important;
+  margin-inline: auto !important;
+}
+
+[data-ui="top-tabs-pages"] [data-ui="nav-item"]:not([data-name="search"]):not([aria-current]) {
+  color: rgb(255 255 255 / 0.64) !important;
+}
+
+@media (min-width: 768px) {
+  [data-ui="top-tabs-pages"] [data-ui="nav-item"]:not([data-name="search"]) {
+    font-size: 1rem !important;
+    font-weight: 600 !important;
+  }
 }
 /* @end */
 
@@ -359,14 +375,14 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
   html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="hero"] {
     position: relative;
     z-index: 1 !important;
-    width: 100vw !important;
+    width: 94.6vw !important;
     box-sizing: border-box !important;
     aspect-ratio: 16 / 8 !important;
     height: auto !important;
     max-height: 75vh !important;
     min-height: 390px !important;
-    margin: 4.25rem 0 0 !important;
-    border-radius: 0 !important;
+    margin: 3.25rem 2.7vw 0 !important;
+    border-radius: 0 0 6px 6px !important;
     overflow: hidden !important;
     isolation: isolate;
     border: 0 !important;
@@ -420,8 +436,7 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
   gap: 0.55rem !important;
   padding: 0.55rem 0.8rem !important;
   border-radius: 9999px !important;
-  background: rgb(0 0 0 / 0.72) !important;
-  backdrop-filter: blur(14px) saturate(160%);
+  background: rgb(0 0 0 / 0.3) !important;
   transform: translateX(-50%);
 }
 
@@ -437,16 +452,19 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
   height: 0.5rem !important;
   background: #ffffff !important;
 }
+
+html [data-ui="hero-dots"] [data-ui="hero-dot"][data-current] {
+  background: #ffffff !important;
+}
 /* @end */
 
 /* @slot 07-media-row-title */
 
 
 [data-ui="media-row-title"] {
-  font-size: 1.25rem !important;
-  font-weight: 600 !important;
-  letter-spacing: -0.01em;
-  color: #e5e5e5 !important;
+  font-size: 1.0625rem !important;
+  font-weight: 700 !important;
+  color: rgb(255 255 255 / 0.92) !important;
 }
 
 :is([data-ui="media-row"][data-row^="view:"], [data-ui="media-row"] [data-row^="view:"]) [data-ui="media-row-title"] a > span {
@@ -860,6 +878,16 @@ select {
    shared layout above, so edit card corners and surface colours in their
    own sections, not here)
    ========================================================================== */
+/* Every card has the same soft corner and hairline edge. */
+[data-ui="poster-card-image"],
+[data-ui="wide-card-image"],
+[data-ui="episode-image"] {
+  border-radius: 14px !important;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+  outline: 1px solid rgb(255 255 255 / 0.16);
+  outline-offset: -1px;
+}
+
 [data-ui="wide-card-image"] {
   aspect-ratio: 3 / 2 !important;
 }

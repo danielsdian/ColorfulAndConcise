@@ -76,12 +76,12 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
   right: 0 !important;
   width: 100% !important;
   z-index: 60 !important;
-  height: 4.25rem !important;
-  padding-inline: 3.25rem !important;
-  background: linear-gradient(180deg, #2b1110 0%, rgb(35 18 17 / 0.94) 42%, rgb(20 20 20 / 0) 100%) !important;
+  height: 5rem !important;
+  padding-inline: 3.5vw !important;
+  background: linear-gradient(180deg, rgb(0 0 0 / 0.8) 0%, rgb(0 0 0 / 0) 100%) !important;
   backdrop-filter: none !important;
-  box-shadow: 0 2px 12px rgb(0 0 0 / 0.65) !important;
-  border-bottom: 1px solid rgb(255 255 255 / 0.05) !important;
+  box-shadow: none !important;
+  border-bottom: 0 !important;
 }
 
 [data-ui="top-tabs"] > div,
@@ -109,6 +109,16 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
 
 /* @slot 04-top-tabs-pages-2 */
 
+
+[data-ui="top-tabs-pages"] [data-ui="nav-item"]:not([data-name="search"]) {
+  height: 2.5625rem !important;
+  padding-inline: 1rem !important;
+  font-size: 1rem !important;
+}
+
+[data-ui="top-tabs-pages"] [data-ui="nav-item"]:not([data-name="search"]):not([aria-current]) {
+  color: rgb(255 255 255 / 0.7) !important;
+}
 
 [data-ui="top-tabs-pages"] [data-ui="nav-item"]:not([data-name="search"]):hover,
 [data-ui="top-tabs-pages"] [data-ui="nav-item"]:not([data-name="search"]):focus-visible {
@@ -310,6 +320,29 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
 [data-ui="hero-dots"] {
   display: none;
 }
+
+/* Pill hero buttons, as on netflix.com; two attributes outrank the shared button rule. */
+[data-ui="hero-actions"] [data-ui="hero-action"] {
+  border-radius: 9999px !important;
+}
+
+[data-ui="hero-actions"] [data-ui="hero-action"][data-name="info"] {
+  background-color: rgb(128 128 128 / 0.4) !important;
+}
+
+[data-ui="hero-actions"] [data-ui="hero-action"][data-name="info"]:hover,
+[data-ui="hero-actions"] [data-ui="hero-action"][data-name="info"]:focus-visible {
+  background-color: rgb(128 128 128 / 0.28) !important;
+}
+
+@media (min-width: 768px) {
+  [data-ui="hero-actions"] [data-ui="hero-action"] {
+    height: 3rem !important;
+    padding-inline: 1.25rem !important;
+    font-size: 1.125rem !important;
+    font-weight: 500 !important;
+  }
+}
 /* @end */
 
 /* @slot 07-media-row-title */
@@ -319,7 +352,13 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
   font-size: 1.25rem !important;
   font-weight: 500 !important;
   letter-spacing: -0.01em;
-  color: #e5e5e5 !important;
+  color: #ffffff !important;
+}
+
+@media (min-width: 768px) {
+  [data-ui="media-row-title"] {
+    font-size: 1.5rem !important;
+  }
 }
 
 :is([data-ui="media-row"][data-row^="view:"], [data-ui="media-row"] [data-row^="view:"]) [data-ui="media-row-title"] a > span,
@@ -405,16 +444,20 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
 [data-ui="poster-card-image"],
 [data-ui="wide-card-image"],
 [data-ui="episode-image"] {
-  border-radius: 6px !important;
+  border-radius: 4px !important;
   overflow: hidden;
   transition: transform 250ms var(--nflx-ease), box-shadow 250ms var(--nflx-ease);
 }
 
+[data-ui="poster-card-image"],
+[data-ui="wide-card-image"] {
+  border-radius: 8px !important;
+}
+
 @media (min-width: 1280px) {
   [data-ui="poster-card-image"],
-  [data-ui="wide-card-image"],
-  [data-ui="episode-image"] {
-    border-radius: 8px !important;
+  [data-ui="wide-card-image"] {
+    border-radius: 12px !important;
   }
 }
 /* @end */
@@ -432,7 +475,7 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
 
 [data-ui="focus-ring"] {
   border-color: #ffffff;
-  border-radius: 8px;
+  border-radius: 12px;
 }
 
 [data-ui="card-preview"] {

@@ -24,7 +24,7 @@ Every skin must record its recommended app palette and catalog card shape here a
 | Netflix (`netflix.css`) | Crimson preset; the skin sets its own `#E50914` on `#141414`, surfaces `#181818`/`#232323` | Landscape on desktop (wide, 16:9); Poster on mobile (2:3) | Top tabs, Top bar: Bar |
 | Apple TV (`apple-tv.css`) | Custom, no preset: Accent `#1f1f1f`, Background `#050a0d` | Poster primary (2:3, generous radius); Landscape secondary (wide, 3:2) | Top tabs, Top bar: Bar |
 | Prime Video (`prime-video.css`) | Custom, no preset: Accent `#1a98ff`, Background `#00050d` | Landscape primary (16:9); Poster on mobile (2:3) | Top tabs, Top bar: Bar |
-| Disney+ (`disney-plus.css`) | Custom, no preset: Accent `#0063e5`, Background `#0c111b` | Landscape primary (16:9); Poster secondary (2:3) | Top tabs, Top bar: Bar |
+| Disney+ (`disney-plus.css`) | Custom, no preset: Accent `#0063e5`, Background `#17171b` | Landscape primary (16:9); Poster secondary (2:3) | Top tabs, Top bar: Bar |
 | HBO Max (`hbo-max.css`) | Custom, no preset: Accent `#ffffff`, Background `#000000` | Poster primary (2:3); Landscape secondary (16:9) | Top tabs, Top bar: Bar |
 | Globoplay (`globoplay.css`) | Custom, no preset: Accent `#fb4a1f`, Background `#0d0d0d` | Poster primary (2:3); Landscape secondary (16:9) | Top tabs, Top bar: Bar |
 | Paramount+ (`paramount-plus.css`) | Custom, no preset: Accent `#0064ff`, Background `#000000` | Landscape primary (16:9); Poster secondary (2:3) | Top tabs, Top bar: Bar |
