@@ -692,6 +692,11 @@ html [data-ui="hero-dots"] [data-ui="hero-dot"][data-current] {
 }
 
 @media (max-width: 767px) {
+  /* The bottom bar already holds these pages on phones. */
+  [data-ui="top-tabs-pages"] [data-ui="nav-item"]:not([data-name="search"]) {
+    display: none !important;
+  }
+
   html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"],
   html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] {
     height: 3.5rem !important;

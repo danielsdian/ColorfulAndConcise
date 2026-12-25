@@ -783,6 +783,11 @@ html [data-ui="hero-dots"] [data-ui="hero-dot"][data-current] {
 }
 
 @media (max-width: 767px) {
+  /* The bottom bar already holds these pages on phones. */
+  [data-ui="top-tabs-pages"] [data-ui="nav-item"]:not([data-name="search"]) {
+    display: none !important;
+  }
+
   html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"],
   html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] {
     height: 3.5rem !important;
@@ -1421,10 +1426,10 @@ html.playing [data-ui="top-tabs"] {
   bottom: 9rem !important;
   z-index: 72 !important;
   display: flex;
-  flex-direction: row;
-  align-items: baseline;
+  flex-direction: column-reverse;
+  align-items: flex-start;
   justify-content: flex-start;
-  gap: 0.6rem;
+  gap: 0.15rem;
   max-width: 72vw;
   white-space: nowrap;
   overflow: hidden;
@@ -1449,8 +1454,16 @@ html.playing [data-ui="top-tabs"] {
   }
 }
 
+[data-ui="player-title"] [data-name="detail"] {
+  color: rgb(255 255 255 / 0.9);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
 [data-ui="player-title"] [data-name="name"] {
   color: #ffffff;
+  text-transform: uppercase;
   font-size: 1.35rem;
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -1517,6 +1530,69 @@ html.playing [data-ui="top-tabs"] {
 
 /* Player controls remain visible for every playback feature. */
 
+/* As in tv.apple.com: the timeline first, the times under it, and back, play
+   and forward large in the middle of the picture. */
+[data-ui="player-bottom-bar"] {
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+[data-ui="player-bottom-bar"] > [data-ui="seek-bar"] {
+  order: 1;
+}
+
+[data-ui="player-bottom-bar"] > [data-ui="player-info"] {
+  order: 2;
+}
+
+[data-ui="player-bottom-bar"] > :not([data-ui]) {
+  order: 3;
+}
+
+[data-ui="seek-bar"] [data-ui="seek-bar-track"] {
+  height: 5px !important;
+  border-radius: 9999px;
+}
+
+html [data-ui="seek-bar"] [data-ui="seek-bar-progress"] {
+  background: #ffffff !important;
+}
+
+@media (min-width: 1024px) {
+  [data-ui="player-middle"] {
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7rem !important;
+    pointer-events: none;
+  }
+
+  [data-ui="player-middle"] > [data-ui="player-middle-button"]:is([data-name="back"], [data-name="play"], [data-name="forward"]) {
+    display: flex !important;
+    width: 5.5rem !important;
+    height: 5.5rem !important;
+    padding: 0 !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: transparent !important;
+    pointer-events: auto;
+  }
+
+  [data-ui="player-middle-button"]:is([data-name="back"], [data-name="forward"]) svg {
+    width: 2.75rem !important;
+    height: 2.75rem !important;
+  }
+
+  [data-ui="player-middle-button"][data-name="play"] svg {
+    width: 4.5rem !important;
+    height: 4.5rem !important;
+    fill: currentcolor;
+  }
+
+  [data-ui="player-bottom-bar"] [data-ui="player-button"]:is([data-name="back"], [data-name="play"], [data-name="forward"]) {
+    display: none !important;
+  }
+}
+
 /* Seek / Progress Bar (Neutral White Track + Thumb + Preview Tooltip) */
 [data-ui="seek-bar"] {
   cursor: pointer;
@@ -1548,10 +1624,10 @@ html.playing [data-ui="top-tabs"] {
 [data-ui="seek-bar-thumb"] {
   background: var(--apple-white) !important;
   border: none;
-  width: 15px;
-  height: 15px;
+  width: 1.5rem;
+  height: 0.75rem;
   border-radius: 9999px;
-  box-shadow: 0 0 10px rgb(255 255 255 / 0.7);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.4);
   opacity: 1;
   transform: scale(1);
   transition: transform 150ms var(--apple-ease), background 150ms var(--apple-ease), box-shadow 150ms var(--apple-ease);
