@@ -1,3 +1,7 @@
+## 1.5.0
+
+- Add an emoji-free English formatter (#132).
+
 ## 1.4.2
 
 - One audio track per language, no repeated tags, shorter layout (#103).
