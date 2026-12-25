@@ -37,6 +37,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import itertools
 import concurrent.futures
 import hashlib
 import json
@@ -68,6 +69,9 @@ NPM_DIR = SCRIPTS.parents[1] / "tools" / "npm"
 NPM_PACKAGE_FILES = ("package.json", "package-lock.json")
 NETFLIX_CSS_LIMIT = 262144  # AIOStreams Community upload limit (bytes)
 TIER_SCORES = [10000, 5000, 1000]
+# AIOStreams' default MAX_SEL_LENGTH: a longer expression makes it reject the whole
+# configuration, so a tier that outgrows it is split into parts with the same score.
+SEL_EXPRESSION_LIMIT = 3000
 # Ranked expressions that read probed tracks or file-name keywords instead of
 # release groups; they add to a group tier's score (a Tier 1 release with a
 # PT-BR track gets 13000).
@@ -738,7 +742,13 @@ def check_sel(r: Reporter, args) -> None:
     if everything[: len(tiers)] != tiers:
         r.error("release group tiers must come first, before the track tiers", path)
 
-    scores = [item.get("score") for item in tiers]
+    for item in everything:
+        expression = item.get("expression", "")
+        if len(expression) > SEL_EXPRESSION_LIMIT:
+            name = (comment_names(expression) or [expression[:80]])[0]
+            r.error(f"{name!r} has {len(expression)} characters; AIOStreams rejects more than {SEL_EXPRESSION_LIMIT} by default", path)
+
+    scores = [score for score, _ in itertools.groupby(item.get("score") for item in tiers)]
     if scores != TIER_SCORES:
         r.error(f"group tier scores must be {TIER_SCORES}, got {scores}", path)
 
@@ -755,12 +765,15 @@ def check_sel(r: Reporter, args) -> None:
     for dupe in sorted(n for n, c in collections.Counter(names).items() if c > 1):
         r.error(f"duplicate ranked expression name: {dupe}", path)
 
+    # A tier may be split into consecutive parts with the same score.
+    by_score = [(score, [g for item in parts for g in re.findall(r"'([^']+)'", item.get("expression", ""))])
+                for score, parts in itertools.groupby(tiers, key=lambda item: item.get("score"))]
     tier_groups = []
-    for idx, item in enumerate(tiers):
-        groups = [g.lower() for g in re.findall(r"'([^']+)'", item.get("expression", ""))]
+    for idx, (score, spelled) in enumerate(by_score):
+        groups = [g.lower() for g in spelled]
         dupes = sorted(g for g, n in collections.Counter(groups).items() if n > 1)
         if dupes:
-            r.error(f"Tier {idx} (score={item.get('score')}) has duplicate groups: {dupes}", path)
+            r.error(f"Tier {idx} (score={score}) has duplicate groups: {dupes}", path)
         tier_groups.append(set(groups))
 
     for i in range(len(tier_groups)):
@@ -773,8 +786,8 @@ def check_sel(r: Reporter, args) -> None:
         r.ok(f"trash-guides-ptbr.json tier hierarchy (10000/5000/1000, no duplicate groups; {len(track_tiers)} track tier(s))")
 
     # Warning only: many legitimate PT-BR groups have 2-3 letters.
-    if tiers:
-        short = sorted({g for g in re.findall(r"'([^']+)'", tiers[0].get("expression", "")) if len(g) <= 3})
+    if by_score:
+        short = sorted({g for g in by_score[0][1] if len(g) <= 3})
         if short:
             r.warning(
                 f"Tier 1 (score=10000) contains {len(short)} group(s) with <= 3 characters: "
@@ -796,6 +809,20 @@ QUICK_FILTER_FIELDS = {
 
 BADGE_KEYS = {"label", "match", "image", "color", "background", "border", "group", "fields"}
 BADGE_COLOR = re.compile(r"#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|transparent|rgba?\([\d\s.,%/]+\)", re.IGNORECASE)
+
+
+def names_an_expression(pattern: str, names: set[str]) -> bool:
+    """Whether the text between ^ and $ is a SEL name, or names every part of a split tier.
+
+    A split tier is written Name( B| Fansubs)?, and each of those names must exist. The text
+    is compared, never compiled, so a pack cannot feed the checker a slow regex.
+    """
+    if pattern in names:
+        return True
+    base, opened, rest = pattern.partition("(")
+    if not opened or not rest.endswith(")?"):
+        return False
+    return all(name in names for name in [base, *(base + suffix for suffix in rest[:-2].split("|"))])
 
 
 def check_badges(r: Reporter) -> None:
@@ -834,7 +861,7 @@ def check_badges(r: Reporter) -> None:
             except re.error as exc:
                 r.error(f"{label}: invalid regex {pattern}: {exc}", path)
             anchored = re.fullmatch(r"\^(.+)\$", pattern)
-            if badge.get("fields") == ["rseMatched"] and anchored and sel_names and anchored.group(1) not in sel_names:
+            if badge.get("fields") == ["rseMatched"] and anchored and sel_names and not names_an_expression(anchored.group(1), sel_names):
                 r.error(f"{label}: no SEL expression is named {anchored.group(1)!r}", path)
     if r.errors == before:
         r.ok(f"{len(packs)} badge pack(s)")
@@ -885,7 +912,7 @@ def check_quickfilters(r: Reporter, args) -> None:
                     r.error(f"{label}: invalid regex {query}: {exc}", path)
             if {"seMatched", "rseMatched"} & set(item.get("fields", [])) and m:
                 anchored = re.fullmatch(r"\^(.+)\$", m.group(1))
-                if anchored and sel_names and anchored.group(1) not in sel_names:
+                if anchored and sel_names and not names_an_expression(anchored.group(1), sel_names):
                     r.error(f"{label}: no SEL expression is named {anchored.group(1)!r}", path)
     if r.errors == before:
         r.ok(f"Quick filter packs ({len(packs)} file(s))")

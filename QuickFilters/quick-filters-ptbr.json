@@ -2,7 +2,7 @@
   "quickFilters": [
     {
       "name": "🇧🇷 Tier 1",
-      "query": "/^PT-BR Tier 1$/",
+      "query": "/^PT-BR Tier 1( B| Fansubs)?$/",
       "fields": [
         "rseMatched"
       ]
