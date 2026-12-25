@@ -1,6 +1,6 @@
 # PT-BR quick filters
 
-Screenshots of [`QuickFilters/quick-filters-ptbr.json`](../../../QuickFilters/quick-filters-ptbr.json) on AIOStreams 2.39.2 (nightly, `ba81255`), captured on 2026-12-25 from a clean test profile with invented titles and sample versions. "Before" shows the version list without the pack.
+Screenshots of [`QuickFilters/quick-filters-ptbr.json`](../../../QuickFilters/quick-filters-ptbr.json) on AIOStreams 2.39.2 (nightly, `ba81255`), captured on 2026-12-25 from a clean test profile with invented titles and sample versions. "Before" shows the version list without the pack. `06-filter-4k.jpg` was recaptured the same day on nightly `3afcd3f`, with its filter selected.
 
 > These captures ran with `MAX_SEL_LENGTH=10000`: the PT-BR ranking of that date had one expression over the default of 3000, which #144 splits.
 

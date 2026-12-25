@@ -1,6 +1,6 @@
 # English quick filters
 
-Screenshots of [`QuickFilters/quick-filters-en.json`](../../../QuickFilters/quick-filters-en.json) on AIOStreams 2.39.2 (nightly, `ba81255`), captured on 2026-12-25 from a clean test profile with invented titles and sample versions. "Before" shows the version list without the pack.
+Screenshots of [`QuickFilters/quick-filters-en.json`](../../../QuickFilters/quick-filters-en.json) on AIOStreams 2.39.2 (nightly, `ba81255`), captured on 2026-12-25 from a clean test profile with invented titles and sample versions. "Before" shows the version list without the pack. `07-filter-atmos.jpg` was recaptured the same day on nightly `3afcd3f`, with its filter selected.
 
 | File | Legenda | Caption |
 | :---- | :---- | :---- |
