@@ -34,12 +34,19 @@
         "all": {
           "lines": [
             "📀 4K 🎥 Remux",
-            "🎞️ 50GiB",
+            "💾 50GiB",
             "🏷️ FraMeSToR"
           ],
           "absent": [
             "{",
             "}"
+          ]
+        },
+        "mono": {
+          "lines": [
+            "4K Remux",
+            "50GiB",
+            "-FraMeSToR"
           ]
         }
       }
@@ -203,6 +210,11 @@
           "lines": [
             "🗣️ 👥 🇧🇷 Português (Brasil) • Inglês"
           ]
+        },
+        "mono": {
+          "lines": [
+            "Lang PT-BR Dual Portuguese (Brazil) • English"
+          ]
         }
       }
     },
@@ -227,6 +239,11 @@
         "ptbr": {
           "lines": [
             "🗣️ 🇧🇷 Só Dublado • Português (Brasil)"
+          ]
+        },
+        "mono": {
+          "lines": [
+            "Lang PT-BR Dub Only • Portuguese (Brazil)"
           ]
         }
       }
@@ -274,7 +291,7 @@
       "expect": {
         "en": {
           "lines": [
-            "💬 Portuguese (Brazil) ⚡ Forced"
+            "💬 Portuguese (Brazil) 📌 Forced"
           ],
           "absent": [
             "English"
@@ -282,10 +299,15 @@
         },
         "ptbr": {
           "lines": [
-            "💬 Português (Brasil) ⚡ Forçada"
+            "💬 Português (Brasil) 📌 Forçada"
           ],
           "absent": [
             "Inglês"
+          ]
+        },
+        "mono": {
+          "lines": [
+            "Subs Portuguese (Brazil) Forced"
           ]
         }
       }
@@ -323,7 +345,13 @@
         "all": {
           "lines": [
             "📦 S01",
-            "📦 100GiB 🎞️ 2GiB"
+            "📦 100GiB 💾 2GiB"
+          ]
+        },
+        "mono": {
+          "lines": [
+            "S01 Pack",
+            "Pack 100GiB 2GiB"
           ]
         }
       }
@@ -471,6 +499,11 @@
         "ptbr": {
           "lines": [
             "📅 3d ✅ NZB Saudável"
+          ]
+        },
+        "mono": {
+          "lines": [
+            "Age 3d Healthy NZB"
           ]
         }
       }
@@ -965,6 +998,12 @@
             "Reserva",
             "Verificado"
           ]
+        },
+        "mono": {
+          "lines": [
+            "HEVC MKV Probed Chapters",
+            "iTunes Age 3d Healthy NZB Failover +3"
+          ]
         }
       }
     },
@@ -980,7 +1019,7 @@
       "expect": {
         "all": {
           "lines": [
-            "⏱️ 2h 49m 🎞️ 2GiB"
+            "⏱️ 2h 49m 💾 2GiB"
           ]
         }
       }
@@ -1000,7 +1039,7 @@
         "all": {
           "lines": [
             "🎞️ E01",
-            "🎞️ 2GiB"
+            "💾 2GiB"
           ],
           "absent": [
             "⏱️"
@@ -1302,6 +1341,11 @@
             "DD ",
             "5.1",
             "2.0"
+          ]
+        },
+        "mono": {
+          "lines": [
+            "Audio TrueHD Atmos 7.1"
           ]
         }
       }

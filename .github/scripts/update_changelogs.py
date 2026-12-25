@@ -27,13 +27,19 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 FIXED_TARGETS = {
     "Formatter/Sterzeck_formatter.json": "Formatter/Sterzeck_formatter_changelog.md",
     "Formatter/Sterzeck_formatter_ptbr.json": "Formatter/Sterzeck_formatter_ptbr_changelog.md",
+    "Formatter/Sterzeck_formatter_mono.json": "Formatter/Sterzeck_formatter_mono_changelog.md",
+    "Badges/colorful-concise-core.json": "Badges/colorful-concise-core_changelog.md",
+    "Badges/colorful-concise-ptbr.json": "Badges/colorful-concise-ptbr_changelog.md",
     "SEL/trash-guides-ptbr.json": "SEL/trash-guides-ptbr_changelog.md",
     "QuickFilters/quick-filters-ptbr.json": "QuickFilters/quick-filters-ptbr_changelog.md",
     "Regex/preferred-ptbr.json": "Regex/preferred-ptbr_changelog.md",
+    "QuickFilters/quick-filters-en.json": "QuickFilters/quick-filters-en_changelog.md",
 }
 
 # Fixed targets that have no changelog yet: it is created on their next change.
-CREATE_IF_MISSING = {"Regex/preferred-ptbr.json"}
+CREATE_IF_MISSING = {"Regex/preferred-ptbr.json", "QuickFilters/quick-filters-en.json",
+                     "Formatter/Sterzeck_formatter_mono.json",
+                     "Badges/colorful-concise-core.json", "Badges/colorful-concise-ptbr.json"}
 
 
 def git(*args: str) -> str:
