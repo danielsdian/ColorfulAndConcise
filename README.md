@@ -32,6 +32,7 @@ From decluttering stream metadata, styling web player interfaces, and ranking Br
 | `CSS Skins/paramount-plus.css` | Paramount+-inspired CSS skin for AIOStreams / SELection (first version). |
 | `mpvconf/alienware/` | Dedicated GPU (`RTX 4070 8GB`) `mpv` / `libmpv` configuration with GLSL shaders, conditional display profiles, and Lua frame-drop supervisor. |
 | `mpvconf/lenovo/` | Lightweight `mpv` / `libmpv` profile for laptops with integrated graphics (CfL + SGSR shaders, 4K and high-FPS bypass). |
+| `Screenshots/` | Screenshots and silent videos of each item, ready to upload to AIOStreams Community ([index](Screenshots/README.md)). |
 | `LICENSE` | MIT License for the repository's original content. |
 | `THIRD_PARTY_NOTICES.md`, `LICENSES/` | Origin and license of the bundled third-party files (shaders, embedded Inter font) and their license texts. |
 
@@ -141,7 +142,7 @@ Complete `mpv` configuration profiles tailored for **AIOStreams Desktop** (`0.26
 
 ## 🖼️ CSS Skin Gallery
 
-Layout illustrations drawn for this project; each links to real screenshots and two short videos of the skin.
+Screenshots of the formatters, quick filters, badges and ranking lists are in [`Screenshots/`](Screenshots/README.md). Layout illustrations drawn for this project; each links to real screenshots and two short videos of the skin.
 
 [![Netflix skin](Screenshots/art/netflix.svg)](Screenshots/skins/netflix/README.md)
 

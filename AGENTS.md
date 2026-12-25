@@ -51,6 +51,7 @@ Claude Code, Codex and Cursor read these `AGENTS.md` files natively (Codex loads
 | `QuickFilters/` | [`QuickFilters/AGENTS.md`](QuickFilters/AGENTS.md) | `.github/instructions/quickfilters.instructions.md` |
 | `CSS Skins/` | [`CSS Skins/AGENTS.md`](CSS%20Skins/AGENTS.md) | `.github/instructions/css-skins.instructions.md` |
 | `mpvconf/` | [`mpvconf/AGENTS.md`](mpvconf/AGENTS.md) | `.github/instructions/mpvconf.instructions.md` (GLSL: `mpvshaders.instructions.md`) |
+| `Screenshots/` | [`Screenshots/AGENTS.md`](Screenshots/AGENTS.md) | — |
 | `*_changelog.md` | — (auto-generated, never edit) | `.github/instructions/changelogs.instructions.md` |
 | `.github/workflows/*.yml` | — | `.github/instructions/workflows.instructions.md` |
 | `.vscode/**/*`, `.mcp.json` | — | `.github/instructions/vscode.instructions.md` |
@@ -58,6 +59,8 @@ Claude Code, Codex and Cursor read these `AGENTS.md` files natively (Codex loads
 Validate locally before committing with `python .github/scripts/validate.py --quiet` (Windows: `pwsh -File .\.github\scripts\validate-all.ps1`, a thin wrapper around it). With no check names it runs every offline check, exactly like CI on push/PR; `--quiet` prints only errors, skipped checks and the summary. Run a subset with `python .github/scripts/validate.py formatters sel`, check external URLs (the weekly CI job) with `python .github/scripts/validate.py external-links`, render both formatters with upstream AIOStreams' own engine with `python .github/scripts/validate.py render` (network; checks `.github/scripts/formatter-cases.json`), and list the checks with `--list`. CI runs this same script, so do not add checks to `validate.yml` or to PowerShell — add them to `validate.py`.
 
 - Optional tools: Lua 5.4 (`luac`), Node.js/npm (CSS syntax, ReDoS and engine checks; versions locked in `tools/npm/package-lock.json`, installed to the temp folder on first run), PyYAML, pytest, reuse and zizmor (`pip install --require-hashes -r .github/scripts/requirements.txt`). That file is a hash-locked output: change versions in `.github/scripts/requirements.in` and regenerate it with the `uv pip compile` command in its header. Locally a missing tool only skips its check with a warning; CI installs all of them and treats a missing tool as an error.
+
+A pull request that changes how a shipped item looks also refreshes its folder in `Screenshots/`.
 
 ## 5. Tools for AI Agents
 
