@@ -1,0 +1,15 @@
+@media (max-width: 1023px) {
+  html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="hero"] {
+    position: relative;
+    z-index: 1 !important;
+    width: 100vw !important;
+    box-sizing: border-box !important;
+    aspect-ratio: 16 / 9;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 3.5rem 0 0 !important;
+    border-radius: 0 !important;
+    overflow: hidden !important;
+    isolation: isolate;
+  }
+}

@@ -11,7 +11,8 @@ These rules apply to all files in this directory.
 - The top-level `CSS Skins/<name>.css` files are **built**, committed outputs: do not edit them. Edit `CSS Skins/src/`, run `python .github/scripts/build_skins.py`, and commit sources and outputs together. `validate.py css` fails when they differ.
 - `src/base/NN-*.css` holds the rules every skin shares, concatenated in file name order (each file's final newline is not part of the output).
 - `src/themes/<name>.css` fills the base: `/* @token name: value */` replaces `{{name}}` (`prefix` of the skin's variables, `accent-name`, `page`, `surface`), and the lines between `/* @slot name */` and `/* @end */` replace that marker line of the base. A slot a theme leaves out is empty.
-- Move a rule to the base only when every skin agrees on it (after token replacement); otherwise it stays in each theme's slot. Fix a shared rule once, in the base.
+- Move a rule to the base only when every skin agrees on it (after token replacement). Fix a shared rule once, in the base.
+- A block that several skins have, but not all of them, goes in `src/shared/<name>.css`; each of those themes pulls it in with a `/* @include name */` line inside the slot. Shared files may use tokens, but not includes, and every shared file must be included by some skin. Never paste the same block into a second theme: include it. To change it for one skin only, replace that theme's include line with its own copy.
 - A new skin is one theme file: copy the closest theme, rename its `prefix`, and change its tokens and slots.
 - The Netflix theme ends with the ~48 KB Base64 font (slot `font`): search it with `rg -M 200` and read it by line range.
 

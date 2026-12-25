@@ -1,0 +1,16 @@
+[data-ui="hero-dot"][data-current] {
+  background: var(--{{prefix}}-accent) !important;
+}
+
+[data-ui="seek-bar-progress"],
+[data-ui="seek-bar-thumb"],
+[data-ui="progress-bar-fill"],
+[data-ui="mini-player-progress-fill"] {
+  background-color: var(--{{prefix}}-accent) !important;
+}
+
+[data-ui="unwatched-count"],
+[data-ui="version-playing"] {
+  background-color: var(--{{prefix}}-accent) !important;
+  color: var(--{{prefix}}-accent-ink) !important;
+}

@@ -1,0 +1,8 @@
+[data-ui="volume-thumb"] {
+  background: var(--{{prefix}}-accent) !important;
+  border: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  box-shadow: 0 0 8px rgb(255 255 255 / 0.65);
+}

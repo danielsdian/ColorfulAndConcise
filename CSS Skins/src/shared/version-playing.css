@@ -1,0 +1,6 @@
+[data-ui="version-playing"] {
+  background-color: var(--{{prefix}}-accent);
+  color: #000000;
+  border-radius: 9999px;
+  font-weight: 500;
+}

@@ -41,6 +41,38 @@ def test_rejects_what_cannot_be_built(base, theme, message):
         bs.build(base, theme)
 
 
+def test_includes_shared_blocks_and_fills_their_tokens():
+    theme = "/* @token ink: red */\n\n/* @slot end */\n\n/* @include blue */\n/* @end */\n"
+    built = bs.build(BASE, theme, {"blue": "b { x: {{ink}}; }"})
+    assert built == "/* head */\n\na { color: red; }\nb { x: red; }\n"
+    # An include on the slot's first line still expands.
+    assert "b { x: red; }" in bs.build(BASE, theme.replace("\n\n/* @include", "\n/* @include"), {"blue": "b { x: {{ink}}; }"})
+
+
+def test_rejects_an_include_that_shares_its_line():
+    with pytest.raises(bs.SkinError, match="line of its own"):
+        bs.build("a {} /* @include blue */\n", "", {"blue": "b {}"})
+
+
+@pytest.mark.parametrize("shared, message", [
+    ({}, "no shared block named blue"),
+    ({"blue": "/* @include blue */"}, "include of its own"),
+])
+def test_rejects_includes_that_cannot_be_filled(shared, message):
+    with pytest.raises(bs.SkinError, match=message):
+        bs.build("/* @include blue */\n", "", shared)
+
+
+def test_reads_shared_files_and_reports_unused_ones(skins):
+    theme = "/* @token ink: red */\n\n/* @slot end */\n\n/* @include blue */\n/* @end */\n"
+    write(skins, "CSS Skins/src/themes/demo.css", theme)
+    write(skins, "CSS Skins/src/shared/blue.css", "b { x: {{ink}}; }\n")
+    assert "b { x: red; }" in bs.build_all(skins)[skins / "CSS Skins/demo.css"]
+    write(skins, "CSS Skins/src/shared/green.css", "c {}\n")
+    with pytest.raises(bs.SkinError, match="no skin includes the shared block green"):
+        bs.build_all(skins)
+
+
 def test_writes_stale_skins_and_reports_them_in_check_mode(skins, capsys):
     out = skins / "CSS Skins/demo.css"
     assert bs.main(["--check"]) == 1

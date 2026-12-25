@@ -1,0 +1,10 @@
+[data-ui="top-tabs"] > div,
+[data-ui="top-tabs"][data-style] > div,
+[data-ui="top-tabs-pages"],
+[data-ui="top-tabs-end"],
+[data-ui="top-tabs-actions"] {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}

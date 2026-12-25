@@ -1,0 +1,6 @@
+[data-ui="hero-dot"] {
+  width: 0.45rem !important;
+  height: 0.45rem !important;
+  border-radius: 50% !important;
+  background: rgb(255 255 255 / 0.35) !important;
+}
