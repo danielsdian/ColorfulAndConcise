@@ -126,6 +126,7 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
 /* disneyplus.com centres its pages in the top bar. */
 [data-ui="top-tabs-pages"] {
   justify-content: center !important;
+  margin-inline: auto !important;
 }
 /* @end */
 

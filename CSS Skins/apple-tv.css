@@ -191,6 +191,7 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
 /* tv.apple.com: centred text links, the open one in full white. */
 [data-ui="top-tabs-pages"] {
   justify-content: center !important;
+  margin-inline: auto !important;
 }
 
 [data-ui="top-tabs-pages"] [data-ui="nav-item"]:not([data-name="search"]):not([aria-current]) {
