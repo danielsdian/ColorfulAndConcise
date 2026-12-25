@@ -248,8 +248,52 @@ def check_json(r: Reporter, args) -> None:
         r.ok(rel(path))
 
 
+TEMPLATE = "Templates/colorful-concise-ptbr.json"
+TEMPLATE_LIMITS = {"name": 100, "description": 1000, "author": 20, "category": 20}
+RAW_MAIN = "https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/"
+
+
+def check_template(r: Reporter) -> None:
+    """The PT-BR template: metadata limits, embedded formatter in sync, links, nothing personal."""
+    path = ROOT / TEMPLATE
+    if not path.exists():
+        return
+    before = r.errors
+    try:
+        template = load_json_strict(read_text(path))
+        metadata, config = template["metadata"], template["config"]
+        embedded = config["formatter"]["__value"]["definitions"]["custom"]
+        formatter = load_json_strict(read_text(ROOT / FORMATTERS[1]))
+    except Exception as exc:  # noqa: BLE001
+        r.error(f"cannot load the template or its formatter: {exc!r}", path)
+        return
+    for key, limit in TEMPLATE_LIMITS.items():
+        if not 1 <= len(metadata.get(key, "")) <= limit:
+            r.error(f"metadata.{key} must have 1 to {limit} characters", path)
+    if not re.fullmatch(r"\d+\.\d+\.\d+", metadata.get("version", "")):
+        r.error("metadata.version must be x.y.z", path)
+    tags = metadata.get("tags", [])
+    if len(tags) > 5 or any(len(tag) > 20 for tag in tags):
+        r.error("metadata.tags takes up to 5 tags of up to 20 characters", path)
+    if embedded != formatter:
+        r.error(f"embedded formatter differs from {FORMATTERS[1]}: run python .github/scripts/sync_template.py", path)
+    for key in ("presets", "services"):
+        if key in config:
+            r.error(f"config.{key} would replace the user's own {key}", path)
+    text = read_text(path)
+    for secret in ("apiKey", "password", "credentials"):
+        if f'"{secret}"' in text:
+            r.error(f"a template must not carry {secret}", path)
+    for target in re.findall(re.escape(RAW_MAIN) + r"([\w./-]*\w)", text):
+        if not (ROOT / target).is_file():
+            r.error(f"links to a file this repository does not have: {target}", path)
+    if r.errors == before:
+        r.ok(f"{rel(path)} metadata, links and embedded formatter")
+
+
 def check_formatters(r: Reporter, args) -> None:
-    """EN vs PT-BR formatter parity (keys, sections, tokens) and Community size budget."""
+    """EN vs PT-BR formatter parity (keys, sections, tokens), Community size budget and the PT-BR template."""
+    check_template(r)
     en_path = ROOT / FORMATTERS[0]
     pt_path = ROOT / FORMATTERS[1]
     before = r.errors
