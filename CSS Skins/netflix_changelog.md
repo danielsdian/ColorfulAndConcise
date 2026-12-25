@@ -1,3 +1,7 @@
+## 1.4.1
+
+- Match the skins to the current look of each service (#140).
+
 ## 1.4.0
 
 - Style the TV side rail in both skins (#130).

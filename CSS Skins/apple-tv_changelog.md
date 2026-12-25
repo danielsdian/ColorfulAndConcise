@@ -1,3 +1,8 @@
+## 1.3.1
+
+- Match the skins to the current look of each service (#140).
+- Hide the top tabs on phones and lay out the Apple TV player (#142).
+
 ## 1.3.0
 
 - Style the TV side rail in both skins (#130).
