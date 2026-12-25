@@ -49,6 +49,7 @@ Custom dark theme (`CSS Skins/netflix.css`) designed for **AIOStreams / SELectio
 * **Dark Crimson Aesthetic:** Combines deep charcoal surfaces with high-contrast Crimson accents (`#E50914`) for clear visual hierarchy.
 * **Netflix-Inspired Layout:** Uses top-tab navigation, landscape catalog rows on desktop and poster rows on mobile, with responsive spacing across viewports. The dark palette pairs best with the **Crimson** app theme.
 * **Filter Bar & Phone Navigation:** Outlined chips and dark menus for the title picker and filter bar on Discover, Favourites, Activity and Live TV (AIOStreams builds newer than 2.39.2), plus a solid, docked bottom bar on phones.
+* **TV Side Rail:** Styles the TV apps' default side navigation, docked or floating, with a red bar on the open page.
 * **Full-Bleed Hero & Title Artwork:** Artwork fills the rounded hero or title card. When available, the trailer replaces the artwork inside that same area.
 * **Typography:** Inter (SIL OFL 1.1) stands in for the proprietary Netflix Sans, with a size adjustment that keeps line wrapping close to the original.
 * **Player Styling:** Adds a red timeline, centered title and episode details, clean OSD controls, and unboxed subtitles where the web player supports CSS subtitles.
@@ -62,6 +63,7 @@ Custom dark theme (`CSS Skins/apple-tv.css`) designed for **AIOStreams / SELecti
 * **Apple TV Palette:** Uses charcoal page surfaces, a black glass navigation bar, bright white controls, and the system font stack. Pairs with a custom app theme (Accent `#1f1f1f`, Background `#050a0d`).
 * **Full-Bleed Featured Artwork:** Gives the home hero and title backdrops an edge-to-edge presentation.
 * **Filter Bar & Phone Navigation:** Soft translucent capsules for the title picker and filter bar (AIOStreams builds newer than 2.39.2), plus a floating dark capsule as the bottom bar on phones.
+* **TV Side Rail:** Styles the TV apps' default side navigation, docked or floating, with a white capsule on the focused entry.
 * **Rounded Catalog Cards:** Uses generous image corners with poster-shaped rows as the primary layout (wide landscape rows also styled), inspired by the Apple TV catalog.
 * **Player Styling:** Keeps the OSD minimal with white playback accents and rounded actions.
 * **Accessible Navigation:** Same visible focus ring and reduced-motion support as the Netflix skin.
