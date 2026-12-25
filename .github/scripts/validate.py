@@ -281,9 +281,8 @@ def check_template(r: Reporter) -> None:
         if key in config:
             r.error(f"config.{key} would replace the user's own {key}", path)
     text = read_text(path)
-    for secret in ("apiKey", "password", "credentials"):
-        if f'"{secret}"' in text:
-            r.error(f"a template must not carry {secret}", path)
+    if re.search(r'"(?:apiKey|password|credentials)"', text):
+        r.error("a template must not carry keys or login fields", path)
     for target in re.findall(re.escape(RAW_MAIN) + r"([\w./-]*\w)", text):
         if not (ROOT / target).is_file():
             r.error(f"links to a file this repository does not have: {target}", path)
