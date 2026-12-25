@@ -1,3 +1,7 @@
+## 1.4.0
+
+- Style the TV side rail in both skins (#130).
+
 ## 1.3.0
 
 - Style the phone bottom bar (#95).

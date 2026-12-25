@@ -1,3 +1,7 @@
+## 1.4.0
+
+- Add an emoji-free English formatter (#132).
+
 ## 1.3.0
 
 - Add PT-BR subtitle track tier and "Legenda PT" quick filter (#91).

@@ -16,11 +16,20 @@ From decluttering stream metadata, styling web player interfaces, and ranking Br
 | :---- | :---- |
 | `Formatter/Sterzeck_formatter.json` | Custom AIOStreams stream formatter in **English** ([Changelog](Formatter/Sterzeck_formatter_changelog.md)). |
 | `Formatter/Sterzeck_formatter_ptbr.json` | Custom AIOStreams stream formatter localized for **Brazilian Portuguese (PT-BR)** ([Changelog](Formatter/Sterzeck_formatter_ptbr_changelog.md)). |
+| `Formatter/Sterzeck_formatter_mono.json` | English stream formatter **without emojis**, in short text. |
 | `SEL/trash-guides-ptbr.json` | Tiered **Ranked Stream Expressions** prioritizing PT-BR release groups, dual-audio encodes, and fansubs ([Changelog](SEL/trash-guides-ptbr_changelog.md)). |
-| `QuickFilters/quick-filters-ptbr.json` | PT-BR **quick filter pack** for the AIOStreams web app, with pills for the SEL tiers, PT audio, dual audio vs. dub only, Globoplay, Usenet, 4K, HDR, Remux, Atmos and PT subtitles ([Changelog](QuickFilters/quick-filters-ptbr_changelog.md)). |
+| `Badges/` | **Badge packs** for the AIOStreams web app: an English core pack and a PT-BR add-on. |
+| `QuickFilters/quick-filters-ptbr.json` | PT-BR **quick filter pack** for the AIOStreams web app, with pills for the SEL tiers, PT audio, dual audio vs. dub only, Globoplay, Usenet, 4K, 1080p, HDR, Remux, Atmos and PT subtitles ([Changelog](QuickFilters/quick-filters-ptbr_changelog.md)). |
+| `QuickFilters/quick-filters-en.json` | English **quick filter pack** for the AIOStreams web app: cached, Usenet, 4K, 1080p, Remux, DV/HDR, Atmos and SeaDex. |
+| `Templates/colorful-concise-ptbr.json` | **AIOStreams template** that sets up the PT-BR formatter, ranking and sort order in one import. |
 | `Regex/preferred-ptbr.json` | PT-BR **preferred regex list** for dual-audio and dubbed releases, for setups that rank by regex instead of Stream Expressions ([Changelog](Regex/preferred-ptbr_changelog.md)). |
 | `CSS Skins/netflix.css` | Netflix-inspired dark **Crimson** CSS skin for AIOStreams / SELection ([Changelog](CSS%20Skins/netflix_changelog.md)). |
 | `CSS Skins/apple-tv.css` | Apple TV-inspired charcoal CSS skin for AIOStreams / SELection ([Changelog](CSS%20Skins/apple-tv_changelog.md)). |
+| `CSS Skins/prime-video.css` | Prime Video-inspired CSS skin for AIOStreams / SELection (first version). |
+| `CSS Skins/disney-plus.css` | Disney+-inspired CSS skin for AIOStreams / SELection (first version). |
+| `CSS Skins/hbo-max.css` | HBO Max-inspired CSS skin for AIOStreams / SELection (first version). |
+| `CSS Skins/globoplay.css` | Globoplay-inspired CSS skin for AIOStreams / SELection (first version). |
+| `CSS Skins/paramount-plus.css` | Paramount+-inspired CSS skin for AIOStreams / SELection (first version). |
 | `mpvconf/alienware/` | Dedicated GPU (`RTX 4070 8GB`) `mpv` / `libmpv` configuration with GLSL shaders, conditional display profiles, and Lua frame-drop supervisor. |
 | `mpvconf/lenovo/` | Lightweight `mpv` / `libmpv` profile for laptops with integrated graphics (CfL + SGSR shaders, 4K and high-FPS bypass). |
 | `LICENSE` | MIT License for the repository's original content. |
@@ -34,6 +43,7 @@ From decluttering stream metadata, styling web player interfaces, and ranking Br
 
 Transforms raw torrent and Usenet release names into structured, scannable metadata cards. Available in **English** (`Formatter/Sterzeck_formatter.json`) and **Brazilian Portuguese** (`Formatter/Sterzeck_formatter_ptbr.json`).
 
+* **Emoji-free variant:** `Formatter/Sterzeck_formatter_mono.json` shows the English formatter's information in plain text (`Cached`, `4K`, `Audio`, `Subs`), for screens or fonts where emojis render poorly. The icons below describe the other two, and the quick filters `⚡` and `📰` do not match it.
 * **Zero Empty Lines (`{tools.removeLine}`):** Organizes stream information into clean, logical sections without blank-line gaps when tags are absent.
 * **Stream Source & Quality Badges:** Displays cached/uncached status (`⚡` / `⏳`), stream protocol (`Debrid`, `Usenet`, `P2P`, `HTTP`, `YouTube`, `Live`), SeaDex rankings (`🥇` / `🥈`), and nSe star ratings.
 * **PT-BR Dubbed & Dual-Audio Detection:** Automatically flags dual-audio PT-BR releases (`👥 🇧🇷`) and dubbed-only tracks (`🇧🇷 Só Dublado` / `🇧🇷 Dub Only`), alongside localized special editions, forced/SDH subtitles, full season packs, and NZB health statuses.
@@ -49,6 +59,7 @@ Custom dark theme (`CSS Skins/netflix.css`) designed for **AIOStreams / SELectio
 * **Dark Crimson Aesthetic:** Combines deep charcoal surfaces with high-contrast Crimson accents (`#E50914`) for clear visual hierarchy.
 * **Netflix-Inspired Layout:** Uses top-tab navigation, landscape catalog rows on desktop and poster rows on mobile, with responsive spacing across viewports. The dark palette pairs best with the **Crimson** app theme.
 * **Filter Bar & Phone Navigation:** Outlined chips and dark menus for the title picker and filter bar on Discover, Favourites, Activity and Live TV (AIOStreams builds newer than 2.39.2), plus a solid, docked bottom bar on phones.
+* **TV Side Rail:** Styles the TV apps' default side navigation, docked or floating, with a red bar on the open page.
 * **Full-Bleed Hero & Title Artwork:** Artwork fills the rounded hero or title card. When available, the trailer replaces the artwork inside that same area.
 * **Typography:** Inter (SIL OFL 1.1) stands in for the proprietary Netflix Sans, with a size adjustment that keeps line wrapping close to the original.
 * **Player Styling:** Adds a red timeline, centered title and episode details, clean OSD controls, and unboxed subtitles where the web player supports CSS subtitles.
@@ -62,9 +73,20 @@ Custom dark theme (`CSS Skins/apple-tv.css`) designed for **AIOStreams / SELecti
 * **Apple TV Palette:** Uses charcoal page surfaces, a black glass navigation bar, bright white controls, and the system font stack. Pairs with a custom app theme (Accent `#1f1f1f`, Background `#050a0d`).
 * **Full-Bleed Featured Artwork:** Gives the home hero and title backdrops an edge-to-edge presentation.
 * **Filter Bar & Phone Navigation:** Soft translucent capsules for the title picker and filter bar (AIOStreams builds newer than 2.39.2), plus a floating dark capsule as the bottom bar on phones.
+* **TV Side Rail:** Styles the TV apps' default side navigation, docked or floating, with a white capsule on the focused entry.
 * **Rounded Catalog Cards:** Uses generous image corners with poster-shaped rows as the primary layout (wide landscape rows also styled), inspired by the Apple TV catalog.
 * **Player Styling:** Keeps the OSD minimal with white playback accents and rounded actions.
 * **Accessible Navigation:** Same visible focus ring and reduced-motion support as the Netflix skin.
+
+### Prime Video, Disney+, HBO Max, Globoplay and Paramount+ CSS Skins
+
+First versions, built on the same shared base as the two skins above, with the same TV and accessibility blocks, system fonts and no official logos or artwork:
+
+* **Prime Video** (`CSS Skins/prime-video.css`): dark navy, blue accent, white rounded buttons.
+* **Disney+** (`CSS Skins/disney-plus.css`): deep blue, centred hero, light card border on hover.
+* **HBO Max** (`CSS Skins/hbo-max.css`): black and white, uppercase tabs, square-cornered buttons.
+* **Globoplay** (`CSS Skins/globoplay.css`): near-black, red-orange gradient play button.
+* **Paramount+** (`CSS Skins/paramount-plus.css`): black and navy, blue pill tabs and buttons.
 
 ### 4. PT-BR Release Group Rankings
 
@@ -83,8 +105,16 @@ Curated **Ranked Stream Expressions** (`SEL/trash-guides-ptbr.json`) adapted fro
 A quick filter **pack** (`QuickFilters/quick-filters-ptbr.json`) for the AIOStreams web app's version list. Each filter is a pill above the versions, which is how you narrow a long list on a TV:
 
 * **SEL tiers:** `🇧🇷 Tier 1`, `🇧🇷 Multi`, `🔬 Faixa PT` (confirmed PT-BR audio track), `👥 Dual Áudio`, `🎙️ Só Dublado`, `💬 Legenda PT` (confirmed PT-BR subtitle track) and `🟠 Globoplay` show only the releases the PT-BR SEL ranked in those tiers (field `rseMatched`), not anything that merely mentions the name.
-* **Audio, source & quality:** `🗣️ Áudio PT`, `⚡ Em cache`, `📰 Usenet`, `📀 4K`, `🔷 DV/HDR`, `💎 Remux` and `🔊 Atmos`, read from AIOStreams' own fields so they work with any formatter (`⚡` and `📰` read this repository's formatter).
+* **Audio, source & quality:** `🗣️ Áudio PT`, `⚡ Em cache`, `📰 Usenet`, `📀 4K`, `💿 1080p`, `🔷 DV/HDR`, `💎 Remux` and `🔊 Atmos`, read from AIOStreams' own fields so they work with any formatter (`⚡` and `📰` read this repository's formatter).
 * **How to use:** in the web app open **Settings → Playback → Versions → Quick filters → Import** and paste `https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/QuickFilters/quick-filters-ptbr.json`. The app fetches the pack again from time to time, so updates arrive on their own.
+* **English pack:** `QuickFilters/quick-filters-en.json` has `⚡ Cached`, `📰 Usenet`, `📀 4K`, `💿 1080p`, `💎 Remux`, `🔷 DV/HDR`, `🔊 Atmos` and `🥇 SeaDex`; import `https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/QuickFilters/quick-filters-en.json` the same way. It does not need the PT-BR SEL. `⚡ Cached` and `📰 Usenet` only match this repository's formatter.
+
+### Badge packs
+
+Small labels on each version in the AIOStreams apps. In **Settings → Playback → Versions**, link the packs by address:
+
+* **Core (English):** `https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/Badges/colorful-concise-core.json`, with resolution, Dolby Vision and HDR, TrueHD Atmos, DTS:X, DTS-HD MA, Remux and video codec.
+* **PT-BR add-on:** `https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/Badges/colorful-concise-ptbr.json`, with `🇧🇷 Dual Áudio`, `🇧🇷 Dublado`, `🔬 Faixa PT-BR`, `💬 Legenda PT` and `Globoplay`. They read the names matched by the PT-BR SEL, so they only show when that SEL is in use. Link both packs for the full PT-BR set.
 
 ### 6. PT-BR Preferred Regex List
 
@@ -117,7 +147,11 @@ Each skin is tuned for a specific AIOStreams app palette and catalog card shape.
 | :---- | :---- | :---- | :---- |
 | **Netflix** (`CSS Skins/netflix.css`) | **Crimson** preset; the skin sets its own `#E50914` on `#141414` background, `#181818`/`#232323` surfaces | **Landscape** on desktop (wide 16:9 cards); **Poster** on mobile (2:3 cards) — both shapes are styled | Top tabs, Top bar: **Bar** |
 | **Apple TV** (`CSS Skins/apple-tv.css`) | Custom (no preset): Accent `#1f1f1f`, Background `#050a0d` | **Poster** primary (2:3 cards, generous radius); **Landscape** secondary (wide 3:2 cards) | Top tabs, Top bar: **Bar** |
-| _Future skins (Prime Video, HBO/Max, …)_ | _Record the exact preset or custom Accent/Background hex values used for validation_ | _Record the primary shape from the service references (poster vs. landscape) and any secondary shape_ | _Top tabs, Top bar: Bar (unless the service uses another pattern)_ |
+| **Prime Video** (`CSS Skins/prime-video.css`) | Custom (no preset): Accent `#1a98ff`, Background `#00050d` | **Landscape** primary (16:9); **Poster** on mobile (2:3) | Top tabs, Top bar: **Bar** |
+| **Disney+** (`CSS Skins/disney-plus.css`) | Custom (no preset): Accent `#0063e5`, Background `#0c111b` | **Landscape** primary (16:9); **Poster** secondary (2:3) | Top tabs, Top bar: **Bar** |
+| **HBO Max** (`CSS Skins/hbo-max.css`) | Custom (no preset): Accent `#ffffff`, Background `#000000` | **Poster** primary (2:3); **Landscape** secondary (16:9) | Top tabs, Top bar: **Bar** |
+| **Globoplay** (`CSS Skins/globoplay.css`) | Custom (no preset): Accent `#fb4a1f`, Background `#0d0d0d` | **Poster** primary (2:3); **Landscape** secondary (16:9) | Top tabs, Top bar: **Bar** |
+| **Paramount+** (`CSS Skins/paramount-plus.css`) | Custom (no preset): Accent `#0064ff`, Background `#000000` | **Landscape** primary (16:9); **Poster** secondary (2:3) | Top tabs, Top bar: **Bar** |
 
 **How to choose:**
 
@@ -183,6 +217,18 @@ When a new skin is added, extend this table with its palette, catalog shape, and
 3. For the closest match, open **Settings → Interface → Navigation**, set **On wide screens** to **Top tabs**, then set **Top bar** to **Bar**. In **Settings → Theme**, leave the presets unselected and set **Accent** to `#1f1f1f` and **Background** to `#050a0d`; use **Poster** catalogs (see the [CSS Skin Compatibility Guide](#-css-skin-compatibility-guide)).
 4. When an update is available, click **Update** on the theme page.
 
+#### Prime Video, Disney+, HBO Max, Globoplay and Paramount+ skins
+
+Add the stylesheet by address as above, using one of these, then set the palette and catalog shape from the [CSS Skin Compatibility Guide](#-css-skin-compatibility-guide):
+
+```text
+https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/CSS%20Skins/prime-video.css
+https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/CSS%20Skins/disney-plus.css
+https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/CSS%20Skins/hbo-max.css
+https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/CSS%20Skins/globoplay.css
+https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/CSS%20Skins/paramount-plus.css
+```
+
 ### 4. PT-BR Ranked Stream Expressions
 
 1. In **AIOStreams**, switch to **Advanced** mode and open **Filters → Stream Expression → Ranked Stream Expressions → Synced URLs**.
@@ -194,13 +240,22 @@ When a new skin is added, extend this table with its palette, catalog shape, and
 
 3. Ensure `Stream Expression Score` is enabled in your **Sorting** criteria, then save your configuration.
 
-### 5. Recommended Profiles (with Tamtaro's Complete SEL Setup)
+### 5. PT-BR Template (one import)
+
+`Templates/colorful-concise-ptbr.json` applies the PT-BR formatter, the PT-BR ranking (SEL, or the regex list), preferred languages and subtitles, stream type order and the "PT-BR first" sort below. In AIOStreams' template browser, import it from `https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/Templates/colorful-concise-ptbr.json`.
+
+* Your addons are left alone. Each option you keep on **replaces** that field: the formatter (saved formatters included), and the Synced URLs list (a previously linked SEL or regex URL, such as Tamtaro's, has to be added again).
+* When the wizard asks for services, tick every one you use: unticked ones are dropped from the configuration.
+* Quick filters are a web app setting, so a template cannot install them: import [`quick-filters-ptbr.json`](QuickFilters/quick-filters-ptbr.json) by its raw address as in section 5 of Features.
+
+### 6. Recommended Profiles (with Tamtaro's Complete SEL Setup)
 
 The PT-BR SEL is meant to sit on top of a general-purpose ranking such as [Tamtaro's Complete SEL Setup](https://github.com/Tam-Taro/SEL-Filtering-and-Sorting), not to replace it.
 
 * **Stacking:** import Tamtaro's template first, then add the PT-BR SEL URL from step 4 to **Ranked Stream Expressions → Synced URLs**. After re-importing or updating the template, check that the URL is still there. AIOStreams adds up the scores of every ranked expression a stream matches.
 * **Score scale:** the English ranked expressions Tamtaro's template syncs ([Vidhin05/Releases-Regex](https://github.com/Vidhin05/Releases-Regex)) score up to about 2000 per match (negative for unwanted releases), while the PT-BR group tiers here score 10000 / 5000 / 1000. With `Stream Expression Score` in the sort, a listed PT-BR group therefore outranks any English-tier release. That is the point in a PT-BR-first profile; in an English-first profile, keep `Language` above `Stream Expression Score` or leave the PT-BR SEL out.
 * **Media info:** `PT-BR Audio Track`, `PT-BR Subtitle Track`, and the track half of `PT-BR Dual Audio`, only fire when AIOStreams has probed the file's tracks (ffprobe). Without probing, Dual Audio and Dub Only still work from the languages parsed from the file name.
+* **Media info from the Community site (self-hosted):** whoever runs the instance can turn on `COMMUNITY_MEDIA_INFO_LOOKUPS=true` (dashboard: **Look up media info on the community site**; off by default, needs `COMMUNITY_URL`, which is set by default). Files with no stored media info are then looked up there, so `PT-BR Audio Track`, `PT-BR Subtitle Track` and `🔬` can fire more often without local probing. Only files the site holds get tracks. The trade-off: your instance asks an external site about the files it lists, sending only the keys the site says it has.
 * **One base, several people:** if you keep a base config with per-person child profiles, put services, Tamtaro's template and the PT-BR SEL in the base, and each person's languages, sort order and formatter in their profile.
 
 | | English first, PT-BR fallback | PT-BR first |
@@ -222,7 +277,7 @@ dvProfile(streams, 5)
 
 It needs AIOStreams 2.39.0 or later. Only probed releases have a known profile, so unprobed ones are not excluded.
 
-### 6. mpv Configuration (AIOStreams Desktop)
+### 7. mpv Configuration (AIOStreams Desktop)
 
 1. Copy the files from `mpvconf/alienware/` (including `mpv.conf`, `input.conf`, `scripts/`, and `shaders/`) or `mpvconf/lenovo/` (including `mpv.conf`, `input.conf`, and `shaders/`) into your **AIOStreams Desktop** `mpv` folder (**Settings → Player → mpv → mpv configuration** opens it), replacing the default `mpv.conf` the app creates there.
 2. Under **Settings → Player → Video**, keep the built-in **Super resolution** and **Anime upscaling** disabled so they do not conflict with the custom GLSL shader chain.

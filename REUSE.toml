@@ -19,11 +19,14 @@ path = [
   ".github/**",
   ".vscode/**",
   ".well-known/**",
+  "Badges/**",
   "CSS Skins/*",
+  "CSS Skins/src/**",
   "Formatter/**",
   "QuickFilters/**",
   "Regex/**",
   "SEL/**",
+  "Templates/**",
   "mpvconf/**",
   "tools/**",
 ]
@@ -39,9 +42,9 @@ precedence = "override"
 SPDX-FileCopyrightText = "2026 Daniel Sterzeck Dian"
 SPDX-License-Identifier = "MIT"
 
-# Netflix skin: own CSS plus the embedded Inter font (Latin subset).
+# Netflix skin and its theme source: own CSS plus the embedded Inter font (Latin subset).
 [[annotations]]
-path = "CSS Skins/netflix.css"
+path = ["CSS Skins/netflix.css", "CSS Skins/src/themes/netflix.css"]
 precedence = "override"
 SPDX-FileCopyrightText = [
   "2026 Daniel Sterzeck Dian",

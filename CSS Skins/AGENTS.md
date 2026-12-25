@@ -6,6 +6,15 @@ These rules apply to all files in this directory.
 
 - When a selector or theme variable is not already used by a skin, check <https://aiostreams.org/reference/web-app-css/> (AIOStreams web app themes, custom CSS syntax and SELection UI structure).
 
+## Sources and build (all skins)
+
+- The top-level `CSS Skins/<name>.css` files are **built**, committed outputs: do not edit them. Edit `CSS Skins/src/`, run `python .github/scripts/build_skins.py`, and commit sources and outputs together. `validate.py css` fails when they differ.
+- `src/base/NN-*.css` holds the rules every skin shares, concatenated in file name order (each file's final newline is not part of the output).
+- `src/themes/<name>.css` fills the base: `/* @token name: value */` replaces `{{name}}` (`prefix` of the skin's variables, `accent-name`, `page`, `surface`), and the lines between `/* @slot name */` and `/* @end */` replace that marker line of the base. A slot a theme leaves out is empty.
+- Move a rule to the base only when every skin agrees on it (after token replacement); otherwise it stays in each theme's slot. Fix a shared rule once, in the base.
+- A new skin is one theme file: copy the closest theme, rename its `prefix`, and change its tokens and slots.
+- The Netflix theme ends with the ~48 KB Base64 font (slot `font`): search it with `rg -M 200` and read it by line range.
+
 ## CSS Skin Compatibility Matrix (all skins)
 
 Every skin must record its recommended app palette and catalog card shape here and in the README "CSS Skin Compatibility Guide" — do not leave users guessing.
@@ -14,9 +23,13 @@ Every skin must record its recommended app palette and catalog card shape here a
 | :---- | :---- | :---- | :---- |
 | Netflix (`netflix.css`) | Crimson preset; the skin sets its own `#E50914` on `#141414`, surfaces `#181818`/`#232323` | Landscape on desktop (wide, 16:9); Poster on mobile (2:3) | Top tabs, Top bar: Bar |
 | Apple TV (`apple-tv.css`) | Custom, no preset: Accent `#1f1f1f`, Background `#050a0d` | Poster primary (2:3, generous radius); Landscape secondary (wide, 3:2) | Top tabs, Top bar: Bar |
-| Future skins (Prime Video, HBO/Max, …) | Record the exact preset or custom Accent/Background hex values used for validation | Record the primary shape from the service references (poster vs. landscape) plus any secondary shape | Top tabs, Top bar: Bar unless the service differs |
+| Prime Video (`prime-video.css`) | Custom, no preset: Accent `#1a98ff`, Background `#00050d` | Landscape primary (16:9); Poster on mobile (2:3) | Top tabs, Top bar: Bar |
+| Disney+ (`disney-plus.css`) | Custom, no preset: Accent `#0063e5`, Background `#0c111b` | Landscape primary (16:9); Poster secondary (2:3) | Top tabs, Top bar: Bar |
+| HBO Max (`hbo-max.css`) | Custom, no preset: Accent `#ffffff`, Background `#000000` | Poster primary (2:3); Landscape secondary (16:9) | Top tabs, Top bar: Bar |
+| Globoplay (`globoplay.css`) | Custom, no preset: Accent `#fb4a1f`, Background `#0d0d0d` | Poster primary (2:3); Landscape secondary (16:9) | Top tabs, Top bar: Bar |
+| Paramount+ (`paramount-plus.css`) | Custom, no preset: Accent `#0064ff`, Background `#000000` | Landscape primary (16:9); Poster secondary (2:3) | Top tabs, Top bar: Bar |
 
-When adding a skin: drop `<name>.css` at the top level of `CSS Skins/` — validation and changelog generation pick it up automatically (`<name>_changelog.md` is created on its first change on `main`; do not create it by hand). Then add its row to this matrix and to the README guide, state the palette/shape in the CSS header comment, and validate live with that exact combination (see the live-validation steps below). Also add it to the README file table and install section, `.github/PULL_REQUEST_TEMPLATE.md`, and the skin dropdowns in `.github/ISSUE_TEMPLATE/bug_report.yml` and `feature_request.yml`. Do not commit screenshots of the real services: they are not covered by REUSE.toml and fail `validate.py reuse`. Non-skin CSS must not live at the top level of `CSS Skins/` (use a subfolder), or it will be treated as a skin.
+When adding a skin: write `CSS Skins/src/themes/<name>.css` and build it, which creates `CSS Skins/<name>.css` — validation and changelog generation pick it up automatically (`<name>_changelog.md` is created on its first change on `main`; do not create it by hand). Then add its row to this matrix and to the README guide, state the palette/shape in the CSS header comment, and validate live with that exact combination (see the live-validation steps below). Also add it to the README file table and install section, `.github/PULL_REQUEST_TEMPLATE.md`, and the skin dropdowns in `.github/ISSUE_TEMPLATE/bug_report.yml` and `feature_request.yml`. Do not commit screenshots of the real services: they are not covered by REUSE.toml and fail `validate.py reuse`. Non-skin CSS must not live at the top level of `CSS Skins/` (use a subfolder), or it will be treated as a skin.
 
 ## Accessibility (all skins)
 
@@ -25,6 +38,7 @@ When adding a skin: drop `<name>.css` at the top level of `CSS Skins/` — valid
 ## TV apps and the version list (all skins)
 
 - TV apps set `html[data-tv]` (LG, Samsung, Android TV). Each skin keeps a short TV block just before its accessibility block: no `backdrop-filter` on the skin's own translucent surfaces (list every new blur there), solid fills instead, and a thicker focus outline. Put TV-only motion tweaks inside `@media (prefers-reduced-motion: no-preference)` so the reduced-motion block still wins.
+- TV apps default to the side rail (`[data-ui="tv-rail"]`, `html[data-nav="tv-rail"]`), so every skin styles it in section 04, open and closed (the closed docked rail draws icons as spans in an `aria-hidden` column), docked and floating (`data-shape="floating"`). Do not change its widths or `pointer-events`.
 - Section 09 styles `version-badge` for any linked badge pack (one height and radius, images fill the frame) and dims `versions-quick-filter[data-empty]`. Style badges there, never by shipping a badge pack.
 
 ## Netflix CSS Skin (`CSS Skins/netflix.css`)

@@ -39,6 +39,8 @@ const CASES = {
     "Serie.S02E03.DUAL.mkv",
     "Filme.DUAL.1080p.mkv",
     "The.French.Dispatch.2021.1080p.BluRay.DUAL.mkv",
+    // A Brazilian tag wins over a European one in the same name.
+    "Movie.2024.1080p.DUAL.PT-BR.PT-PT-GRP",
   ],
   [DUB]: [
     "Frozen.2013.1080p.BluRay.Dublado.mkv",
@@ -46,6 +48,7 @@ const CASES = {
     "Show.S01E01.720p.PT-BR.Dubbed.WEB.mkv",
     "Show.S01E01.Audio.Portuguese.1080p.mkv",
     "Movie.2020.Multi-Subs.Dublado.1080p.mkv",
+    "Movie.2024.1080p.Dublado.PT-BR.PT-PT-GRP",
   ],
   none: [
     "Dune.Part.Two.2024.2160p.UHD.BluRay.REMUX.TrueHD.Atmos.7.1-FraMeSToR.mkv",
@@ -71,6 +74,11 @@ const CASES = {
     "Movie.2024.1080p.WEB-DL.Hin-Eng.DUAL.mkv",
     "Movie.2024.1080p.WEB-DL.DUAL.ITA.ENG.mkv",
     "Movie.2024.1080p.DUAL.PT-BR.Subs.mkv",
+    // European Portuguese only.
+    "Movie.2024.1080p.WEB-DL.DUAL.PT-PT-GRP",
+    "Movie.2024.1080p.WEB-DL.Dublado.PT-PT-GRP",
+    "Movie.2024.1080p.MULTI.PT-PT.Dublado",
+    "Movie 2024 1080p Portuguese Portugal Dubbed DUAL",
   ],
 };
 
