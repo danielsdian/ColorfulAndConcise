@@ -16,6 +16,11 @@ Describe the changes introduced in this Pull Request and link any related issue 
 - [ ] `Regex/preferred-ptbr.json`
 - [ ] `CSS Skins/netflix.css`
 - [ ] `CSS Skins/apple-tv.css`
+- [ ] `CSS Skins/prime-video.css`
+- [ ] `CSS Skins/disney-plus.css`
+- [ ] `CSS Skins/hbo-max.css`
+- [ ] `CSS Skins/globoplay.css`
+- [ ] `CSS Skins/paramount-plus.css`
 - [ ] `mpvconf/`
 - [ ] Other
 

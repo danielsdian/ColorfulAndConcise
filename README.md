@@ -25,6 +25,11 @@ From decluttering stream metadata, styling web player interfaces, and ranking Br
 | `Regex/preferred-ptbr.json` | PT-BR **preferred regex list** for dual-audio and dubbed releases, for setups that rank by regex instead of Stream Expressions ([Changelog](Regex/preferred-ptbr_changelog.md)). |
 | `CSS Skins/netflix.css` | Netflix-inspired dark **Crimson** CSS skin for AIOStreams / SELection ([Changelog](CSS%20Skins/netflix_changelog.md)). |
 | `CSS Skins/apple-tv.css` | Apple TV-inspired charcoal CSS skin for AIOStreams / SELection ([Changelog](CSS%20Skins/apple-tv_changelog.md)). |
+| `CSS Skins/prime-video.css` | Prime Video-inspired CSS skin for AIOStreams / SELection (first version). |
+| `CSS Skins/disney-plus.css` | Disney+-inspired CSS skin for AIOStreams / SELection (first version). |
+| `CSS Skins/hbo-max.css` | HBO Max-inspired CSS skin for AIOStreams / SELection (first version). |
+| `CSS Skins/globoplay.css` | Globoplay-inspired CSS skin for AIOStreams / SELection (first version). |
+| `CSS Skins/paramount-plus.css` | Paramount+-inspired CSS skin for AIOStreams / SELection (first version). |
 | `mpvconf/alienware/` | Dedicated GPU (`RTX 4070 8GB`) `mpv` / `libmpv` configuration with GLSL shaders, conditional display profiles, and Lua frame-drop supervisor. |
 | `mpvconf/lenovo/` | Lightweight `mpv` / `libmpv` profile for laptops with integrated graphics (CfL + SGSR shaders, 4K and high-FPS bypass). |
 | `LICENSE` | MIT License for the repository's original content. |
@@ -72,6 +77,16 @@ Custom dark theme (`CSS Skins/apple-tv.css`) designed for **AIOStreams / SELecti
 * **Rounded Catalog Cards:** Uses generous image corners with poster-shaped rows as the primary layout (wide landscape rows also styled), inspired by the Apple TV catalog.
 * **Player Styling:** Keeps the OSD minimal with white playback accents and rounded actions.
 * **Accessible Navigation:** Same visible focus ring and reduced-motion support as the Netflix skin.
+
+### Prime Video, Disney+, HBO Max, Globoplay and Paramount+ CSS Skins
+
+First versions, built on the same shared base as the two skins above, with the same TV and accessibility blocks, system fonts and no official logos or artwork:
+
+* **Prime Video** (`CSS Skins/prime-video.css`): dark navy, blue accent, white rounded buttons.
+* **Disney+** (`CSS Skins/disney-plus.css`): deep blue, centred hero, light card border on hover.
+* **HBO Max** (`CSS Skins/hbo-max.css`): black and white, uppercase tabs, square-cornered buttons.
+* **Globoplay** (`CSS Skins/globoplay.css`): near-black, red-orange gradient play button.
+* **Paramount+** (`CSS Skins/paramount-plus.css`): black and navy, blue pill tabs and buttons.
 
 ### 4. PT-BR Release Group Rankings
 
@@ -132,7 +147,11 @@ Each skin is tuned for a specific AIOStreams app palette and catalog card shape.
 | :---- | :---- | :---- | :---- |
 | **Netflix** (`CSS Skins/netflix.css`) | **Crimson** preset; the skin sets its own `#E50914` on `#141414` background, `#181818`/`#232323` surfaces | **Landscape** on desktop (wide 16:9 cards); **Poster** on mobile (2:3 cards) — both shapes are styled | Top tabs, Top bar: **Bar** |
 | **Apple TV** (`CSS Skins/apple-tv.css`) | Custom (no preset): Accent `#1f1f1f`, Background `#050a0d` | **Poster** primary (2:3 cards, generous radius); **Landscape** secondary (wide 3:2 cards) | Top tabs, Top bar: **Bar** |
-| _Future skins (Prime Video, HBO/Max, …)_ | _Record the exact preset or custom Accent/Background hex values used for validation_ | _Record the primary shape from the service references (poster vs. landscape) and any secondary shape_ | _Top tabs, Top bar: Bar (unless the service uses another pattern)_ |
+| **Prime Video** (`CSS Skins/prime-video.css`) | Custom (no preset): Accent `#1a98ff`, Background `#00050d` | **Landscape** primary (16:9); **Poster** on mobile (2:3) | Top tabs, Top bar: **Bar** |
+| **Disney+** (`CSS Skins/disney-plus.css`) | Custom (no preset): Accent `#0063e5`, Background `#0c111b` | **Landscape** primary (16:9); **Poster** secondary (2:3) | Top tabs, Top bar: **Bar** |
+| **HBO Max** (`CSS Skins/hbo-max.css`) | Custom (no preset): Accent `#ffffff`, Background `#000000` | **Poster** primary (2:3); **Landscape** secondary (16:9) | Top tabs, Top bar: **Bar** |
+| **Globoplay** (`CSS Skins/globoplay.css`) | Custom (no preset): Accent `#fb4a1f`, Background `#0d0d0d` | **Poster** primary (2:3); **Landscape** secondary (16:9) | Top tabs, Top bar: **Bar** |
+| **Paramount+** (`CSS Skins/paramount-plus.css`) | Custom (no preset): Accent `#0064ff`, Background `#000000` | **Landscape** primary (16:9); **Poster** secondary (2:3) | Top tabs, Top bar: **Bar** |
 
 **How to choose:**
 
@@ -197,6 +216,18 @@ When a new skin is added, extend this table with its palette, catalog shape, and
 2. If a skin ever hides the page, add `?safe` to the app's address to turn custom CSS off for that visit.
 3. For the closest match, open **Settings → Interface → Navigation**, set **On wide screens** to **Top tabs**, then set **Top bar** to **Bar**. In **Settings → Theme**, leave the presets unselected and set **Accent** to `#1f1f1f` and **Background** to `#050a0d`; use **Poster** catalogs (see the [CSS Skin Compatibility Guide](#-css-skin-compatibility-guide)).
 4. When an update is available, click **Update** on the theme page.
+
+#### Prime Video, Disney+, HBO Max, Globoplay and Paramount+ skins
+
+Add the stylesheet by address as above, using one of these, then set the palette and catalog shape from the [CSS Skin Compatibility Guide](#-css-skin-compatibility-guide):
+
+```text
+https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/CSS%20Skins/prime-video.css
+https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/CSS%20Skins/disney-plus.css
+https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/CSS%20Skins/hbo-max.css
+https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/CSS%20Skins/globoplay.css
+https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/CSS%20Skins/paramount-plus.css
+```
 
 ### 4. PT-BR Ranked Stream Expressions
 
