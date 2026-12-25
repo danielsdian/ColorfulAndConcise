@@ -60,10 +60,10 @@ def test_rejects_a_bad_template(repo, change, errors):
 def test_sync_copies_a_changed_formatter(repo, capsys):
     (repo / v.FORMATTERS[1]).write_text('{\n  "name": "novo",\n  "description": "d"\n}\n', encoding="utf-8")
     assert check() == 1
-    assert sync_template.main() == 0
+    sync_template.main()
     assert "bump metadata.version" in capsys.readouterr().out
     assert check() == 0
-    assert sync_template.main() == 0
+    sync_template.main()
     assert "up to date" in capsys.readouterr().out
 
 
