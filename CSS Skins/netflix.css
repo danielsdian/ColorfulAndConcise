@@ -257,6 +257,37 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
   border-radius: 4px !important;
 }
 
+/* TV side rail (the TV apps' default navigation), docked or floating. Closed,
+   the docked rail draws plain icons in an aria-hidden column; open, it shows
+   the buttons. */
+[data-ui="tv-rail"] [data-ui="nav-item"] {
+  color: rgb(255 255 255 / 0.68) !important;
+  font-weight: 500 !important;
+}
+
+[data-ui="tv-rail"] [data-ui="nav-item"][aria-current],
+[data-ui="tv-rail"] > [aria-hidden="true"] > span[class*="bg-white"] {
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  background-color: rgb(255 255 255 / 0.1) !important;
+  background-image: linear-gradient(var(--nflx-red), var(--nflx-red)) !important;
+  background-size: 0.2rem 1.5rem !important;
+  background-position: left 0.3rem center !important;
+  background-repeat: no-repeat !important;
+}
+
+[data-ui="tv-rail"] [data-ui="nav-item"]:focus-visible {
+  color: #ffffff !important;
+  background-color: rgb(255 255 255 / 0.24) !important;
+}
+
+[data-ui="tv-rail"][data-shape="floating"] > [data-surface] {
+  background: rgb(24 24 24 / 0.96) !important;
+  border: 1px solid rgb(255 255 255 / 0.08) !important;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.6) !important;
+  backdrop-filter: none !important;
+}
+
 /* Phone bottom bar: docked, solid and edge to edge, as in the Netflix app. */
 [data-ui="mobile-nav"] {
   padding: 0 !important;

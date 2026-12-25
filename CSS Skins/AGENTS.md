@@ -25,6 +25,7 @@ When adding a skin: drop `<name>.css` at the top level of `CSS Skins/` — valid
 ## TV apps and the version list (all skins)
 
 - TV apps set `html[data-tv]` (LG, Samsung, Android TV). Each skin keeps a short TV block just before its accessibility block: no `backdrop-filter` on the skin's own translucent surfaces (list every new blur there), solid fills instead, and a thicker focus outline. Put TV-only motion tweaks inside `@media (prefers-reduced-motion: no-preference)` so the reduced-motion block still wins.
+- TV apps default to the side rail (`[data-ui="tv-rail"]`, `html[data-nav="tv-rail"]`), so every skin styles it in section 04, open and closed (the closed docked rail draws icons as spans in an `aria-hidden` column), docked and floating (`data-shape="floating"`). Do not change its widths or `pointer-events`.
 - Section 09 styles `version-badge` for any linked badge pack (one height and radius, images fill the frame) and dims `versions-quick-filter[data-empty]`. Style badges there, never by shipping a badge pack.
 
 ## Netflix CSS Skin (`CSS Skins/netflix.css`)
