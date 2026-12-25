@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import json
 import pathlib
-import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 TEMPLATE = "Templates/colorful-concise-ptbr.json"
@@ -23,19 +22,18 @@ def embedded(template: dict) -> dict:
     return template["config"]["formatter"]["__value"]["definitions"]["custom"]
 
 
-def main() -> int:
+def main() -> None:
     path = ROOT / TEMPLATE
     template = json.loads(path.read_text(encoding="utf-8"))
     formatter = json.loads((ROOT / FORMATTER).read_text(encoding="utf-8"))
     if embedded(template) == formatter:
         print(f"{TEMPLATE} is up to date")
-        return 0
+        return
     embedded(template).clear()
     embedded(template).update(formatter)
     path.write_bytes((json.dumps(template, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
     print(f"wrote {TEMPLATE}; bump metadata.version before committing")
-    return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()
