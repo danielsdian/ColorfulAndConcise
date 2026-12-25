@@ -21,6 +21,7 @@ on:
       - 'Badges/*.json'
       # Every top-level .css in CSS Skins/ is an active skin (no per-skin list).
       - 'CSS Skins/*.css'
+      - 'CSS Skins/src/**'
 
 # The pull request is created with CHANGELOG_APP_TOKEN, so GITHUB_TOKEN only reads.
 permissions:

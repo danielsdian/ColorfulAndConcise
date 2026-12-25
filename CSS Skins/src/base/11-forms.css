@@ -1,0 +1,64 @@
+
+/* @slot 11-comment */
+[data-ui="search-input"] {
+  background-color: #161616 !important;
+  border: 1px solid rgba(128, 128, 128, 0.7) !important;
+  border-radius: 9999px !important;
+  color: #ffffff !important;
+}
+
+[data-ui="search-input"]:focus-within {
+  border-color: #ffffff !important;
+}
+/* @slot 11-ui-input */
+
+[data-sonner-toast] {
+  background-color: {{surface}} !important;
+  border: 1px solid rgb(255 255 255 / 0.1) !important;
+  border-radius: 10px !important;
+  color: #ffffff !important;
+}
+/* @slot 11-wide-card-image */
+
+/* TV apps (LG, Samsung, Android TV): blur is costly on TV chips, so the
+   skin's translucent surfaces turn solid, and focus reads from the sofa. */
+/* @slot 11-hero-action */
+
+html[data-tv] [data-ui="hero-action"][data-name="info"],
+html[data-tv] [data-ui="skip-segment"] {
+  background-color: var(--{{prefix}}-surface) !important;
+}
+
+html[data-tv] :is(a, button, [role="button"], [role="tab"], [role="option"], [tabindex]:not([tabindex="-1"])):focus-visible:not(:is([data-ui="poster-card"], [data-ui="wide-card"]) *) {
+  outline-width: 3px !important;
+  outline-offset: 3px !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-tv] :is([data-ui="poster-card-image"], [data-ui="wide-card-image"], [data-ui="version"]) {
+    transition-duration: 120ms !important;
+  }
+}
+
+/* Accessibility: a visible keyboard focus ring on every control (cards keep
+   their own focus ring) and less motion when the system asks for it. */
+:is(a, button, summary, [role="button"], [role="tab"], [role="menuitem"], [role="option"], [role="slider"], [tabindex]:not([tabindex="-1"])):focus-visible:not(:is([data-ui="poster-card"], [data-ui="wide-card"]) *) {
+  outline: 2px solid #ffffff !important;
+  outline-offset: 2px !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  :is([data-ui="poster-card"], [data-ui="wide-card"]):is(:hover, :focus-visible) :is([data-ui="poster-card-image"], [data-ui="wide-card-image"]),
+  :is([data-ui="player-button"], [data-ui="player-middle-button"]):is(:hover, :focus-visible),
+  [data-ui="seek-bar"]:is(:hover, :focus-visible) [data-ui="seek-bar-thumb"] {
+    transform: none !important;
+  }
+}
