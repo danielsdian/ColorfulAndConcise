@@ -53,6 +53,11 @@ import urllib.parse
 import urllib.request
 from typing import Callable
 
+SCRIPTS_DIR = pathlib.Path(__file__).resolve().parent
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
+import build_skins  # noqa: E402
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SCRIPTS = pathlib.Path(__file__).resolve().parent
 IN_CI = os.environ.get("GITHUB_ACTIONS") == "true"
@@ -619,7 +624,7 @@ def _regex_parts(text: str) -> tuple[str, str]:
 def _collect_regexes() -> list[dict]:
     """Every regex this repository asks AIOStreams to run (unreadable files fail in `json`)."""
     found = []
-    for folder in ("Regex", "QuickFilters"):
+    for folder in ("Regex", "QuickFilters", "Badges"):
         for path in sorted((ROOT / folder).glob("*.json")):
             try:
                 data = load_json_strict(read_text(path))
@@ -627,6 +632,8 @@ def _collect_regexes() -> list[dict]:
                 continue
             if isinstance(data, list):
                 entries = [(item.get("name"), item.get("pattern")) for item in data if isinstance(item, dict)]
+            elif "badges" in data:
+                entries = [(item.get("label"), item.get("match")) for item in data["badges"] if isinstance(item, dict)]
             else:
                 # A quick filter query is a regex only when written as /.../.
                 entries = [
@@ -787,8 +794,55 @@ QUICK_FILTER_FIELDS = {
 }
 
 
+BADGE_KEYS = {"label", "match", "image", "color", "background", "border", "group", "fields"}
+BADGE_COLOR = re.compile(r"#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|transparent|rgba?\([\d\s.,%/]+\)", re.IGNORECASE)
+
+
+def check_badges(r: Reporter) -> None:
+    """Badges/*.json: keys, colours, fields, regexes old TVs compile, SEL names that exist."""
+    packs = sorted((ROOT / "Badges").glob("*.json"))
+    if not packs:
+        return
+    try:
+        sel = load_json_strict(read_text(ROOT / "SEL/trash-guides-ptbr.json"))
+        sel_names = {name for item in sel for name in comment_names(item.get("expression", ""))}
+    except Exception:  # noqa: BLE001
+        sel_names = set()
+    before = r.errors
+    for path in packs:
+        try:
+            badges = load_json_strict(read_text(path))["badges"]
+        except Exception as exc:  # noqa: BLE001
+            r.error(f"cannot load badge pack: {exc!r}", path)
+            continue
+        for idx, badge in enumerate(badges):
+            if not badge.get("label") or not badge.get("match"):
+                r.error(f"badge {idx} needs a label and a match", path)
+                continue
+            label, pattern = badge["label"], badge["match"]
+            if unknown := sorted(set(badge) - BADGE_KEYS):
+                r.error(f"{label}: unknown keys {unknown}", path)
+            if unknown := sorted(set(badge.get("fields", [])) - QUICK_FILTER_FIELDS):
+                r.error(f"{label}: unknown fields {unknown}", path)
+            for key in ("color", "background", "border"):
+                if key in badge and not BADGE_COLOR.fullmatch(badge[key]):
+                    r.error(f"{label}: {key} is not a colour the app reads: {badge[key]}", path)
+            if re.search(r"\(\?<[=!]|\(\?>|[*+?}]\+", pattern):
+                r.error(f"{label}: older TVs cannot compile lookbehind, atomic groups or possessive quantifiers", path)
+            try:
+                re.compile(pattern)
+            except re.error as exc:
+                r.error(f"{label}: invalid regex {pattern}: {exc}", path)
+            anchored = re.fullmatch(r"\^(.+)\$", pattern)
+            if badge.get("fields") == ["rseMatched"] and anchored and sel_names and anchored.group(1) not in sel_names:
+                r.error(f"{label}: no SEL expression is named {anchored.group(1)!r}", path)
+    if r.errors == before:
+        r.ok(f"{len(packs)} badge pack(s)")
+
+
 def check_quickfilters(r: Reporter, args) -> None:
-    """QuickFilters/*.json: pack shape, known fields, valid regexes, SEL names that exist."""
+    """QuickFilters/*.json and Badges/*.json: pack shape, known fields, valid regexes, SEL names that exist."""
+    check_badges(r)
     packs = sorted((ROOT / "QuickFilters").glob("*.json"))
     if not packs:
         return
@@ -865,9 +919,29 @@ def _css_tree_node_path() -> str | None:
 LEGACY_SCRIPT_CSS = re.compile(r"behavior|expression\s*\(|-moz-binding|javascript:", re.IGNORECASE)
 
 
+def check_skin_sources(r: Reporter, skins: list[pathlib.Path]) -> None:
+    """Skins match what build_skins.py makes of CSS Skins/src (skipped without that folder)."""
+    try:
+        outputs = build_skins.build_all(ROOT)
+    except build_skins.SkinError as exc:
+        r.error(f"skin sources: {exc}")
+        return
+    if not outputs:
+        return
+    stale = build_skins.stale(outputs)
+    for path in stale:
+        r.error("differs from its sources: edit CSS Skins/src and run python .github/scripts/build_skins.py", path)
+    for path in skins:
+        if path not in outputs:
+            r.error("has no theme in CSS Skins/src/themes", path)
+    if not stale:
+        r.ok(f"{len(outputs)} skin(s) match CSS Skins/src")
+
+
 def check_css(r: Reporter, args) -> None:
-    """CSS skins: css-tree syntax, no Netflix Sans, no script-running CSS, Netflix size and @font-face."""
+    """CSS skins: built from their sources, css-tree syntax, no Netflix Sans, no script-running CSS, Netflix size and @font-face."""
     skins = sorted((ROOT / "CSS Skins").glob("*.css"))
+    check_skin_sources(r, skins)
 
     node = shutil.which("node")
     node_path = _css_tree_node_path() if node else None

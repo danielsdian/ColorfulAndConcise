@@ -1,0 +1,65 @@
+/* ==========================================================================
+   07. Home Media Rows & Cards
+   ========================================================================== */
+[data-ui="home-rows"] {
+  padding-inline: 3.5vw !important;
+  padding-top: 1.15rem !important;
+}
+/* @slot 07-media-row-title */
+
+@media (max-width: 1279px) and (min-width: 768px) {
+  [data-ui="home-rows"] [data-ui="media-row"][data-shape="wide"] [data-ui="media-row-item"] {
+    flex-basis: 22vw !important;
+    max-width: 22vw !important;
+  }
+}
+/* @slot 07-top-tabs */
+
+[data-ui="poster-card-text"] {
+  display: none;
+}
+/* @slot 07-wide-card-text */
+
+[data-ui="wide-card-title"] {
+  font-size: 0.875rem !important;
+  font-weight: 500 !important;
+  color: #e5e5e5 !important;
+  line-height: 1.25;
+}
+
+[data-ui="wide-card-subtitle"],
+[data-ui="wide-card-meta"] {
+  font-size: 0.75rem !important;
+  font-weight: 400 !important;
+  color: rgb(255 255 255 / 0.55) !important;
+  line-height: 1.25;
+}
+
+:is([data-ui="poster-card"], [data-ui="wide-card"]):is(:hover, :focus-visible) :is([data-ui="poster-card-image"], [data-ui="wide-card-image"]) {
+  transform: scale(1.04);
+  box-shadow: 0 12px 28px rgb(0 0 0 / 0.75);
+}
+/* @slot 07-focus-ring */
+
+[data-ui="progress-bar"],
+[data-ui="mini-player-progress"] {
+  background-color: rgb(255 255 255 / 0.28) !important;
+  height: 3px !important;
+}
+
+[data-ui="progress-bar-fill"],
+[data-ui="mini-player-progress-fill"] {
+  background-color: var(--{{prefix}}-{{accent-name}}) !important;
+}
+/* @slot 07-home-rows */
+
+[data-ui="unwatched-count"] {
+  background-color: var(--{{prefix}}-{{accent-name}}) !important;
+  color: #ffffff !important;
+  font-size: 0.7rem !important;
+  font-weight: 500 !important;
+  padding: 0.1rem 0.45rem !important;
+  border-radius: 9999px !important;
+}
+
+
