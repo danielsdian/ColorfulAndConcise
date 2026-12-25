@@ -6,9 +6,13 @@ This file defines architecture rules, conventions, and guardrails for AI coding 
 
 - **Active Modules:**
   - `Formatter/Sterzeck_formatter.json` & `Formatter/Sterzeck_formatter_ptbr.json` (AIOStreams custom stream formatters)
+  - `Formatter/Sterzeck_formatter_mono.json` (emoji-free English variant, outside EN/PT-BR parity)
+  - `Templates/colorful-concise-ptbr.json` (PT-BR AIOStreams template; embeds the PT-BR formatter)
+  - `Badges/colorful-concise-*.json` (AIOStreams web app badge packs; see [`Badges/AGENTS.md`](Badges/AGENTS.md))
   - `SEL/trash-guides-ptbr.json` (PT-BR release group Ranked Stream Expressions)
   - `Regex/preferred-ptbr.json` (AIOStreams preferred regex list for PT-BR dual audio and dubs)
   - `QuickFilters/quick-filters-ptbr.json` (AIOStreams web app quick filter pack; its tier filters match the SEL expression names)
+  - `QuickFilters/quick-filters-en.json` (English quick filter pack, without SEL tiers)
   - `CSS Skins/netflix.css` (Dark Crimson theme for AIOStreams / SELection)
   - `CSS Skins/apple-tv.css` (charcoal and white theme inspired by Apple TV)
   - `CSS Skins/src/` (shared base and one theme per skin; `.github/scripts/build_skins.py` writes the top-level skins, so edit the sources, not the outputs)
@@ -16,7 +20,7 @@ This file defines architecture rules, conventions, and guardrails for AI coding 
   - `mpvconf/alienware/` & `mpvconf/lenovo/` (`mpv` / `libmpv` profiles, GLSL shaders, and Lua scripts)
 - **Planned Expansion:** new CSS skins emulating other streaming services — **Prime Video, HBO (Max)**, and similar — each faithful to its real UI. Follow the same rules as the existing skins (see [`CSS Skins/AGENTS.md`](CSS%20Skins/AGENTS.md)).
 - **Retired Components (DO NOT RE-ADD):**
-  - Legacy third-party app integrations and `Sterzeck_badge.json` have been permanently removed from this repository. Never mention them in code, documentation, issue templates, or commit messages.
+  - Legacy third-party app integrations and `Sterzeck_badge.json` have been permanently removed from this repository. Never mention them in code, documentation, issue templates, or commit messages. The packs in `Badges/` are new ones for the AIOStreams web app only, not a return of them.
 
 ## 2. Upstream Documentation (AIOStreams & mpv)
 
@@ -35,6 +39,7 @@ Claude Code, Codex and Cursor read these `AGENTS.md` files natively (Codex loads
 
 | Area | Domain rules | Instruction file |
 | :---- | :---- | :---- |
+| `Badges/` | [`Badges/AGENTS.md`](Badges/AGENTS.md) | — |
 | `Formatter/` | [`Formatter/AGENTS.md`](Formatter/AGENTS.md) | `.github/instructions/formatters.instructions.md` |
 | `SEL/` | [`SEL/AGENTS.md`](SEL/AGENTS.md) | `.github/instructions/sel.instructions.md` |
 | `Regex/` | [`Regex/AGENTS.md`](Regex/AGENTS.md) | `.github/instructions/regex.instructions.md` |

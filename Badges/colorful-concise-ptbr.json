@@ -1,0 +1,54 @@
+{
+  "badges": [
+    {
+      "label": "🇧🇷 Dual Áudio",
+      "match": "^PT-BR Dual Audio$",
+      "fields": [
+        "rseMatched"
+      ],
+      "color": "#ffffff",
+      "background": "#1b5e20",
+      "border": "#1b5e20",
+      "group": "ptbr-audio"
+    },
+    {
+      "label": "🇧🇷 Dublado",
+      "match": "^PT-BR Dub Only$",
+      "fields": [
+        "rseMatched"
+      ],
+      "color": "#000000",
+      "background": "#aed581",
+      "border": "#aed581",
+      "group": "ptbr-audio"
+    },
+    {
+      "label": "🔬 Faixa PT-BR",
+      "match": "^PT-BR Audio Track$",
+      "fields": [
+        "rseMatched"
+      ],
+      "color": "#ffffff",
+      "border": "#66bb6a"
+    },
+    {
+      "label": "💬 Legenda PT",
+      "match": "^PT-BR Subtitle Track$",
+      "fields": [
+        "rseMatched"
+      ],
+      "color": "#ffffff",
+      "border": "#ffee58"
+    },
+    {
+      "label": "Globoplay",
+      "match": "^Globoplay Original$",
+      "fields": [
+        "rseMatched"
+      ],
+      "color": "#ffffff",
+      "background": "#e53935",
+      "border": "#e53935"
+    }
+  ]
+}
