@@ -1,3 +1,7 @@
+## 1.3.1
+
+- Split PT-BR Tier 1 to fit AIOStreams' default expression limit (#144).
+
 ## 1.3.0
 
 - Add PT-BR subtitle track tier and "Legenda PT" quick filter (#91).

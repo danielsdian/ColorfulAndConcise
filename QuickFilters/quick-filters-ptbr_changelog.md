@@ -1,3 +1,7 @@
+## 1.4.1
+
+- Split PT-BR Tier 1 to fit AIOStreams' default expression limit (#144).
+
 ## 1.4.0
 
 - Add an emoji-free English formatter (#132).
