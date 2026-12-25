@@ -1,0 +1,90 @@
+/* ==========================================================================
+   09. Version / Stream Selection Dialog
+   ========================================================================== */
+[data-ui="dialog"][data-name="versions"] {
+  max-width: 68rem;
+  background-color: var(--{{prefix}}-surface);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 14px;
+}
+
+[data-ui="versions-quick-filter"] {
+  border-radius: 9999px;
+  background-color: rgb(255 255 255 / 0.08);
+  color: rgb(255 255 255 / 0.78);
+  font-weight: 400;
+}
+
+[data-ui="versions-quick-filter"]:hover,
+[data-ui="versions-quick-filter"]:focus-visible {
+  background-color: rgb(255 255 255 / 0.16);
+  color: #ffffff;
+}
+
+[data-ui="versions-quick-filter"][aria-selected="true"] {
+  background-color: #ffffff;
+  color: #000000;
+  font-weight: 600;
+}
+/* @slot 09-version */
+
+[data-ui="version"]:hover,
+[data-ui="version"]:focus-visible {
+  background-color: #282828;
+  border-color: rgb(255 255 255 / 0.22);
+}
+
+[data-ui="version"][data-cached] {
+  border-color: rgb(255 255 255 / 0.18);
+}
+
+[data-ui="version"][data-playing] {
+  border-color: var(--{{prefix}}-{{accent-name}});
+  box-shadow: 0 0 0 1px var(--{{prefix}}-{{accent-name}});
+}
+/* @slot 09-version-playing */
+
+/* Version text: the formatter's name and lines, evenly spaced. */
+[data-ui="version-name"] {
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+[data-ui="version-description"] {
+  color: rgb(255 255 255 / 0.72);
+  line-height: 1.55;
+}
+
+/* Badges from any linked pack: one height and corner radius for text and
+   image badges, the image filling its frame. */
+[data-ui="version-badges"] {
+  align-items: center;
+  gap: 0.3rem;
+}
+
+[data-ui="version-badge"] {
+  box-sizing: border-box !important;
+  height: 1.375rem !important;
+  border-radius: 5px !important;
+}
+
+[data-ui="version-badge"]:has(> img) {
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
+[data-ui="version-badge"] > img,
+img[data-ui="version-badge"] {
+  display: block;
+  width: auto !important;
+  height: 100% !important;
+  max-height: none !important;
+}
+
+/* A quick filter that finds nothing steps back (it stays focusable). */
+[data-ui="versions-quick-filter"][data-empty]:not([aria-selected="true"]) {
+  opacity: 0.45;
+}
+
+/* A message in place of a version, such as no results. */
+/* @slot 09-version-notice */

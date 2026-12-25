@@ -1,0 +1,41 @@
+/* ==========================================================================
+   05. Pills, Menus & Shared Popovers
+   ========================================================================== */
+[data-ui="pill-tab"],
+[data-ui="genre-pill"],
+[data-ui="season-pill"] {
+  border-radius: 9999px;
+  color: rgb(255 255 255 / 0.7);
+  font-weight: 400;
+}
+
+:is([data-ui="pill-tab"], [data-ui="genre-pill"], [data-ui="season-pill"]):hover,
+:is([data-ui="pill-tab"], [data-ui="genre-pill"], [data-ui="season-pill"]):focus-visible {
+  background-color: rgb(255 255 255 / 0.12);
+  color: #ffffff;
+}
+
+:is([data-ui="pill-tab"], [data-ui="genre-pill"], [data-ui="season-pill"])[data-selected] {
+  background-color: rgb(255 255 255 / 0.22);
+  color: #ffffff;
+  font-weight: 500;
+}
+/* @slot 05-title-picker */
+
+/* The menu a title picker or a chip opens. */
+[data-ui="grow-menu-surface"] {
+  border-color: rgb(255 255 255 / 0.1) !important;
+  background: {{surface}} !important;
+}
+
+[data-ui="menu-option"] {
+  color: rgb(255 255 255 / 0.7);
+}
+
+[data-ui="menu-option"]:hover,
+[data-ui="menu-option"]:focus-visible {
+  color: #ffffff;
+}
+/* @slot 05-menu-option */
+
+
