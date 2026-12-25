@@ -861,6 +861,11 @@ html [data-ui="seek-bar"] [data-ui="seek-bar-progress"] {
 
   [data-ui="player-middle"] > [data-ui="player-middle-button"]:is([data-name="back"], [data-name="play"], [data-name="forward"]) {
     display: flex !important;
+    width: 5.5rem !important;
+    height: 5.5rem !important;
+    padding: 0 !important;
+    align-items: center !important;
+    justify-content: center !important;
     background: transparent !important;
     pointer-events: auto;
   }
