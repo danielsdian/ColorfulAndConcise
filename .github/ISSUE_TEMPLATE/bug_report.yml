@@ -13,6 +13,7 @@ body:
         - AIOStreams Formatter - PT-BR (Formatter/Sterzeck_formatter_ptbr.json)
         - TRaSH Guides PT-BR Rankings (SEL/trash-guides-ptbr.json)
         - PT-BR Quick Filters (QuickFilters/quick-filters-ptbr.json)
+        - English Quick Filters (QuickFilters/quick-filters-en.json)
         - PT-BR Preferred Regex List (Regex/preferred-ptbr.json)
         - CSS Skin - Netflix (CSS Skins/netflix.css)
         - CSS Skin - Apple TV (CSS Skins/apple-tv.css)
