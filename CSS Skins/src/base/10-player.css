@@ -1,0 +1,326 @@
+
+html.playing [data-ui="top-tabs"] {
+  display: none !important;
+}
+
+/* Smooth Top & Bottom Gradient Vignette */
+[data-ui="player-controls"] {
+  background: linear-gradient(
+    180deg,
+    rgb(0 0 0 / 0.78) 0%,
+    rgb(0 0 0 / 0.25) 14%,
+    transparent 28%,
+    transparent 68%,
+    rgb(0 0 0 / 0.5) 84%,
+    rgb(0 0 0 / 0.92) 100%
+  ) !important;
+  transition: opacity 220ms var(--{{prefix}}-ease);
+}
+
+/* Top Bar: Clean Back Button on Top Left */
+[data-ui="player-top-bar"] {
+  padding: 1.75rem 2.75rem !important;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+/* @slot 10-player-clock */
+
+[data-ui="player-title"] [data-name="detail"] {
+  color: rgb(255 255 255 / 0.82);
+  font-size: 1.05rem;
+  font-weight: 400;
+  text-shadow: 0 2px 8px rgb(0 0 0 / 0.85);
+}
+
+/* Bottom Bar */
+[data-ui="player-bottom-bar"] {
+  padding: 0 2.75rem 2rem !important;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+[data-ui="player-time"] {
+  color: #e5e5e5;
+  font-size: 0.875rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 4px rgb(0 0 0 / 0.9);
+}
+
+/* Crisp, Unboxed White OSD Icons (Scoped Only to Player Control Buttons) */
+[data-ui="player-button"],
+[data-ui="player-middle-button"] {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  color: #ffffff;
+  padding: 0.45rem;
+  transition: transform 160ms var(--{{prefix}}-ease), opacity 160ms var(--{{prefix}}-ease);
+}
+
+[data-ui="player-button"]:hover,
+[data-ui="player-button"]:focus-visible,
+[data-ui="player-middle-button"]:hover,
+[data-ui="player-middle-button"]:focus-visible {
+  background: transparent;
+  color: #ffffff;
+  transform: scale(1.16);
+  opacity: 1;
+}
+
+[data-ui="player-button"] svg {
+  width: 1.85rem;
+  height: 1.85rem;
+  color: #ffffff;
+  filter: drop-shadow(0 2px 6px rgb(0 0 0 / 0.85));
+}
+
+[data-ui="player-button"]:is([data-name="play"], [data-name="exit"]) svg {
+  width: 2.15rem;
+  height: 2.15rem;
+}
+/* @slot 10-player-button */
+[data-ui="seek-bar"] {
+  cursor: pointer;
+  margin-bottom: 0.5rem;
+}
+
+[data-ui="seek-bar-track"] {
+  height: 4px;
+  background: rgb(255 255 255 / 0.3);
+  border-radius: 9999px;
+  transition: height 150ms var(--{{prefix}}-ease);
+}
+
+[data-ui="seek-bar"]:hover [data-ui="seek-bar-track"],
+[data-ui="seek-bar"]:focus-visible [data-ui="seek-bar-track"] {
+  height: 7px;
+}
+
+[data-ui="seek-bar-buffered"] {
+  background: rgb(255 255 255 / 0.5);
+  border-radius: 9999px;
+}
+
+[data-ui="seek-bar-progress"] {
+  background: var(--{{prefix}}-{{accent-name}}) !important;
+  border-radius: 9999px;
+}
+/* @slot 10-seek-bar-thumb */
+
+[data-ui="seek-bar"]:hover [data-ui="seek-bar-thumb"],
+[data-ui="seek-bar"]:focus-visible [data-ui="seek-bar-thumb"] {
+  background: var(--{{prefix}}-{{accent-name}}-hover) !important;
+  box-shadow: 0 0 14px var(--{{prefix}}-{{accent-name}});
+  transform: scale(1.25);
+}
+
+[data-ui="seek-bar-segment"] {
+  background: rgb(255 255 255 / 0.85);
+  border-radius: 2px;
+}
+
+[data-ui="seek-bar-tooltip"] {
+  background-color: rgba(20, 20, 20, 0.92);
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 6px;
+  color: #ffffff;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-ui="seek-bar-thumbnail"] {
+  border: 2px solid #ffffff;
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.85);
+}
+
+/* Volume Slider */
+[data-ui="volume-track"] {
+  height: 4px;
+  background: rgb(255 255 255 / 0.3);
+  border-radius: 9999px;
+}
+
+[data-ui="volume-level"] {
+  background: var(--{{prefix}}-{{accent-name}}) !important;
+  border-radius: 9999px;
+}
+/* @slot 10-volume-thumb */
+[data-ui="skip-segment"] {
+  background-color: rgba(20, 20, 20, 0.85);
+  border: 1px solid rgb(255 255 255 / 0.7);
+  border-radius: 4px;
+  padding: 0.65rem 1.4rem;
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  backdrop-filter: blur(8px);
+  transition: background-color 160ms var(--{{prefix}}-ease), color 160ms var(--{{prefix}}-ease), border-color 160ms var(--{{prefix}}-ease);
+}
+
+[data-ui="skip-segment"]:hover,
+[data-ui="skip-segment"]:focus-visible {
+  background-color: #ffffff;
+  border-color: #ffffff;
+  color: #000000;
+}
+
+/* Player Audio / Subtitles / Episodes Menus & Modals */
+[data-ui="player-menu"],
+[data-page="player"] [data-ui="dialog"] {
+  background-color: rgba(24, 24, 24, 0.96);
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 8px;
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.85);
+}
+
+[data-ui="player-menu-item"] {
+  border-radius: 6px;
+  color: rgb(255 255 255 / 0.82);
+  transition: background-color 140ms var(--{{prefix}}-ease), color 140ms var(--{{prefix}}-ease);
+}
+
+[data-ui="player-menu-item"]:hover,
+[data-ui="player-menu-item"]:focus-visible {
+  background-color: rgb(255 255 255 / 0.1);
+  color: #ffffff;
+}
+
+[data-ui="player-menu-item"][data-selected] {
+  color: var(--{{prefix}}-{{accent-name}});
+  font-weight: 600;
+}
+
+/* Pause Screen, Next Episode Card & Still Watching Prompt */
+[data-ui="pause-screen"] {
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.88) 0%, rgb(0 0 0 / 0.5) 55%, rgb(0 0 0 / 0.25) 100%);
+}
+
+[data-ui="pause-title"] {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+[data-ui="pause-episode"],
+[data-ui="pause-episode-title"] {
+  color: #e5e5e5;
+  font-weight: 600;
+}
+
+[data-ui="pause-overview"] {
+  color: rgb(255 255 255 / 0.78);
+  max-width: 38rem;
+  line-height: 1.5;
+}
+
+[data-ui="next-episode-card"],
+[data-ui="still-watching"] {
+  background-color: rgba(24, 24, 24, 0.95);
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 8px;
+  box-shadow: 0 18px 44px rgb(0 0 0 / 0.9);
+}
+
+[data-ui="next-episode-action"][data-name="play"],
+[data-ui="still-watching-action"][data-name="continue"] {
+  background-color: #ffffff;
+  color: #000000;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+[data-ui="next-episode-action"][data-name="play"]:hover,
+[data-ui="next-episode-action"][data-name="play"]:focus-visible,
+[data-ui="still-watching-action"][data-name="continue"]:hover,
+[data-ui="still-watching-action"][data-name="continue"]:focus-visible {
+  background-color: rgba(255, 255, 255, 0.78);
+}
+
+[data-ui="next-episode-action"][data-name="hide"],
+[data-ui="still-watching-action"][data-name="back"] {
+  background-color: rgba(109, 109, 110, 0.55);
+  color: #ffffff;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+/* Loading Cover Bar */
+[data-ui="player-cover"] {
+  background-color: #000000;
+}
+
+[data-ui="player-cover-bar"] {
+  background-color: var(--{{prefix}}-{{accent-name}});
+}
+/* @slot 10-comment */
+video::cue {
+  font-family: var(--{{prefix}}-font) !important;
+  font-weight: 700 !important;
+  color: #ffffff !important;
+  background: transparent !important;
+  letter-spacing: 0.01em;
+  text-shadow:
+    0 2px 4px rgb(0 0 0 / 0.95),
+    0 0 3px rgb(0 0 0 / 0.95),
+    1px 1px 2px #000000,
+    -1px -1px 2px #000000,
+    1px -1px 2px #000000,
+    -1px 1px 2px #000000 !important;
+}
+
+/* Player episode and chapter lists: the same surface as the other dialogs. */
+[data-ui="dialog"]:is([data-name="episodes"], [data-name="chapters"]) {
+  background-color: var(--{{prefix}}-surface);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 14px;
+}
+
+:is([data-ui="player-episode"], [data-ui="player-chapter"]) {
+  border: 2px solid transparent;
+  border-radius: 8px;
+  transition: border-color 160ms var(--{{prefix}}-ease);
+}
+
+:is([data-ui="player-episode"], [data-ui="player-chapter"]):is(:hover, :focus-visible) {
+  border-color: rgb(255 255 255 / 0.7);
+}
+
+:is([data-ui="player-episode"], [data-ui="player-chapter"])[data-current] {
+  border-color: var(--{{prefix}}-{{accent-name}});
+}
+
+/* When a video fails: a centred card, not bare text over black. */
+[data-ui="player-error"] {
+  max-width: 34rem;
+  margin-inline: auto;
+  padding: 1.5rem 1.75rem;
+  background-color: var(--{{prefix}}-surface);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 14px;
+  color: #ffffff;
+  text-align: center;
+}
+
+/* Mini player card: rounded and lifted off the page (CSS cannot move the
+   video the desktop and Android apps draw, so only its look changes). */
+[data-ui="mini-player"][data-mode="card"] {
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.55);
+}
+
+[data-ui="mini-player-strip"] {
+  background-color: var(--{{prefix}}-surface);
+}
+
+[data-ui="mini-player-progress-fill"] {
+  background-color: var(--{{prefix}}-{{accent-name}});
+}

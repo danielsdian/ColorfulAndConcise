@@ -373,6 +373,34 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
   }
 }
 
+/* TV side rail (the TV apps' default navigation), docked or floating. Closed,
+   the docked rail draws plain icons in an aria-hidden column; open, it shows
+   the buttons. Focus is a white capsule with dark text, as on Apple TV. */
+[data-ui="tv-rail"] [data-ui="nav-item"] {
+  color: rgb(255 255 255 / 0.68) !important;
+  font-weight: 500 !important;
+}
+
+[data-ui="tv-rail"] [data-ui="nav-item"][aria-current],
+[data-ui="tv-rail"] > [aria-hidden="true"] > span[class*="bg-white"] {
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  background-color: rgb(255 255 255 / 0.18) !important;
+}
+
+[data-ui="tv-rail"] [data-ui="nav-item"]:focus-visible {
+  color: #111111 !important;
+  background-color: var(--apple-white) !important;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.5) !important;
+}
+
+[data-ui="tv-rail"][data-shape="floating"] > [data-surface] {
+  background: rgb(41 41 41 / 0.96) !important;
+  border: 1px solid rgb(255 255 255 / 0.1) !important;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.6) !important;
+  backdrop-filter: none !important;
+}
+
 /* Phone bottom bar: a floating dark capsule with the open page lit, as in
    Apple's tab bars. */
 [data-ui="mobile-nav"] > div {

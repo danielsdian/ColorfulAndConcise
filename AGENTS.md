@@ -6,16 +6,21 @@ This file defines architecture rules, conventions, and guardrails for AI coding 
 
 - **Active Modules:**
   - `Formatter/Sterzeck_formatter.json` & `Formatter/Sterzeck_formatter_ptbr.json` (AIOStreams custom stream formatters)
+  - `Formatter/Sterzeck_formatter_mono.json` (emoji-free English variant, outside EN/PT-BR parity)
+  - `Templates/colorful-concise-ptbr.json` (PT-BR AIOStreams template; embeds the PT-BR formatter)
+  - `Badges/colorful-concise-*.json` (AIOStreams web app badge packs; see [`Badges/AGENTS.md`](Badges/AGENTS.md))
   - `SEL/trash-guides-ptbr.json` (PT-BR release group Ranked Stream Expressions)
   - `Regex/preferred-ptbr.json` (AIOStreams preferred regex list for PT-BR dual audio and dubs)
   - `QuickFilters/quick-filters-ptbr.json` (AIOStreams web app quick filter pack; its tier filters match the SEL expression names)
+  - `QuickFilters/quick-filters-en.json` (English quick filter pack, without SEL tiers)
   - `CSS Skins/netflix.css` (Dark Crimson theme for AIOStreams / SELection)
   - `CSS Skins/apple-tv.css` (charcoal and white theme inspired by Apple TV)
+  - `CSS Skins/src/` (shared base and one theme per skin; `.github/scripts/build_skins.py` writes the top-level skins, so edit the sources, not the outputs)
   - **Rule:** every top-level `.css` file in `CSS Skins/` is an active skin. `.github/scripts/validate.py` (used by CI and local runs) and `update-changelogs.yml` discover skins by this rule — there is no per-skin list to update in scripts or workflows.
   - `mpvconf/alienware/` & `mpvconf/lenovo/` (`mpv` / `libmpv` profiles, GLSL shaders, and Lua scripts)
 - **Planned Expansion:** new CSS skins emulating other streaming services — **Prime Video, HBO (Max)**, and similar — each faithful to its real UI. Follow the same rules as the existing skins (see [`CSS Skins/AGENTS.md`](CSS%20Skins/AGENTS.md)).
 - **Retired Components (DO NOT RE-ADD):**
-  - Legacy third-party app integrations and `Sterzeck_badge.json` have been permanently removed from this repository. Never mention them in code, documentation, issue templates, or commit messages.
+  - Legacy third-party app integrations and `Sterzeck_badge.json` have been permanently removed from this repository. Never mention them in code, documentation, issue templates, or commit messages. The packs in `Badges/` are new ones for the AIOStreams web app only, not a return of them.
 
 ## 2. Upstream Documentation (AIOStreams & mpv)
 
@@ -34,6 +39,7 @@ Claude Code, Codex and Cursor read these `AGENTS.md` files natively (Codex loads
 
 | Area | Domain rules | Instruction file |
 | :---- | :---- | :---- |
+| `Badges/` | [`Badges/AGENTS.md`](Badges/AGENTS.md) | — |
 | `Formatter/` | [`Formatter/AGENTS.md`](Formatter/AGENTS.md) | `.github/instructions/formatters.instructions.md` |
 | `SEL/` | [`SEL/AGENTS.md`](SEL/AGENTS.md) | `.github/instructions/sel.instructions.md` |
 | `Regex/` | [`Regex/AGENTS.md`](Regex/AGENTS.md) | `.github/instructions/regex.instructions.md` |
@@ -50,7 +56,7 @@ Validate locally before committing with `python .github/scripts/validate.py --qu
 
 ## 5. Tools for AI Agents
 
-- **Large files (keep them out of context):** `CSS Skins/netflix.css` ends in a ~48 KB Base64 line (section 12). Search it with `rg -M 200` (or pipe `grep` through `cut -c1-200`) and read it by line range, stopping before section 12. The ArtCNN and FSRCNNX shaders in `mpvconf/alienware/shaders/` are third-party weights: `.rgignore` hides them from `rg` searches and `.claude/settings.json` blocks reading them.
+- **Large files (keep them out of context):** `CSS Skins/netflix.css` and its source `CSS Skins/src/themes/netflix.css` end in a ~48 KB Base64 line (section 12). Search it with `rg -M 200` (or pipe `grep` through `cut -c1-200`) and read it by line range, stopping before section 12. The ArtCNN and FSRCNNX shaders in `mpvconf/alienware/shaders/` are third-party weights: `.rgignore` hides them from `rg` searches and `.claude/settings.json` blocks reading them.
 - **Command-line tools:** `git`, Python 3 with PyYAML, pytest and reuse (`pip install -r .github/scripts/requirements.txt`, or the VS Code task **Install validation tools**), Node.js/npm (CSS syntax and `npx -y markdownlint-cli2 "**/*.md"`), and Lua 5.4 (`luac`). Nothing else needs installing.
 - **Commands an agent may run freely:** `python .github/scripts/validate.py [--quiet] [checks]`, `python .github/scripts/update_changelogs.py --dry-run` (never without `--dry-run`: the workflow owns changelogs) and `npx -y markdownlint-cli2 "**/*.md"`.
 - **Per-tool configuration:** `.claude/settings.json` (permissions and the `/review-security` command in `.claude/commands/`; personal overrides in the gitignored `.claude/settings.local.json`), `.mcp.json` (Playwright on Edge for live CSS skin checks; no other MCP server is needed), `.gemini/settings.json`, and, for VS Code terminal auto-approval, the user-settings snippet in `.github/instructions/vscode.instructions.md`.
