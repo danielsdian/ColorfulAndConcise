@@ -10,7 +10,7 @@ Describe the changes introduced in this Pull Request and link any related issue 
 
 ## Affected Component
 
-- [ ] `Formatter/Sterzeck_formatter.json` / `Formatter/Sterzeck_formatter_ptbr.json`
+- [ ] `Formatter/Sterzeck_formatter.json` / `Formatter/Sterzeck_formatter_ptbr.json` / `Formatter/Sterzeck_formatter_mono.json`
 - [ ] `SEL/trash-guides-ptbr.json`
 - [ ] `QuickFilters/quick-filters-ptbr.json` / `QuickFilters/quick-filters-en.json`
 - [ ] `Regex/preferred-ptbr.json`
