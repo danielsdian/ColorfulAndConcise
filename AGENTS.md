@@ -11,6 +11,7 @@ This file defines architecture rules, conventions, and guardrails for AI coding 
   - `QuickFilters/quick-filters-ptbr.json` (AIOStreams web app quick filter pack; its tier filters match the SEL expression names)
   - `CSS Skins/netflix.css` (Dark Crimson theme for AIOStreams / SELection)
   - `CSS Skins/apple-tv.css` (charcoal and white theme inspired by Apple TV)
+  - `CSS Skins/src/` (shared base and one theme per skin; `.github/scripts/build_skins.py` writes the top-level skins, so edit the sources, not the outputs)
   - **Rule:** every top-level `.css` file in `CSS Skins/` is an active skin. `.github/scripts/validate.py` (used by CI and local runs) and `update-changelogs.yml` discover skins by this rule — there is no per-skin list to update in scripts or workflows.
   - `mpvconf/alienware/` & `mpvconf/lenovo/` (`mpv` / `libmpv` profiles, GLSL shaders, and Lua scripts)
 - **Planned Expansion:** new CSS skins emulating other streaming services — **Prime Video, HBO (Max)**, and similar — each faithful to its real UI. Follow the same rules as the existing skins (see [`CSS Skins/AGENTS.md`](CSS%20Skins/AGENTS.md)).
@@ -50,7 +51,7 @@ Validate locally before committing with `python .github/scripts/validate.py --qu
 
 ## 5. Tools for AI Agents
 
-- **Large files (keep them out of context):** `CSS Skins/netflix.css` ends in a ~48 KB Base64 line (section 12). Search it with `rg -M 200` (or pipe `grep` through `cut -c1-200`) and read it by line range, stopping before section 12. The ArtCNN and FSRCNNX shaders in `mpvconf/alienware/shaders/` are third-party weights: `.rgignore` hides them from `rg` searches and `.claude/settings.json` blocks reading them.
+- **Large files (keep them out of context):** `CSS Skins/netflix.css` and its source `CSS Skins/src/themes/netflix.css` end in a ~48 KB Base64 line (section 12). Search it with `rg -M 200` (or pipe `grep` through `cut -c1-200`) and read it by line range, stopping before section 12. The ArtCNN and FSRCNNX shaders in `mpvconf/alienware/shaders/` are third-party weights: `.rgignore` hides them from `rg` searches and `.claude/settings.json` blocks reading them.
 - **Command-line tools:** `git`, Python 3 with PyYAML, pytest and reuse (`pip install -r .github/scripts/requirements.txt`, or the VS Code task **Install validation tools**), Node.js/npm (CSS syntax and `npx -y markdownlint-cli2 "**/*.md"`), and Lua 5.4 (`luac`). Nothing else needs installing.
 - **Commands an agent may run freely:** `python .github/scripts/validate.py [--quiet] [checks]`, `python .github/scripts/update_changelogs.py --dry-run` (never without `--dry-run`: the workflow owns changelogs) and `npx -y markdownlint-cli2 "**/*.md"`.
 - **Per-tool configuration:** `.claude/settings.json` (permissions and the `/review-security` command in `.claude/commands/`; personal overrides in the gitignored `.claude/settings.local.json`), `.mcp.json` (Playwright on Edge for live CSS skin checks; no other MCP server is needed), `.gemini/settings.json`, and, for VS Code terminal auto-approval, the user-settings snippet in `.github/instructions/vscode.instructions.md`.

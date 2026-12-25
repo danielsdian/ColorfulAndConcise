@@ -53,6 +53,11 @@ import urllib.parse
 import urllib.request
 from typing import Callable
 
+SCRIPTS_DIR = pathlib.Path(__file__).resolve().parent
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
+import build_skins  # noqa: E402
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SCRIPTS = pathlib.Path(__file__).resolve().parent
 IN_CI = os.environ.get("GITHUB_ACTIONS") == "true"
@@ -796,9 +801,29 @@ def _css_tree_node_path() -> str | None:
 LEGACY_SCRIPT_CSS = re.compile(r"behavior|expression\s*\(|-moz-binding|javascript:", re.IGNORECASE)
 
 
+def check_skin_sources(r: Reporter, skins: list[pathlib.Path]) -> None:
+    """Skins match what build_skins.py makes of CSS Skins/src (skipped without that folder)."""
+    try:
+        outputs = build_skins.build_all(ROOT)
+    except build_skins.SkinError as exc:
+        r.error(f"skin sources: {exc}")
+        return
+    if not outputs:
+        return
+    stale = build_skins.stale(outputs)
+    for path in stale:
+        r.error("differs from its sources: edit CSS Skins/src and run python .github/scripts/build_skins.py", path)
+    for path in skins:
+        if path not in outputs:
+            r.error("has no theme in CSS Skins/src/themes", path)
+    if not stale:
+        r.ok(f"{len(outputs)} skin(s) match CSS Skins/src")
+
+
 def check_css(r: Reporter, args) -> None:
-    """CSS skins: css-tree syntax, no Netflix Sans, no script-running CSS, Netflix size and @font-face."""
+    """CSS skins: built from their sources, css-tree syntax, no Netflix Sans, no script-running CSS, Netflix size and @font-face."""
     skins = sorted((ROOT / "CSS Skins").glob("*.css"))
+    check_skin_sources(r, skins)
 
     node = shutil.which("node")
     node_path = _css_tree_node_path() if node else None
