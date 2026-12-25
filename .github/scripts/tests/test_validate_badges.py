@@ -53,3 +53,11 @@ def test_rejects_a_file_that_is_not_a_pack(repo):
 def test_badge_patterns_are_checked_for_redos(repo):
     check(repo, [GOOD])
     assert {"file": "Badges/p.json", "name": "A", "pattern": GOOD["match"], "flags": ""} in v._collect_regexes()
+
+
+def test_a_pattern_for_a_split_tier_must_name_every_part():
+    names = {"PT-BR Tier 1", "PT-BR Tier 1 B", "PT-BR Tier 1 Fansubs"}
+    assert v.names_an_expression("PT-BR Tier 1", names)
+    assert v.names_an_expression("PT-BR Tier 1( B| Fansubs)?", names)
+    assert not v.names_an_expression("PT-BR Tier 1( B| Anime)?", names)
+    assert not v.names_an_expression("PT-BR Tier 9", names)
