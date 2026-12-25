@@ -6,7 +6,7 @@ Thank you for your interest in contributing to **Colorful & Concise**! Contribut
 
 Before making changes, please keep edits aligned with the project's existing layout:
 
-- **Formatters (`Formatter/`):** `Sterzeck_formatter.json` and `Sterzeck_formatter_ptbr.json`
+- **Formatters (`Formatter/`):** `Sterzeck_formatter.json`, `Sterzeck_formatter_ptbr.json` and the emoji-free `Sterzeck_formatter_mono.json`
 - **TRaSH Guides PT-BR (`SEL/`):** `trash-guides-ptbr.json`
 - **Quick Filters (`QuickFilters/`):** `quick-filters-ptbr.json`, a web app quick filter pack built on the SEL tiers
 - **Regex (`Regex/`):** `preferred-ptbr.json`, a preferred regex list for PT-BR dual audio and dubs
