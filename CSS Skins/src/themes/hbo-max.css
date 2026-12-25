@@ -714,6 +714,32 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-page="item"] [data-ui="item
 /* Player controls remain visible for every playback feature. */
 
 /* Seek / Progress Bar (Neutral White Track + Thumb + Preview Tooltip) */
+
+/* White timeline, as in the service's own player. */
+html [data-ui="seek-bar"] [data-ui="seek-bar-progress"],
+html [data-ui="seek-bar"] [data-ui="seek-bar-thumb"] {
+  background: #ffffff !important;
+}
+
+/* Back, play and forward sit in the middle. Below 1440px the app's own row
+   keeps them on the left, so they never cover the other buttons. */
+@media (min-width: 1440px) {
+  [data-ui="player-bottom-bar"] [data-ui="player-button"]:is([data-name="back"], [data-name="play"], [data-name="forward"]) {
+    position: absolute !important;
+  }
+
+  [data-ui="player-bottom-bar"] [data-ui="player-button"][data-name="back"] {
+    left: calc(50% - 5.5rem) !important;
+  }
+
+  [data-ui="player-bottom-bar"] [data-ui="player-button"][data-name="play"] {
+    left: calc(50% - 1.5rem) !important;
+  }
+
+  [data-ui="player-bottom-bar"] [data-ui="player-button"][data-name="forward"] {
+    left: calc(50% + 2.5rem) !important;
+  }
+}
 /* @end */
 
 /* @slot 10-seek-bar-thumb */
