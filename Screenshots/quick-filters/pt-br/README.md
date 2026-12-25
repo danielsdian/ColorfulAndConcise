@@ -2,7 +2,7 @@
 
 Screenshots of [`QuickFilters/quick-filters-ptbr.json`](../../../QuickFilters/quick-filters-ptbr.json) on AIOStreams 2.39.2 (nightly, `ba81255`), captured on 2026-12-25 from a clean test profile with invented titles and sample versions. "Before" shows the version list without the pack.
 
-> These captures ran with `MAX_SEL_LENGTH=10000`: at the default of 3000, AIOStreams rejects the Tier 1 expression of the PT-BR ranking.
+> These captures ran with `MAX_SEL_LENGTH=10000`: the PT-BR ranking of that date had one expression over the default of 3000, which #144 splits.
 
 | File | Legenda | Caption |
 | :---- | :---- | :---- |
