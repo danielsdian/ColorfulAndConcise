@@ -1,0 +1,206 @@
+{
+  "badges": [
+    {
+      "label": "4K",
+      "match": "2160p",
+      "fields": [
+        "resolution"
+      ],
+      "color": "#000000",
+      "background": "#f5c518",
+      "border": "#f5c518",
+      "group": "resolution"
+    },
+    {
+      "label": "1440p",
+      "match": "1440p",
+      "fields": [
+        "resolution"
+      ],
+      "color": "#000000",
+      "background": "#e8d38a",
+      "border": "#e8d38a",
+      "group": "resolution"
+    },
+    {
+      "label": "1080p",
+      "match": "1080p",
+      "fields": [
+        "resolution"
+      ],
+      "color": "#ffffff",
+      "background": "#1565c0",
+      "border": "#1565c0",
+      "group": "resolution"
+    },
+    {
+      "label": "720p",
+      "match": "720p",
+      "fields": [
+        "resolution"
+      ],
+      "color": "#ffffff",
+      "background": "#546e7a",
+      "border": "#546e7a",
+      "group": "resolution"
+    },
+    {
+      "label": "SD",
+      "match": "(576|480|360|240|144)p",
+      "fields": [
+        "resolution"
+      ],
+      "color": "#b0bec5",
+      "border": "#546e7a",
+      "group": "resolution"
+    },
+    {
+      "label": "DV",
+      "match": "^dv$",
+      "fields": [
+        "visualTags"
+      ],
+      "color": "#ffffff",
+      "background": "#6a1b9a",
+      "border": "#6a1b9a"
+    },
+    {
+      "label": "HDR10+",
+      "match": "^hdr10\\+$",
+      "fields": [
+        "visualTags"
+      ],
+      "color": "#000000",
+      "background": "#ffb300",
+      "border": "#ffb300",
+      "group": "hdr"
+    },
+    {
+      "label": "HDR10",
+      "match": "^hdr10$",
+      "fields": [
+        "visualTags"
+      ],
+      "color": "#000000",
+      "background": "#ffd54f",
+      "border": "#ffd54f",
+      "group": "hdr"
+    },
+    {
+      "label": "HDR",
+      "match": "^hdr$",
+      "fields": [
+        "visualTags"
+      ],
+      "color": "#000000",
+      "background": "#ffe082",
+      "border": "#ffe082",
+      "group": "hdr"
+    },
+    {
+      "label": "HLG",
+      "match": "^hlg$",
+      "fields": [
+        "visualTags"
+      ],
+      "color": "#000000",
+      "background": "#ffe082",
+      "border": "#ffe082",
+      "group": "hdr"
+    },
+    {
+      "label": "TrueHD Atmos",
+      "match": "^(?=.*atmos)(?=.*truehd)",
+      "fields": [
+        "audioTags"
+      ],
+      "color": "#000000",
+      "background": "#e0e0e0",
+      "border": "#e0e0e0",
+      "group": "audio"
+    },
+    {
+      "label": "DTS:X",
+      "match": "dts:x",
+      "fields": [
+        "audioTags"
+      ],
+      "color": "#000000",
+      "background": "#ff8a65",
+      "border": "#ff8a65",
+      "group": "audio"
+    },
+    {
+      "label": "DTS-HD MA",
+      "match": "dts-hd ma",
+      "fields": [
+        "audioTags"
+      ],
+      "color": "#ffffff",
+      "background": "#bf360c",
+      "border": "#bf360c",
+      "group": "audio"
+    },
+    {
+      "label": "TrueHD",
+      "match": "truehd",
+      "fields": [
+        "audioTags"
+      ],
+      "color": "#000000",
+      "background": "#b0bec5",
+      "border": "#b0bec5",
+      "group": "audio"
+    },
+    {
+      "label": "Atmos",
+      "match": "atmos",
+      "fields": [
+        "audioTags"
+      ],
+      "color": "#ffffff",
+      "border": "#e0e0e0",
+      "group": "audio"
+    },
+    {
+      "label": "Remux",
+      "match": "remux",
+      "fields": [
+        "quality"
+      ],
+      "color": "#ffffff",
+      "background": "#00695c",
+      "border": "#00695c"
+    },
+    {
+      "label": "AV1",
+      "match": "^av1$",
+      "fields": [
+        "encode"
+      ],
+      "color": "#ffffff",
+      "border": "#78909c",
+      "group": "encode"
+    },
+    {
+      "label": "HEVC",
+      "match": "^hevc$",
+      "fields": [
+        "encode"
+      ],
+      "color": "#ffffff",
+      "border": "#78909c",
+      "group": "encode"
+    },
+    {
+      "label": "AVC",
+      "match": "^avc$",
+      "fields": [
+        "encode"
+      ],
+      "color": "#ffffff",
+      "border": "#78909c",
+      "group": "encode"
+    }
+  ]
+}
