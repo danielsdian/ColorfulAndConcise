@@ -12,6 +12,10 @@ file's final newline). A theme,
 - the lines between `/* @slot name */` and `/* @end */` replace the line
   `/* @slot name */` of the base. A base slot the theme leaves out is empty.
 
+A line `/* @include name */` in a slot (or in the base) is replaced by
+`CSS Skins/src/shared/name.css`, so a block that several skins have, but not
+all of them, is written once. Shared files may use tokens, not includes.
+
 The result is written to `CSS Skins/<name>.css`, which stays committed so the
 published raw addresses keep working.
 """
@@ -30,6 +34,7 @@ TOKEN_USE = re.compile(r"\{\{([\w-]+)\}\}")
 SLOT_BLOCK = re.compile(r"^/\* @slot ([\w-]+) \*/\n(.*?)\n/\* @end \*/$", re.MULTILINE | re.DOTALL)
 # In the base, the marker's line (with the newline before it) is what a slot replaces.
 SLOT_MARK = re.compile(r"(?:\A|\n)/\* @slot ([\w-]+) \*/")
+INCLUDE = re.compile(r"^/\* @include ([\w-]+) \*/$", re.MULTILINE)
 
 
 class SkinError(Exception):
@@ -50,7 +55,28 @@ def read_base(src: pathlib.Path) -> str:
     return "".join(part.read_text(encoding="utf-8").removesuffix("\n") for part in parts)
 
 
-def build(base: str, theme: str) -> str:
+def read_shared(src: pathlib.Path) -> dict[str, str]:
+    """The blocks themes can include, by file name (none without src/shared)."""
+    return {
+        part.stem: part.read_text(encoding="utf-8").removesuffix("\n")
+        for part in sorted((src / "shared").glob("*.css"))
+    }
+
+
+def expand(css: str, shared: dict[str, str]) -> str:
+    """`css` with every include line replaced by its shared block."""
+    def block(match: re.Match[str]) -> str:
+        name = match.group(1)
+        if name not in shared:
+            raise SkinError(f"there is no shared block named {name}")
+        if INCLUDE.search(shared[name]):
+            raise SkinError(f"shared block {name} has an include of its own")
+        return shared[name]
+
+    return INCLUDE.sub(block, css)
+
+
+def build(base: str, theme: str, shared: dict[str, str] | None = None) -> str:
     """The skin that `theme` makes out of `base`."""
     tokens = dict(TOKEN_DEF.findall(theme))
     slots: dict[str, str] = {}
@@ -65,7 +91,11 @@ def build(base: str, theme: str) -> str:
     unknown = sorted(set(slots) - set(marks))
     if unknown:
         raise SkinError(f"the base has no slot named {', '.join(unknown)}")
-    css = SLOT_MARK.sub(lambda m: slots.get(m.group(1), ""), base)
+    # Expand before joining: a slot's first line can end up on the line before it.
+    filled = {name: expand(content, shared or {}) for name, content in slots.items()}
+    css = SLOT_MARK.sub(lambda m: filled.get(m.group(1), ""), expand(base, shared or {}))
+    if "@include" in css:
+        raise SkinError("an @include is not on a line of its own")
     missing = sorted(set(TOKEN_USE.findall(css)) - set(tokens))
     if missing:
         raise SkinError(f"no value for token {', '.join(missing)}")
@@ -78,12 +108,19 @@ def build_all(root: pathlib.Path) -> dict[pathlib.Path, str]:
     if not themes:
         return {}
     base = read_base(src)
+    shared = read_shared(src)
     outputs = {}
+    used: set[str] = set()
     for theme in themes:
+        text = theme.read_text(encoding="utf-8")
+        used.update(INCLUDE.findall(base + "\n" + text))
         try:
-            outputs[root / "CSS Skins" / theme.name] = build(base, theme.read_text(encoding="utf-8"))
+            outputs[root / "CSS Skins" / theme.name] = build(base, text, shared)
         except SkinError as exc:
             raise SkinError(f"{theme.name}: {exc}") from exc
+    unused = sorted(set(shared) - used)
+    if unused:
+        raise SkinError(f"no skin includes the shared block {', '.join(unused)}")
     return outputs
 
 

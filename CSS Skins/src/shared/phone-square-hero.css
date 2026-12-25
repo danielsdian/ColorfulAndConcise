@@ -1,0 +1,5 @@
+@media (max-width: 767px) {
+  [data-ui="hero"] {
+    border-radius: 0 !important;
+  }
+}

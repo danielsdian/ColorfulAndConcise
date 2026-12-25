@@ -1,0 +1,31 @@
+/* Title picker and filter bar (Discover, Favourites, Activity, Live TV):
+   soft translucent capsules,. */
+[data-ui="title-picker"] {
+  color: #ffffff;
+  letter-spacing: -0.02em;
+}
+
+[data-ui="filter-chip"],
+[data-ui="bar-button"],
+[data-ui="sort-picker"] {
+  border-radius: 9999px;
+  background-color: rgb(255 255 255 / 0.1);
+  color: #ffffff;
+  font-weight: 500;
+}
+
+[data-ui="filter-chip"]:hover,
+[data-ui="filter-chip"]:focus-visible,
+[data-ui="bar-button"]:hover,
+[data-ui="bar-button"]:focus-visible,
+[data-ui="sort-picker"]:hover,
+[data-ui="sort-picker"]:focus-within {
+  background-color: rgb(255 255 255 / 0.18);
+}
+
+/* The sort and its order share one capsule. */
+[data-ui="sort-picker"] [data-ui="filter-chip"],
+[data-ui="sort-picker"] [data-ui="filter-chip"]:hover,
+[data-ui="sort-picker"] [data-ui="filter-chip"]:focus-visible {
+  background-color: transparent;
+}

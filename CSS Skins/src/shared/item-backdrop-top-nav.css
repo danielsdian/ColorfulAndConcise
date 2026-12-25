@@ -1,0 +1,14 @@
+html:is([data-nav="top"], [data-nav="tv-top"]) [data-page="item"] [data-ui="item-backdrop"] {
+  left: -2.5rem !important;
+  right: 0 !important;
+  top: 0 !important;
+  width: calc(100% + 2.5rem) !important;
+  aspect-ratio: auto !important;
+  height: 90vh !important;
+  min-height: 34rem !important;
+  max-height: 64rem !important;
+  overflow: hidden !important;
+  border-radius: inherit !important;
+  mask-image: none !important;
+  -webkit-mask-image: none !important;
+}

@@ -120,11 +120,7 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
   color: rgb(255 255 255 / 0.7) !important;
 }
 
-[data-ui="top-tabs-pages"] [data-ui="nav-item"]:not([data-name="search"]):hover,
-[data-ui="top-tabs-pages"] [data-ui="nav-item"]:not([data-name="search"]):focus-visible {
-  color: #ffffff !important;
-  background-color: rgb(255 255 255 / 0.1) !important;
-}
+/* @include nav-tab-hover */
 
 [data-ui="top-tabs-pages"] [data-ui="nav-item"][aria-current]:not([data-name="search"]) {
   background-color: rgb(255 255 255 / 0.2) !important;

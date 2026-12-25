@@ -1,0 +1,7 @@
+html[data-tv] [data-ui="top-tabs"],
+html[data-tv] [data-ui="hero-dots"],
+html[data-tv] [data-ui="hero-action"][data-name="info"],
+html[data-tv] [data-ui="skip-segment"],
+html[data-tv] [data-ui="grow-menu-surface"] {
+  backdrop-filter: none !important;
+}

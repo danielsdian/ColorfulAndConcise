@@ -1,0 +1,5 @@
+/* A tab the app leaves out for lack of room stays out (it is in the account
+   menu), so the tabs never run into the search field or the actions. */
+[data-ui="top-tabs-pages"] [data-ui="nav-item"]:not([data-shown]) {
+  display: none !important;
+}

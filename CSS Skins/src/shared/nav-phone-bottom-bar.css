@@ -1,0 +1,21 @@
+/* Phone bottom bar: a floating dark capsule with the open page lit,. */
+[data-ui="mobile-nav"] > div {
+  background: rgb(20 20 20 / 0.88) !important;
+  border-color: rgb(255 255 255 / 0.1) !important;
+  border-radius: 9999px !important;
+}
+
+[data-ui="mobile-nav-item"] {
+  border-radius: 9999px;
+  color: rgb(255 255 255 / 0.6) !important;
+}
+
+[data-ui="mobile-nav-item"]:hover,
+[data-ui="mobile-nav-item"]:focus-visible {
+  color: #ffffff !important;
+}
+
+[data-ui="mobile-nav-item"][aria-current="page"] {
+  background-color: rgb(255 255 255 / 0.16) !important;
+  color: #ffffff !important;
+}

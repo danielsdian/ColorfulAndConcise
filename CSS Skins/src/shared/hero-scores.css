@@ -1,0 +1,7 @@
+[data-ui="hero-meta"] [data-name="score"],
+[data-ui="item-meta"] [data-name="score"],
+[data-ui="hero-meta"] [data-ui="score"],
+[data-ui="item-meta"] [data-ui="score"] {
+  color: #ffffff !important;
+  font-weight: 600 !important;
+}

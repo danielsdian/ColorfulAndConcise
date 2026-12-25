@@ -1,0 +1,11 @@
+[data-ui="seek-bar-thumb"] {
+  background: var(--{{prefix}}-accent) !important;
+  border: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 9999px;
+  box-shadow: 0 0 10px rgb(255 255 255 / 0.7);
+  opacity: 1;
+  transform: scale(1);
+  transition: transform 150ms var(--{{prefix}}-ease), background 150ms var(--{{prefix}}-ease), box-shadow 150ms var(--{{prefix}}-ease);
+}

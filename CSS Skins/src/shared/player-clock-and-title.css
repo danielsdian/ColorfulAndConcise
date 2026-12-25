@@ -1,0 +1,47 @@
+/* The time of day is omitted while playback controls remain available. */
+[data-ui="player-clock"] {
+  display: none;
+}
+
+/* Left aligned title above the timeline,. */
+[data-ui="player-title"] {
+  position: fixed !important;
+  left: 2.5rem !important;
+  bottom: 9rem !important;
+  z-index: 72 !important;
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 0.6rem;
+  max-width: 72vw;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+@media (max-width: 768px) {
+  [data-ui="player-title"] {
+    left: 1rem !important;
+    bottom: 7.5rem !important;
+    max-width: 84vw;
+    gap: 0.35rem;
+  }
+
+  [data-ui="player-title"] [data-name="name"] {
+    font-size: 1.1rem;
+  }
+
+  [data-ui="player-title"] [data-name="detail"] {
+    font-size: 0.85rem;
+  }
+}
+
+[data-ui="player-title"] [data-name="name"] {
+  color: #ffffff;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-shadow: 0 2px 8px rgb(0 0 0 / 0.85);
+}

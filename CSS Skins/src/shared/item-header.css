@@ -1,0 +1,75 @@
+[data-page="item"] [data-ui="item-body"] {
+  padding-inline: 1rem !important;
+  position: relative !important;
+  z-index: 2 !important;
+  padding-bottom: 3rem !important;
+}
+
+/* The app already pads the body above the header by 38vh (26vh from 1024px),
+   so the header's own height stops near 90vh and Play stays on screen. */
+[data-page="item"] [data-ui="item-header"] {
+  position: relative !important;
+  z-index: 2 !important;
+  min-height: 52vh !important;
+  max-width: 72rem !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-end !important;
+  padding-top: 3.25rem !important;
+  padding-bottom: 1.25rem !important;
+}
+
+@media (min-width: 1024px) {
+  [data-page="item"] [data-ui="item-header"] {
+    min-height: 64vh !important;
+  }
+}
+
+[data-ui="item-header"] > :not([data-ui="item-poster"]) {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-end !important;
+}
+
+@media (max-width: 899px) {
+  html:is([data-nav="top"], [data-nav="tv-top"]) [data-page="item"] {
+    padding-top: 4.25rem !important;
+  }
+
+  [data-page="item"] [data-ui="item-body"] {
+    padding-inline: 1.25rem !important;
+  }
+
+  html:is([data-nav="top"], [data-nav="tv-top"]) [data-page="item"] [data-ui="item-backdrop"] {
+    left: 0 !important;
+    width: 100% !important;
+    height: 62vh !important;
+    min-height: 25rem !important;
+    max-height: 35rem !important;
+  }
+
+  html:has([data-page="item"]) :is([data-ui="item-trailer"], [data-ui="trailer-preview-embed"]) {
+    top: 4.25rem !important;
+    width: 100vw !important;
+    height: 17.5rem !important;
+    border-radius: 0 !important;
+  }
+
+  [data-ui="item-actions"] {
+    flex-wrap: wrap !important;
+  }
+
+  [data-page="item"] [data-ui="item-header"] > :not([data-ui="item-poster"]) {
+    align-items: flex-start !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  [data-page="item"] [data-ui="item-logo"] {
+    width: auto !important;
+    max-width: min(100%, 18rem) !important;
+    height: auto !important;
+    align-self: flex-start !important;
+  }
+}

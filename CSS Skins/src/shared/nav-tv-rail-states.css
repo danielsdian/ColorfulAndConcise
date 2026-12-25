@@ -1,0 +1,12 @@
+[data-ui="tv-rail"] [data-ui="nav-item"][aria-current],
+[data-ui="tv-rail"] > [aria-hidden="true"] > span[class*="bg-white"] {
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  background-color: rgb(255 255 255 / 0.18) !important;
+}
+
+[data-ui="tv-rail"] [data-ui="nav-item"]:focus-visible {
+  color: var(--{{prefix}}-accent-ink) !important;
+  background-color: var(--{{prefix}}-accent) !important;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.5) !important;
+}
