@@ -11,10 +11,15 @@ This file defines architecture rules, conventions, and guardrails for AI coding 
   - `QuickFilters/quick-filters-ptbr.json` (AIOStreams web app quick filter pack; its tier filters match the SEL expression names)
   - `CSS Skins/netflix.css` (Dark Crimson theme for AIOStreams / SELection)
   - `CSS Skins/apple-tv.css` (charcoal and white theme inspired by Apple TV)
+  - `CSS Skins/prime-video.css` (theme inspired by Prime Video)
+  - `CSS Skins/disney-plus.css` (theme inspired by Disney+)
+  - `CSS Skins/hbo-max.css` (theme inspired by HBO Max)
+  - `CSS Skins/globoplay.css` (theme inspired by Globoplay)
+  - `CSS Skins/paramount-plus.css` (theme inspired by Paramount+)
   - `CSS Skins/src/` (shared base and one theme per skin; `.github/scripts/build_skins.py` writes the top-level skins, so edit the sources, not the outputs)
   - **Rule:** every top-level `.css` file in `CSS Skins/` is an active skin. `.github/scripts/validate.py` (used by CI and local runs) and `update-changelogs.yml` discover skins by this rule — there is no per-skin list to update in scripts or workflows.
   - `mpvconf/alienware/` & `mpvconf/lenovo/` (`mpv` / `libmpv` profiles, GLSL shaders, and Lua scripts)
-- **Planned Expansion:** new CSS skins emulating other streaming services — **Prime Video, HBO (Max)**, and similar — each faithful to its real UI. Follow the same rules as the existing skins (see [`CSS Skins/AGENTS.md`](CSS%20Skins/AGENTS.md)).
+- **Planned Expansion:** more CSS skins emulating other streaming services, each faithful to its real UI. Follow the same rules as the existing skins (see [`CSS Skins/AGENTS.md`](CSS%20Skins/AGENTS.md)).
 - **Retired Components (DO NOT RE-ADD):**
   - Legacy third-party app integrations and `Sterzeck_badge.json` have been permanently removed from this repository. Never mention them in code, documentation, issue templates, or commit messages.
 

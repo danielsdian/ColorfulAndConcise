@@ -16,6 +16,11 @@ body:
         - PT-BR Preferred Regex List (Regex/preferred-ptbr.json)
         - CSS Skin - Netflix (CSS Skins/netflix.css)
         - CSS Skin - Apple TV (CSS Skins/apple-tv.css)
+        - CSS Skin - Prime Video (CSS Skins/prime-video.css)
+        - CSS Skin - Disney+ (CSS Skins/disney-plus.css)
+        - CSS Skin - HBO Max (CSS Skins/hbo-max.css)
+        - CSS Skin - Globoplay (CSS Skins/globoplay.css)
+        - CSS Skin - Paramount+ (CSS Skins/paramount-plus.css)
         - mpv Configuration / Shaders / Lua (mpvconf/)
         - Other / Documentation
     validations:

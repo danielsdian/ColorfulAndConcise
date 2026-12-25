@@ -15,6 +15,11 @@ body:
         - Formatter Layout or Regex (EN / PT-BR)
         - CSS Skin Improvement - Netflix (CSS Skins/netflix.css)
         - CSS Skin Improvement - Apple TV (CSS Skins/apple-tv.css)
+        - CSS Skin Improvement - Prime Video (CSS Skins/prime-video.css)
+        - CSS Skin Improvement - Disney+ (CSS Skins/disney-plus.css)
+        - CSS Skin Improvement - HBO Max (CSS Skins/hbo-max.css)
+        - CSS Skin Improvement - Globoplay (CSS Skins/globoplay.css)
+        - CSS Skin Improvement - Paramount+ (CSS Skins/paramount-plus.css)
         - mpv Configuration / Lua Script / Shader
         - Other
     validations:
