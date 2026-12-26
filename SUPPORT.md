@@ -6,4 +6,4 @@
 - **Security issues:** follow [SECURITY.md](SECURITY.md) and do not open a public issue.
 - **AIOStreams itself:** see the official documentation at <https://aiostreams.org/>.
 
-Every file tracks the `main` branch, so the raw links in the [README](README.md) always serve the latest version.
+Every file tracks the `main` branch, so the raw links in the [README](README.md) and [CSS Skins](CSS%20Skins/README.md) always serve the latest version.

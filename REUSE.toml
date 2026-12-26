@@ -20,6 +20,7 @@ path = [
   ".vscode/**",
   ".well-known/**",
   "Badges/**",
+  "docs/**",
   "CSS Skins/*",
   "CSS Skins/src/**",
   "Formatter/**",
