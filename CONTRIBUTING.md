@@ -14,6 +14,7 @@ Before making changes, please keep edits aligned with the project's existing lay
 - **mpv Configurations (`mpvconf/`):** Hardware-specific `mpv.conf`, `input.conf`, Lua scripts, and GLSL shaders
 - **Badges (`Badges/`):** the core and PT-BR badge packs for the AIOStreams web app
 - **Templates (`Templates/`):** `colorful-concise-ptbr.json`, which embeds the PT-BR formatter (update it with `python .github/scripts/sync_template.py`)
+- **Documentation (`docs/`):** features, recommended profiles, mpv and development notes, linked from the short README
 - **Screenshots (`Screenshots/`):** images and silent videos of each item; refresh them when its look changes
 
 ## How to Contribute
@@ -54,7 +55,7 @@ Every pull request is reviewed by the maintainer before merge (see [`CODEOWNERS`
 - **CI is green:** every required check in `validate.yml` passes on the latest commit.
 - **It is correct:** formatter and SEL regex were tested against varied release names; skins were checked in AIOStreams / SELection on desktop and mobile; `mpv` changes load without console errors on the stated hardware.
 - **It is safe:** no script-running CSS, no external resource loads, no new third-party code without its license and origin in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), an annotation in [`REUSE.toml`](REUSE.toml) and its license text in `LICENSES/`, and nothing that weakens the points in the [Security Assurance Case](ASSURANCE_CASE.md).
-- **It is complete:** tests follow the Testing Policy above, documentation (README, `AGENTS.md`) matches the change, the PR template checklist is filled in, and visual changes include before/after screenshots.
+- **It is complete:** tests follow the Testing Policy above, documentation (README, `docs/`, `AGENTS.md`) matches the change, the PR template checklist is filled in, and visual changes include before/after screenshots.
 - **It is focused:** one topic per pull request, with a Conventional Commits title.
 
 Reviewers comment on the pull request; the author addresses each comment or explains why not. The maintainer merges with squash merge once the points above hold.
