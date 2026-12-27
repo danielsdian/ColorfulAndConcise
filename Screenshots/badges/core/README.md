@@ -1,6 +1,6 @@
 # Core badge pack
 
-Screenshots of [`Badges/colorful-concise-core.json`](../../../Badges/colorful-concise-core.json) on AIOStreams 2.39.2 (nightly, `ba81255`), captured on 2026-12-25 from a clean test profile with invented titles and sample versions. "Before" shows the version list without badges.
+Screenshots of [`Badges/colorful-concise-core.json`](../../../Badges/colorful-concise-core.json) on AIOStreams 2.39.3 (nightly, `02fe7e4`), captured on 2026-12-27 from a clean test profile with invented titles and sample versions. "Before" shows the version list without badges.
 
 | File | Legenda | Caption |
 | :---- | :---- | :---- |

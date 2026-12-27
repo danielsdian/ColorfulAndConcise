@@ -1,6 +1,6 @@
 # Mono formatter
 
-Screenshots of [`Formatter/Sterzeck_formatter_mono.json`](../../../Formatter/Sterzeck_formatter_mono.json) on AIOStreams 2.39.2 (nightly, `ba81255`), captured on 2026-12-25 from a clean test profile with invented titles and sample versions. "Before" shows the default AIOStreams Drive formatter.
+Screenshots of [`Formatter/Sterzeck_formatter_mono.json`](../../../Formatter/Sterzeck_formatter_mono.json) on AIOStreams 2.39.3 (nightly, `02fe7e4`), captured on 2026-12-27 from a clean test profile with invented titles and sample versions. "Before" shows the default AIOStreams Drive formatter.
 
 | File | Legenda | Caption |
 | :---- | :---- | :---- |

@@ -1,6 +1,6 @@
 # Netflix skin
 
-Screenshots of [`CSS Skins/netflix.css`](../../../CSS%20Skins/netflix.css) applied to AIOStreams 2.39.2 (nightly, `ba81255`), captured on 2026-12-25 from a clean test profile. All titles and artwork are invented for the test catalog.
+Screenshots of [`CSS Skins/netflix.css`](../../../CSS%20Skins/netflix.css) applied to AIOStreams 2.39.3 (nightly, `02fe7e4`), captured on 2026-12-27 from a clean test profile. All titles and artwork are invented for the test catalog.
 
 | File | Legenda | Caption |
 | :---- | :---- | :---- |
