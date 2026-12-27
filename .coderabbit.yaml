@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# AI pull request review (CodeRabbit). Advisory only: it does not approve, does not
+# block merges and does not replace the CI checks. Project rules live in AGENTS.md.
+
+language: en-US
+
+chat:
+  allow_non_org_members: false
+
+reviews:
+  profile: chill
+  in_progress_fortune: false
+  suggested_reviewers: false
+  auto_review:
+    # Pull requests stay in draft until signed off: review before signing.
+    drafts: true
+    ignore_usernames:
+      - "dependabot[bot]"
+  # Disabled: bot commits do not carry the maintainer's DCO sign-off.
+  finishing_touches:
+    autofix:
+      enabled: false
+    unit_tests:
+      enabled: false
+    fix_ci:
+      enabled: false
+    resolve_merge_conflict:
+      enabled: false
+  path_filters:
+    - "!CSS Skins/*.css"
+    - "!**/*_changelog.md"
+    - "!mpvconf/*/shaders/**"
+  path_instructions:
+    - path: "**"
+      instructions: |
+        This repository ships AIOStreams formatters, filters, CSS skins and mpv configuration; users
+        link many files by their raw main address, so a merge reaches them. Do not guess AIOStreams
+        or mpv syntax. Flag private instance URLs, account names or credentials.
+    - path: "Formatter/**"
+      instructions: |
+        Keep the English and PT-BR formatters structurally identical; the mono variant follows the
+        English one without emojis. Valid JSON without duplicate keys, under 16 KiB per file.
+    - path: "CSS Skins/src/**"
+      instructions: |
+        Skins are built from these sources. Keep the accessibility block (visible :focus-visible,
+        prefers-reduced-motion). Never write the word "behavior". No proprietary fonts or logos.
+    - path: "{SEL,QuickFilters,Regex,Badges}/**"
+      instructions: |
+        Expression names used by filters and badges must match SEL/trash-guides-ptbr.json. SEL
+        expressions stay within 3000 characters. Regexes are JavaScript and must not risk
+        catastrophic backtracking; badges avoid lookbehind, atomic groups and possessive quantifiers.
+    - path: "mpvconf/**"
+      instructions: |
+        Do not accept mpv options that are not in the official manual. Lua must compile under 5.4.
+        Third-party shader license headers stay. The lenovo profile stays lightweight.
+    - path: ".github/workflows/**"
+      instructions: |
+        Every uses: is pinned to a full commit SHA with the version in a comment, unless the file
+        itself notes an exception and why. Least-privilege permissions, persist-credentials: false
+        on checkouts, lockfile installs, no untrusted input interpolated into run: and no [skip ci].
