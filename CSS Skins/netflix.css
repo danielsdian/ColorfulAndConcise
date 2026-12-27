@@ -650,11 +650,12 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
   padding: 0 3.5vw 1rem !important;
 }
 
+/* hero-rows exists only in the follow layout. */
 [data-ui="hero-rows"] [data-ui="home-rows"] {
   padding-top: 2rem !important;
 }
 
-[data-page="home"] [aria-hidden="true"] > [data-ui="hero-shade"] {
+[data-page="home"] div[aria-hidden="true"] > [data-ui="hero-shade"] {
   background: #141414 !important;
 }
 
