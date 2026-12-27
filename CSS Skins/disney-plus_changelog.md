@@ -1,3 +1,7 @@
+## 1.1.3
+
+- Stop Android TV from cutting home posters (#156).
+
 ## 1.1.2
 
 - Rows stay on screen when the hero follows the card; Globoplay skin closer to the service (#153).
