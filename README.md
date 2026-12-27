@@ -75,7 +75,7 @@ Other combinations still work, but spacing, artwork cropping and accent colors m
 | [**Prime Video**](CSS%20Skins/README.md#prime-video) | Custom (no preset): Accent `#1a98ff`, Background `#00050d` | **Landscape** primary (16:9); **Poster** on mobile (2:3) | Top tabs, Top bar: **Bar** |
 | [**Disney+**](CSS%20Skins/README.md#disney) | Custom (no preset): Accent `#0063e5`, Background `#17171b` | **Landscape** primary (16:9); **Poster** secondary (2:3) | Top tabs, Top bar: **Bar** |
 | [**HBO Max**](CSS%20Skins/README.md#hbo-max) | Custom (no preset): Accent `#ffffff`, Background `#000000` | **Poster** primary (2:3); **Landscape** secondary (16:9) | Top tabs, Top bar: **Bar** |
-| [**Globoplay**](CSS%20Skins/README.md#globoplay) | Custom (no preset): Accent `#fb4a1f`, Background `#0d0d0d` | **Poster** primary (2:3); **Landscape** secondary (16:9) | Top tabs, Top bar: **Bar** |
+| [**Globoplay**](CSS%20Skins/README.md#globoplay) | Custom (no preset): Accent `#d1022b`, Background `#1f1f1f` | **Poster** primary (2:3); **Landscape** secondary (16:9) | Top tabs, Top bar: **Bar** |
 | [**Paramount+**](CSS%20Skins/README.md#paramount) | Custom (no preset): Accent `#0064ff`, Background `#000000` | **Landscape** primary (16:9); **Poster** secondary (2:3) | Top tabs, Top bar: **Bar** |
 
 ### Poster shape in AIOMetadata

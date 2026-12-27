@@ -406,7 +406,7 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
 }
 
 @media (min-width: 1024px) {
-  html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="hero"] {
+  html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="hero"]:where(:not([data-follow])) {
     position: relative;
     z-index: 1 !important;
     width: 100vw !important;
@@ -466,7 +466,7 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
   width: 100% !important;
   height: 100% !important;
   object-fit: cover !important;
-  object-position: center center !important;
+  object-position: center top !important;
   background: #000000 !important;
 }
 
@@ -478,7 +478,7 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
   width: 100% !important;
   height: 100% !important;
   object-fit: cover !important;
-  object-position: center center !important;
+  object-position: center top !important;
   background: #000000 !important;
 }
 
@@ -653,6 +653,22 @@ html [data-ui="hero-dots"] [data-ui="hero-dot"][data-current] {
 [data-ui="hero-action"][data-name="info"]:hover,
 [data-ui="hero-action"][data-name="info"]:focus-visible {
   background-color: rgba(109, 109, 110, 0.42) !important;
+}
+
+/* "Follows the selected card" (a home screen option that TVs use): the artwork
+   fills the window behind the rows, so the hero keeps the app's own box, its
+   text starts where the rows do and the shades stay solid behind the cards. */
+[data-ui="hero"][data-follow] [data-ui="hero-content"] {
+  padding: 0 3.5vw 1rem !important;
+}
+
+/* hero-rows exists only in the follow layout. */
+[data-ui="hero-rows"] [data-ui="home-rows"] {
+  padding-top: 2rem !important;
+}
+
+[data-page="home"] div[aria-hidden="true"] > [data-ui="hero-shade"] {
+  background: #000000 !important;
 }
 
 /* ==========================================================================
