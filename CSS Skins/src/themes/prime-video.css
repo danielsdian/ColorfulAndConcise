@@ -169,7 +169,7 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
 
 
 @media (min-width: 1024px) {
-  html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="hero"] {
+  html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="hero"]:where(:not([data-follow])) {
     position: relative;
     z-index: 1 !important;
     width: 100vw !important;
@@ -287,6 +287,10 @@ html [data-ui="hero-shade"][data-name="bottom"] {
 
   [data-ui="hero-content"] {
     padding-left: 4.25vw !important;
+  }
+
+  [data-ui="hero"][data-follow] [data-ui="hero-content"] {
+    padding-inline: 4.25vw !important;
   }
 }
 /* @end */

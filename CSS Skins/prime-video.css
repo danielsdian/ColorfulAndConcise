@@ -416,7 +416,7 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
 }
 
 @media (min-width: 1024px) {
-  html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="hero"] {
+  html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="hero"]:where(:not([data-follow])) {
     position: relative;
     z-index: 1 !important;
     width: 100vw !important;
@@ -476,7 +476,7 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
   width: 100% !important;
   height: 100% !important;
   object-fit: cover !important;
-  object-position: center center !important;
+  object-position: center top !important;
   background: #00050d !important;
 }
 
@@ -488,7 +488,7 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
   width: 100% !important;
   height: 100% !important;
   object-fit: cover !important;
-  object-position: center center !important;
+  object-position: center top !important;
   background: #00050d !important;
 }
 
@@ -658,6 +658,21 @@ html [data-ui="hero-shade"][data-name="bottom"] {
   background-color: rgba(109, 109, 110, 0.42) !important;
 }
 
+/* "Follows the selected card" (a home screen option that TVs use): the artwork
+   fills the window behind the rows, so the hero keeps the app's own box, its
+   text starts where the rows do and the shades stay solid behind the cards. */
+[data-ui="hero"][data-follow] [data-ui="hero-content"] {
+  padding: 0 3.5vw 1rem !important;
+}
+
+[data-ui="hero-rows"] [data-ui="home-rows"] {
+  padding-top: 2rem !important;
+}
+
+[data-page="home"] [aria-hidden="true"] > [data-ui="hero-shade"] {
+  background: #00050d !important;
+}
+
 /* ==========================================================================
    07. Home Media Rows & Cards
    ========================================================================== */
@@ -689,6 +704,10 @@ html [data-ui="hero-shade"][data-name="bottom"] {
 
   [data-ui="hero-content"] {
     padding-left: 4.25vw !important;
+  }
+
+  [data-ui="hero"][data-follow] [data-ui="hero-content"] {
+    padding-inline: 4.25vw !important;
   }
 }
 

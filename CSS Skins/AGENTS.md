@@ -38,6 +38,7 @@ When adding a skin: write `CSS Skins/src/themes/<name>.css` and build it, which 
 
 ## TV apps and the version list (all skins)
 
+- The home hero has two layouts. The rotating one is a box; the one that follows the selected card (`[data-ui="hero"][data-follow]`, used on TVs and wide screens) has its artwork behind the whole window. Give hero size, margin, border or `overflow` only to `[data-ui="hero"]:where(:not([data-follow]))`: applied to the follow layout they push the rows off screen and cut the cards. Check both layouts at 1280x720 with `data-tv`.
 - TV apps set `html[data-tv]` (LG, Samsung, Android TV). Each skin keeps a short TV block just before its accessibility block: no `backdrop-filter` on the skin's own translucent surfaces (list every new blur there), solid fills instead, and a thicker focus outline. Put TV-only motion tweaks inside `@media (prefers-reduced-motion: no-preference)` so the reduced-motion block still wins.
 - TV apps default to the side rail (`[data-ui="tv-rail"]`, `html[data-nav="tv-rail"]`), so every skin styles it in section 04, open and closed (the closed docked rail draws icons as spans in an `aria-hidden` column), docked and floating (`data-shape="floating"`). Do not change its widths or `pointer-events`.
 - Section 09 styles `version-badge` for any linked badge pack (one height and radius, images fill the frame) and dims `versions-quick-filter[data-empty]`. Style badges there, never by shipping a badge pack.
