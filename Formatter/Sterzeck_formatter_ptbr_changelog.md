@@ -1,3 +1,7 @@
+## 1.7.0
+
+- Mark forced/SDH per subtitle language and tag Open Matte (#151).
+
 ## 1.6.0
 
 - Add an emoji-free English formatter (#132).

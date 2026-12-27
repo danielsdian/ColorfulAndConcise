@@ -1,3 +1,7 @@
+## 1.4.2
+
+- Rows stay on screen when the hero follows the card; Globoplay skin closer to the service (#153).
+
 ## 1.4.1
 
 - Match the skins to the current look of each service (#140).
