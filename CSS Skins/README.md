@@ -7,7 +7,7 @@ Seven dark themes for the **AIOStreams / SELection** web app, each inspired by o
 * **Accessibility:** a visible focus ring on every control reached by keyboard or remote, and no animations or hover zooms when the system asks for reduced motion (see the [Accessibility Statement](../ACCESSIBILITY.md)).
 * **No borrowed branding:** no official logos or artwork, and the AIOStreams brand stays in place.
 
-Netflix, Apple TV, Prime Video, Disney+ and HBO Max were compared side by side with the services' web apps. Globoplay and Paramount+ are first versions that have not been compared yet.
+Netflix, Apple TV, Prime Video, Disney+, HBO Max and Globoplay were compared side by side with the services' web apps (Globoplay: home and title pages, not the player). Paramount+ is a first version that has not been compared yet.
 
 Install steps, app palette and catalog shape are in the [README](../README.md#-css-skins). The pictures are layout illustrations drawn for this project; each one links to real screenshots and two short videos.
 
@@ -83,8 +83,8 @@ https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/CSS%20Skin
 [![Globoplay skin](../Screenshots/art/globoplay.svg)](../Screenshots/skins/globoplay/README.md)
 
 * **File:** `CSS Skins/globoplay.css`
-* **Look:** near-black, an orange line under the open tab, a red-orange gradient play button and the system font.
-* **Player:** red-orange timeline and title above the timeline.
+* **Look:** dark grey, a grey pill on the open tab, an inset rounded hero with bar dots, white buttons, a white card border on focus and Inter when installed.
+* **Player:** red timeline and title above the timeline.
 * **Links:** [Screenshots](../Screenshots/skins/globoplay/README.md) · [Changelog](globoplay_changelog.md)
 
 ```text
