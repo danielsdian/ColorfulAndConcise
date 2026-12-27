@@ -65,8 +65,8 @@ Dedicated screen reader software and TV remote/D-pad combinations have not yet u
 
 ## Known limitations
 
-- **Formatter symbol and icon density:** `Sterzeck_formatter.json` and `Sterzeck_formatter_ptbr.json` use compact icons and visual separators to fit stream metadata onto small screens, which may sound verbose when read aloud by screen readers. *Workaround:* Switch to one of AIOStreams' built-in plain-text formatter presets if concise audio readout is preferred.
-- **Custom CSS layout assumptions:** Each skin is designed for `top-tabs` navigation and its recommended palette and catalog shape (see the README compatibility guide); other navigation layouts or uncommon screen ratios may experience clipped elements. *Workaround:* Remove or disable the custom CSS skin in AIOStreams settings to restore the default interface.
+- **Formatter symbol and icon density:** `Sterzeck_formatter.json` and `Sterzeck_formatter_ptbr.json` use compact icons and visual separators to fit stream metadata onto small screens, which may sound verbose when read aloud by screen readers. *Workaround:* For a plainer readout, use the emoji-free English formatter (`Formatter/Sterzeck_formatter_mono.json`) or one of AIOStreams' built-in plain-text presets.
+- **Custom CSS layout assumptions:** Each skin is designed for `top-tabs` navigation (the TV apps' side rail is styled too) and its recommended palette and catalog shape (see the README compatibility guide); other navigation layouts or uncommon screen ratios may experience clipped elements. *Workaround:* Remove or disable the custom CSS skin in AIOStreams settings to restore the default interface.
 - **No formal assistive-technology audit:** Screen readers (such as NVDA, VoiceOver, or TalkBack) have not been systematically tested against the custom CSS overrides.
 
 ## Feedback and improvements

@@ -48,8 +48,8 @@ Out of scope: vulnerabilities in AIOStreams, `mpv`, browsers or GPU drivers them
 
 ## Secure Design Principles Applied
 
-- **Least privilege:** workflows default to read-only or no `permissions`; write access is granted only to the jobs that need it (Dependabot auto-merge, the changelog pull request), and `CHANGELOG_APP_TOKEN` is a fine-grained token limited to contents and pull requests.
-- **Economy of mechanism:** the results are plain data files, with no compiler or packaging chain to attack. The only build step joins the CSS sources into the committed skins (`build_skins.py`), and CI fails when they differ.
+- **Least privilege:** workflows default to read-only or no `permissions`; write access is granted only to the jobs that need it (Dependabot auto-merge, the code scanning uploads of CodeQL and Scorecard, and the OIDC sign-in of Scorecard and SonarQube Cloud, which stores no token), and `CHANGELOG_APP_TOKEN` is a fine-grained token limited to contents and pull requests.
+- **Economy of mechanism:** the results are plain data files, with no compiler or packaging chain to attack. The only build steps join the CSS sources into the committed skins (`build_skins.py`) and copy the PT-BR formatter into the template (`sync_template.py`); CI fails when the outputs differ from their sources.
 - **Fail-safe defaults:** `validate.py` treats a missing tool as an error in CI (`--strict`), so a check cannot silently skip.
 - **Complete mediation:** every change, including automated changelog and Dependabot updates, goes through a pull request and the same required checks.
 - **Open design:** everything is public and MIT-licensed; security does not depend on secrecy.
@@ -72,6 +72,6 @@ Out of scope: vulnerabilities in AIOStreams, `mpv`, browsers or GPU drivers them
 
 | Date | Scope | Reviewer | Result |
 | :---- | :---- | :---- | :---- |
-| 2026-12-12 | Whole repository: results listed above, workflows, CI scripts, repository settings, against the requirements and trust boundaries in this document | Maintainer (with AI-assisted analysis) | No open issues. Follow-ups: extend CodeQL default setup to Python for `.github/scripts/` |
+| 2026-12-12 | Whole repository: results listed above, workflows, CI scripts, repository settings, against the requirements and trust boundaries in this document | Maintainer (with AI-assisted analysis) | No open issues. Follow-ups: extend CodeQL default setup to Python for `.github/scripts/` (done since, in `codeql.yml`) |
 
 This review is repeated at least once a year and whenever a new kind of result (for example, a new script type) is added.

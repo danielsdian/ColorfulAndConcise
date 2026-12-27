@@ -9,6 +9,7 @@ Colorful & Concise is a small, single-maintainer project. This document explains
 | **Maintainer** | [@danielsdian](https://github.com/danielsdian) (Daniel Sterzeck Dian) | Sets the direction and [roadmap](ROADMAP.md), reviews and merges every pull request (see [`CODEOWNERS`](.github/CODEOWNERS)), triages issues, handles security reports per [SECURITY.md](SECURITY.md), manages repository settings, secrets and integrations. |
 | **Contributors** | Anyone who opens an issue, discussion or pull request | Follow the [Contributing Guidelines](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md); keep the automated checks green. |
 | **AI coding assistants** | Claude Code, Copilot, Codex, Cursor, Gemini CLI | Work only under a human's direction and follow [`AGENTS.md`](AGENTS.md). Their changes go through the same pull request, CI and maintainer review as any human contribution; they never merge on their own. |
+| **Review bots** | CodeRabbit, Copilot code review and other installed GitHub Apps | Comment on pull requests. Their reviews are advisory: the maintainer decides. |
 
 ## Access to Sensitive Resources
 
@@ -16,12 +17,12 @@ Colorful & Concise is a small, single-maintainer project. This document explains
 | :---- | :---- |
 | [@danielsdian](https://github.com/danielsdian) | Repository owner and admin: settings and rulesets, Actions secrets (`CHANGELOG_APP_TOKEN`), private vulnerability reports and security advisories, code scanning and Dependabot alerts, and the OpenSSF Best Practices entry. |
 
-No other person or team has write or admin access. Automated accounts act only through the permissions declared in each workflow: Dependabot opens pull requests, and GitHub Actions uses the minimal `permissions` each job declares. This list is updated in the same pull request that grants or removes access.
+No other person or team has write or admin access. Automated accounts are limited to their own permissions: Dependabot opens pull requests, GitHub Actions uses the minimal `permissions` each job declares, and installed GitHub Apps (such as SonarQube Cloud, CodeRabbit, Gitar, PR Quorum and Socket Security) check or comment on pull requests with the permissions granted at installation. This list is updated in the same pull request that grants or removes access.
 
 ## Decision Making
 
 - The maintainer makes final decisions (a "benevolent dictator" model), after discussion in the relevant issue, Discussion or pull request.
-- Changes reach `main` only through pull requests that pass the required CI checks of the `Protect main` ruleset (a copy is kept in [`.github/rulesets/main.json`](.github/rulesets/main.json)); force pushes and branch deletion are blocked.
+- Changes reach `main` only through squash-merged pull requests that pass the required checks of the `Protect main` ruleset (`Validate JSON & YAML`, `Dependency review`, the SonarQube Cloud quality gate and CodeQL code scanning) and have every review conversation resolved; force pushes and branch deletion are blocked. A copy of the ruleset is kept in [`.github/rulesets/main.json`](.github/rulesets/main.json).
 - Larger changes (a new skin, a new formatter section, a new `mpv` profile) should start as an issue or Discussion so the approach can be agreed before the work is done.
 - Disagreements are resolved by discussion on the merits; the Code of Conduct applies to every exchange.
 
