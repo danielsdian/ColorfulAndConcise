@@ -436,7 +436,12 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
    ========================================================================== */
 [data-page="home"] {
   padding: 0 !important;
+  /* The floating side rail's gutter is this padding, so it stays. */
+  padding-inline-start: var(--side-bar, 0px) !important;
   margin: 0 !important;
+  /* With no top padding there is no bar height to pull back: the follow layout
+     would otherwise end that far above the screen and cut its rows. */
+  --top-bar: 0px;
 }
 
 [data-page="home"] [data-ui="shell"],
@@ -890,8 +895,10 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-page="item"] [data-ui="item
   right: 0 !important;
   top: 0 !important;
   width: calc(100% + 2.5rem) !important;
-  aspect-ratio: 16 / 7.5 !important;
-  height: auto !important;
+  /* A set height, not a ratio: with a ratio and a height limit, a browser may
+     narrow the artwork instead of cropping it. */
+  aspect-ratio: auto !important;
+  height: clamp(17.5rem, 46.875vw, 21.5rem) !important;
   min-height: 17.5rem !important;
   max-height: 21.5rem !important;
   overflow: hidden !important;

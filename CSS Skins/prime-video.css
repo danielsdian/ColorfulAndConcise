@@ -404,7 +404,12 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
    ========================================================================== */
 [data-page="home"] {
   padding: 0 !important;
+  /* The floating side rail's gutter is this padding, so it stays. */
+  padding-inline-start: var(--side-bar, 0px) !important;
   margin: 0 !important;
+  /* With no top padding there is no bar height to pull back: the follow layout
+     would otherwise end that far above the screen and cut its rows. */
+  --top-bar: 0px;
 }
 
 [data-page="home"] [data-ui="shell"],
