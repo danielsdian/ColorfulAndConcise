@@ -8,7 +8,7 @@ Before making changes, please keep edits aligned with the project's existing lay
 
 - **Formatters (`Formatter/`):** `Sterzeck_formatter.json`, `Sterzeck_formatter_ptbr.json` and the emoji-free `Sterzeck_formatter_mono.json`
 - **TRaSH Guides PT-BR (`SEL/`):** `trash-guides-ptbr.json`
-- **Quick Filters (`QuickFilters/`):** `quick-filters-ptbr.json`, a web app quick filter pack built on the SEL tiers
+- **Quick Filters (`QuickFilters/`):** web app quick filter packs: `quick-filters-ptbr.json`, built on the SEL tiers, and the English `quick-filters-en.json`
 - **Regex (`Regex/`):** `preferred-ptbr.json`, a preferred regex list for PT-BR dual audio and dubs
 - **CSS Skins (`CSS Skins/`):** every top-level `.css` file is a skin (one per service, listed in the README), built from `CSS Skins/src/` (base, shared blocks and themes) with `python .github/scripts/build_skins.py` (edit the sources, then commit both), plus font licenses
 - **mpv Configurations (`mpvconf/`):** Hardware-specific `mpv.conf`, `input.conf`, Lua scripts, and GLSL shaders
@@ -52,7 +52,7 @@ Run the whole suite with `python .github/scripts/validate.py` (or the VS Code ta
 
 Every pull request is reviewed by the maintainer before merge (see [`CODEOWNERS`](.github/CODEOWNERS) and [GOVERNANCE.md](GOVERNANCE.md)). A change is acceptable when:
 
-- **CI is green:** every required check in `validate.yml` passes on the latest commit.
+- **CI is green:** the required checks (`Validate JSON & YAML`, `Dependency review`, the SonarQube Cloud quality gate and CodeQL code scanning) pass on a branch that is up to date with `main`, and every review conversation, bots' included, is resolved.
 - **It is correct:** formatter and SEL regex were tested against varied release names; skins were checked in AIOStreams / SELection on desktop and mobile; `mpv` changes load without console errors on the stated hardware.
 - **It is safe:** no script-running CSS, no external resource loads, no new third-party code without its license and origin in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), an annotation in [`REUSE.toml`](REUSE.toml) and its license text in `LICENSES/`, and nothing that weakens the points in the [Security Assurance Case](ASSURANCE_CASE.md).
 - **It is complete:** tests follow the Testing Policy above, documentation (README, `docs/`, `AGENTS.md`) matches the change, the PR template checklist is filled in, and visual changes include before/after screenshots.
@@ -64,7 +64,9 @@ Reviewers comment on the pull request; the author addresses each comment or expl
 
 - **CI checks (`validate.yml`):** CSS syntax via `css-tree`, Lua syntax via `luac`, JSON and YAML parsing, Markdown linting with `markdownlint-cli2`, ReDoS analysis of the regexes with `recheck`, a workflow and Dependabot audit with `zizmor`, and project-specific rules (for example, rejecting script-running CSS such as `behavior`).
 - **Upstream engine (same workflow, not a required check):** renders the formatters and tries every SEL expression on AIOStreams' own engine, from its latest `main`.
-- **CodeQL (`codeql.yml`):** code scanning analyzes the workflows, the Python scripts and the JavaScript helpers in `.github/scripts/` on every pull request and push to `main` (no path filter) and weekly; findings appear under the repository's Security tab and must be fixed or triaged before merge.
+- **CodeQL (`codeql.yml`):** code scanning analyzes the workflows, the Python scripts and the JavaScript helpers in `.github/scripts/` on every pull request and push to `main` (no path filter) and weekly; findings appear under the repository's Security tab and must be fixed or triaged before merge. The ruleset blocks the merge on errors and on security alerts of medium severity or higher.
+- **SonarQube Cloud (`sonarqube.yml`):** analyzes the code, with the script tests' coverage, on every pull request and push to `main`. Its quality gate (`SonarCloud Code Analysis`) is a required check. The workflow skips pull requests from forks.
+- **Review bots:** CodeRabbit (configured in `.coderabbit.yaml`), Copilot code review and other installed apps comment on pull requests. They are advisory, but their conversations must be resolved before the merge.
 - **Dependency review (`dependency-review.yml`):** every pull request that adds or updates a GitHub Action, Python tool or npm tool with a known vulnerability of moderate severity or higher fails this check and cannot be merged.
 - **OpenSSF Scorecard and Dependabot:** `scorecard.yml` scores the repository's supply-chain practices weekly, and Dependabot keeps pinned actions and hash-locked Python and npm tools up to date.
 
@@ -73,7 +75,7 @@ Reviewers comment on the pull request; the author addresses each comment or expl
 The shipped files (formatters, SEL, skins, `mpv` profiles) have no package dependencies; they run inside AIOStreams and `mpv`. Dependencies exist only for tooling and bundled third-party files:
 
 - **Selection:** prefer the standard tool for the job (official GitHub Actions, PyPI packages already common in the ecosystem) and add nothing that the checks do not need. New third-party code needs an OSI-approved license.
-- **Obtaining:** GitHub Actions are pinned by full commit SHA in `.github/workflows/`; Python tools (PyYAML, pytest) are declared in `.github/scripts/requirements.in` and installed from the hash-locked `.github/scripts/requirements.txt` with `pip install --require-hashes`; `css-tree`, `esbuild`, `pnpm` and `recheck` are declared in `tools/npm/package.json` and installed from `package-lock.json` with `npm ci --ignore-scripts`; `markdownlint-cli2` comes with its pinned GitHub Action. The upstream engine check also installs AIOStreams' dependencies from its own lock file, without package scripts.
+- **Obtaining:** GitHub Actions are pinned by full commit SHA in `.github/workflows/`; Python tools (PyYAML, pytest) are declared in `.github/scripts/requirements.in` and installed from the hash-locked `.github/scripts/requirements.txt` with `pip install --require-hashes` (the coverage tool that only `sonarqube.yml` needs is in `requirements-coverage.in`, locked the same way); `css-tree`, `esbuild`, `pnpm` and `recheck` are declared in `tools/npm/package.json` and installed from `package-lock.json` with `npm ci --ignore-scripts`; `markdownlint-cli2` comes with its pinned GitHub Action. The upstream engine check also installs AIOStreams' dependencies from its own lock file, without package scripts.
 - **Tracking:** Dependabot (`.github/dependabot.yml`) proposes updates daily for actions, Python tools and npm tools, with a seven-day cooldown, and Dependabot security updates are enabled. Bundled shaders and the embedded Inter font record their upstream source and license in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); they are updated by hand when upstream changes.
 
 ## Reporting Bugs or Suggesting Improvements
