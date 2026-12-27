@@ -1,3 +1,7 @@
+## 1.1.2
+
+- Rows stay on screen when the hero follows the card; Globoplay skin closer to the service (#153).
+
 ## 1.1.1
 
 - Hide the top tabs on phones and lay out the Apple TV player (#142).
