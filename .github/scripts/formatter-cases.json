@@ -291,7 +291,7 @@
       "expect": {
         "en": {
           "lines": [
-            "💬 Portuguese (Brazil) 📌 Forced"
+            "💬 Portuguese (Brazil) 📌 Forced Only"
           ],
           "absent": [
             "English"
@@ -299,7 +299,7 @@
         },
         "ptbr": {
           "lines": [
-            "💬 Português (Brasil) 📌 Forçada"
+            "💬 Português (Brasil) 📌 Só Forçada"
           ],
           "absent": [
             "Inglês"
@@ -307,7 +307,104 @@
         },
         "mono": {
           "lines": [
-            "Subs Portuguese (Brazil) Forced"
+            "Subs Portuguese (Brazil) Forced Only"
+          ]
+        }
+      }
+    },
+    {
+      "label": "each subtitle language carries its own forced and SDH marks",
+      "fields": {
+        "user": {
+          "subtitles": [
+            "Portuguese (Brazil)",
+            "Portuguese",
+            "English"
+          ]
+        },
+        "stream": {
+          "subtitleTracks": [
+            {
+              "lang": "Portuguese (Brazil)"
+            },
+            {
+              "lang": "Portuguese (Brazil)",
+              "forced": true
+            },
+            {
+              "lang": "English",
+              "title": "English [SDH]"
+            },
+            {
+              "lang": "English"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "en": {
+          "lines": [
+            "💬 Portuguese (Brazil) 📌 Forced • English 🦻 SDH"
+          ],
+          "absent": [
+            "Forced Only"
+          ]
+        },
+        "ptbr": {
+          "lines": [
+            "💬 Português (Brasil) 📌 Forçada • Inglês 🦻 SDH"
+          ],
+          "absent": [
+            "Só Forçada"
+          ]
+        },
+        "mono": {
+          "lines": [
+            "Subs Portuguese (Brazil) Forced • English SDH"
+          ],
+          "absent": [
+            "Forced Only"
+          ]
+        }
+      }
+    },
+    {
+      "label": "forced and SDH marks do not leak across Portuguese variants",
+      "fields": {
+        "user": {
+          "subtitles": [
+            "Portuguese (Brazil)",
+            "Portuguese",
+            "English"
+          ]
+        },
+        "stream": {
+          "subtitleTracks": [
+            {
+              "lang": "Portuguese",
+              "forced": true
+            },
+            {
+              "lang": "Portuguese (Brazil)",
+              "hearingImpaired": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "en": {
+          "lines": [
+            "💬 Portuguese 📌 Forced Only • Portuguese (Brazil) 🦻 SDH"
+          ]
+        },
+        "ptbr": {
+          "lines": [
+            "💬 Português 📌 Só Forçada • Português (Brasil) 🦻 SDH"
+          ]
+        },
+        "mono": {
+          "lines": [
+            "Subs Portuguese Forced Only • Portuguese (Brazil) SDH"
           ]
         }
       }
@@ -352,6 +449,46 @@
           "lines": [
             "S01 Pack",
             "Pack 100GiB 2GiB"
+          ]
+        }
+      }
+    },
+    {
+      "label": "folder size equal to the file size is not repeated",
+      "fields": {
+        "stream": {
+          "seasonPack": true,
+          "formattedSeasons": "S01",
+          "folderSize": 2147483648,
+          "size": 2147483648
+        }
+      },
+      "expect": {
+        "en": {
+          "lines": [
+            "📦 S01",
+            "💾 2GiB"
+          ],
+          "absent": [
+            "📦 2GiB"
+          ]
+        },
+        "ptbr": {
+          "lines": [
+            "📦 S01",
+            "💾 2GiB"
+          ],
+          "absent": [
+            "📦 2GiB"
+          ]
+        },
+        "mono": {
+          "lines": [
+            "S01 Pack",
+            "2GiB"
+          ],
+          "absent": [
+            "Pack 2GiB"
           ]
         }
       }
@@ -1221,6 +1358,60 @@
           ],
           "absent": [
             "Edição"
+          ]
+        }
+      }
+    },
+    {
+      "label": "Open Matte is read from the file name",
+      "fields": {
+        "stream": {
+          "filename": "Sample.Movie.2024.2160p.open.matte.WEB-DL.mkv"
+        }
+      },
+      "expect": {
+        "en": {
+          "lines": [
+            "🖼️ Open Matte"
+          ]
+        },
+        "ptbr": {
+          "lines": [
+            "🖼️ Open Matte"
+          ]
+        },
+        "mono": {
+          "lines": [
+            "Open Matte"
+          ]
+        }
+      }
+    },
+    {
+      "label": "parser editions are translated in PT-BR",
+      "fields": {
+        "stream": {
+          "editions": [
+            "Theatrical",
+            "Color Corrected",
+            "Director's Cut"
+          ]
+        }
+      },
+      "expect": {
+        "en": {
+          "lines": [
+            "🎬 Theatrical • Color Corrected • Director's Cut"
+          ]
+        },
+        "ptbr": {
+          "lines": [
+            "🎬 Versão de Cinema • Cor Corrigida • Versão do Diretor"
+          ]
+        },
+        "mono": {
+          "lines": [
+            "Theatrical • Color Corrected • Director's Cut"
           ]
         }
       }
