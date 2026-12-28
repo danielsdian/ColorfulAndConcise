@@ -96,7 +96,7 @@ The shape is the same on every device. The Netflix skin styles both, so pick **P
 
 ### Set up the formatter
 
-In **Formatter → Custom**, import an address below and save, or copy the templates from AIOStreams Community: [English](https://community.aiostreams.org/i/m8f2dqpbgj/colorful-concise) · [Português (PT-BR)](https://community.aiostreams.org/i/7z44r22cb4/colorful-concise-pt-br).
+In **Formatter → Custom**, import an address below and save, or copy the templates from AIOStreams Community: [English](https://community.aiostreams.org/i/m8f2dqpbgj/colorful-concise) · [Português (PT-BR)](https://community.aiostreams.org/i/7z44r22cb4/colorful-concise-pt-br). [Screenshots](Screenshots/README.md#formatters).
 
 **🇺🇸 English:**
 
@@ -114,7 +114,7 @@ https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/Formatter/
 
 ### Add the PT-BR ranking
 
-In **Advanced** mode, open **Filters → Stream Expression → Ranked Stream Expressions → Synced URLs** and add the address below (or import [from Community](https://community.aiostreams.org/i/9agg72ezrp/trash-guides-pt-br-release-groups)). Keep `Stream Expression Score` in your **Sorting** criteria.
+In **Advanced** mode, open **Filters → Stream Expression → Ranked Stream Expressions → Synced URLs** and add the address below (or import [from Community](https://community.aiostreams.org/i/9agg72ezrp/trash-guides-pt-br-release-groups)). Keep `Stream Expression Score` in your **Sorting** criteria. [Screenshots](Screenshots/sel/trash-guides-ptbr/README.md).
 
 ```text
 https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/SEL/trash-guides-ptbr.json
@@ -122,7 +122,7 @@ https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/SEL/trash-
 
 ### Add the quick filters
 
-In the web app, open **Settings → Playback → Versions → Quick filters → Import** and paste one address. The PT-BR tier pills need the PT-BR ranking.
+In the web app, open **Settings → Playback → Versions → Quick filters → Import** and paste one address. The PT-BR tier pills need the PT-BR ranking. Screenshots: [PT-BR](Screenshots/quick-filters/pt-br/README.md) · [English](Screenshots/quick-filters/en/README.md).
 
 **🇧🇷 PT-BR:**
 
@@ -138,7 +138,7 @@ https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/QuickFilte
 
 ### Link the badge packs
 
-In **Settings → Playback → Versions**, link the core pack, and also the add-on for the PT-BR set.
+In **Settings → Playback → Versions**, link the core pack, and also the add-on for the PT-BR set. Screenshots: [core](Screenshots/badges/core/README.md) · [PT-BR](Screenshots/badges/pt-br/README.md).
 
 **Core (English):**
 
@@ -154,7 +154,7 @@ https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/Badges/col
 
 ### Add the preferred regex list
 
-Only if you rank by regex instead of the PT-BR ranking: in **Advanced** mode, add it under **Filters → Regex → Preferred Regex Patterns** and keep **Regex Patterns** in the sort. Public instances may skip patterns they have not approved.
+Only if you rank by regex instead of the PT-BR ranking: in **Advanced** mode, add it under **Filters → Regex → Preferred Regex Patterns** and keep **Regex Patterns** in the sort. Public instances may skip patterns they have not approved. [Screenshots](Screenshots/regex/preferred-ptbr/README.md).
 
 ```text
 https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/Regex/preferred-ptbr.json
@@ -164,7 +164,7 @@ https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/Regex/pref
 
 ### Import the PT-BR template
 
-Sets up the PT-BR formatter, ranking, languages and sort order in AIOStreams' template browser. Your addons are left alone, but each option you keep on **replaces** that field, including a linked SEL such as Tamtaro's. Tick every service you use, and add the quick filters separately.
+Sets up the PT-BR formatter, ranking, languages and sort order in AIOStreams' template browser. Your addons are left alone, but each option you keep on **replaces** that field, including a linked SEL such as Tamtaro's. Tick every service you use, and add the quick filters separately. [Screenshots](Screenshots/templates/pt-br/README.md).
 
 ```text
 https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/main/Templates/colorful-concise-ptbr.json

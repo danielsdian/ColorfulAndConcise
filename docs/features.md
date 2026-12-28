@@ -4,6 +4,8 @@ What each AIOStreams item does. Setup steps and addresses are in the [README](..
 
 ## AIOStreams Custom Formatters
 
+Screenshots: [English](../Screenshots/formatters/en/README.md) · [PT-BR](../Screenshots/formatters/pt-br/README.md) · [Mono](../Screenshots/formatters/mono/README.md)
+
 Transforms raw torrent and Usenet release names into structured, scannable metadata cards. Available in **English** (`Formatter/Sterzeck_formatter.json`) and **Brazilian Portuguese** (`Formatter/Sterzeck_formatter_ptbr.json`).
 
 * **Emoji-free variant:** `Formatter/Sterzeck_formatter_mono.json` shows the English formatter's information in plain text (`Cached`, `4K`, `Audio`, `Subs`), for screens or fonts where emojis render poorly. The icons below describe the other two, and the quick filters `⚡` and `📰` do not match it.
@@ -17,6 +19,8 @@ Transforms raw torrent and Usenet release names into structured, scannable metad
 
 ## PT-BR Release Group Rankings
 
+Screenshots: [ranking](../Screenshots/sel/trash-guides-ptbr/README.md)
+
 Curated **Ranked Stream Expressions** (`SEL/trash-guides-ptbr.json`) adapted from [marcosviniciusi/trash-guides-ptbr](https://github.com/marcosviniciusi/trash-guides-ptbr) and expanded with community indexer data, designed to elevate high-quality Brazilian Portuguese releases and fansubs over low-bitrate web re-encodes:
 
 * **Tier 1 (`Score: 10000`):** Curated Brazilian P2P and private tracker groups, dedicated dual-audio encoders, and established PT-BR anime fansubs (`AlfaHD`, `BiOMA`, `BRHD`, `FileHD`, `MakingOff`, `BJ-Share`, `CapybaraBR`, `MDAN`, `PunchFansub`, `Anbient`, `DarkMahou`, and others). The tier is split into three expressions (`PT-BR Tier 1`, `Tier 1 B` and `Tier 1 Fansubs`) to stay within AIOStreams' default `MAX_SEL_LENGTH` of 3000 characters.
@@ -29,6 +33,8 @@ Curated **Ranked Stream Expressions** (`SEL/trash-guides-ptbr.json`) adapted fro
 
 ## Quick Filters
 
+Screenshots: [PT-BR](../Screenshots/quick-filters/pt-br/README.md) · [English](../Screenshots/quick-filters/en/README.md)
+
 A quick filter **pack** (`QuickFilters/quick-filters-ptbr.json`) for the AIOStreams web app's version list. Each filter is a pill above the versions, which is how you narrow a long list on a TV:
 
 * **SEL tiers:** `🇧🇷 Tier 1`, `🇧🇷 Multi`, `🔬 Faixa PT` (confirmed PT-BR audio track), `👥 Dual Áudio`, `🎙️ Só Dublado`, `💬 Legenda PT` (confirmed PT-BR subtitle track) and `🟠 Globoplay` show only the releases the PT-BR SEL ranked in those tiers (field `rseMatched`), not anything that merely mentions the name.
@@ -37,12 +43,16 @@ A quick filter **pack** (`QuickFilters/quick-filters-ptbr.json`) for the AIOStre
 
 ## Badge Packs
 
+Screenshots: [core](../Screenshots/badges/core/README.md) · [PT-BR](../Screenshots/badges/pt-br/README.md)
+
 Small labels on each version in the AIOStreams apps.
 
 * **Core (English):** `Badges/colorful-concise-core.json`, with resolution, Dolby Vision and HDR, TrueHD Atmos, DTS:X, DTS-HD MA, Remux and video codec.
 * **PT-BR add-on:** `Badges/colorful-concise-ptbr.json`, with `🇧🇷 Dual Áudio`, `🇧🇷 Dublado`, `🔬 Faixa PT-BR`, `💬 Legenda PT` and `Globoplay`. They read the names matched by the PT-BR SEL, so they only show when that SEL is in use.
 
 ## PT-BR Preferred Regex List
+
+Screenshots: [regex list](../Screenshots/regex/preferred-ptbr/README.md)
 
 A two-entry **Preferred Regex Patterns** list (`Regex/preferred-ptbr.json`) for those who rank by regex instead of the PT-BR SEL:
 
