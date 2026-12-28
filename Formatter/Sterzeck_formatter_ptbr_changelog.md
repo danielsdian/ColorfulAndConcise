@@ -1,3 +1,7 @@
+## 1.0.10
+
+- Show seeders on pure P2P streams and shorten templates (#167).
+
 ## 1.0.9
 
 - Mark forced/SDH per subtitle language and tag Open Matte (#151).
