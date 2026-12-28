@@ -15,9 +15,15 @@ import update_changelogs as uc
     (["feat!: drop old layout"], "2.0.0"),
     (["refactor: x BREAKING"], "2.0.0"),
     (["fix: a [v5.0.0]"], "5.0.0"),
+    (["fix: a [v2.0.0]", "fix: b [v1.0.5]"], "2.0.0"),
 ])
 def test_next_version(commits, expected):
     assert uc.next_version("## 1.2.3\n\n- old\n", commits) == expected
+
+
+@pytest.mark.parametrize("tag", ["1.0.0", "1.2.3"])
+def test_next_version_ignores_a_tag_that_does_not_move_forward(tag):
+    assert uc.next_version("## 1.2.3\n\n- old\n", [f"fix: a [v{tag}]"]) == "1.2.4"
 
 
 def test_next_version_starts_new_changelogs_at_1_0_1():
@@ -77,17 +83,6 @@ def test_dry_run_writes_nothing(repo, capsys):
 
     assert "--- CSS Skins/demo_changelog.md" in capsys.readouterr().out
     assert not (root / "CSS Skins/demo_changelog.md").exists()
-
-
-def test_fixed_targets_need_an_existing_changelog(repo):
-    root, _ = repo
-    (root / "SEL").mkdir()
-    commit(repo, "SEL/trash-guides-ptbr.json", "[]\n", "feat: first")
-    commit(repo, "SEL/trash-guides-ptbr.json", "[1]\n", "fix: second")
-
-    assert uc.main([]) == 0
-
-    assert not (root / "SEL/trash-guides-ptbr_changelog.md").exists()
 
 
 @pytest.mark.parametrize("value, ok", [
@@ -154,7 +149,7 @@ def test_start_commit_order(repo, monkeypatch):
     assert uc.start_commit("CSS Skins/demo_changelog.md", "HEAD", "", "") == "HEAD~1"
 
 
-def test_push_before_sha_sets_the_range_for_a_new_changelog(repo, monkeypatch):
+def test_new_changelog_covers_the_whole_history_whatever_was_pushed(repo, monkeypatch):
     root, _ = repo
     commit(repo, "CSS Skins/demo.css", "a {}\n", "feat: initial skin")
     base = head(repo)
@@ -165,12 +160,36 @@ def test_push_before_sha_sets_the_range_for_a_new_changelog(repo, monkeypatch):
     assert uc.main([]) == 0
 
     text = (root / "CSS Skins/demo_changelog.md").read_text(encoding="utf-8")
-    assert text == "## 1.0.1\n\n- Red links.\n- Blue links.\n"
+    assert text == "## 1.0.2\n\n- Blue links.\n\n## 1.0.1\n\n- Red links.\n\n## 1.0.0\n\n- Initial release.\n"
+
+
+def test_replay_with_before_does_not_start_a_changelog(repo):
+    root, _ = repo
+    commit(repo, "CSS Skins/demo.css", "a {}\n", "feat: initial skin")
+    commit(repo, "CSS Skins/demo.css", "a { color: red; }\n", "fix: red links")
+
+    assert uc.main(["--before", head(repo, "HEAD~1")]) == 0
+
+    assert not (root / "CSS Skins/demo_changelog.md").exists()
+
+
+def test_new_changelog_skips_commits_without_an_entry(repo):
+    root, _ = repo
+    commit(repo, "CSS Skins/demo.css", "a {}\n", "feat: initial skin")
+    commit(repo, "CSS Skins/demo.css", "a { color: red; }\n", "chore:")
+    commit(repo, "CSS Skins/demo.css", "a { color: blue; }\n", "fix: hidden [skip ci]")
+    commit(repo, "CSS Skins/demo.css", "a { color: green; }\n", "feat: green links")
+
+    assert uc.main([]) == 0
+
+    text = (root / "CSS Skins/demo_changelog.md").read_text(encoding="utf-8")
+    assert text == "## 1.1.0\n\n- Green links.\n\n## 1.0.0\n\n- Initial release.\n"
 
 
 def test_commits_without_a_usable_subject_write_nothing(repo, capsys):
     root, _ = repo
     commit(repo, "CSS Skins/demo.css", "a {}\n", "feat: initial skin")
+    commit(repo, "CSS Skins/demo_changelog.md", "## 1.0.0\n\n- Initial release.\n", "docs(changelog): update")
     commit(repo, "CSS Skins/demo.css", "a { color: red; }\n", "chore:")
 
     assert uc.main(["--dry-run"]) == 0
@@ -204,13 +223,27 @@ def test_regex_list_changelog_is_created_on_its_first_change(repo):
     assert uc.main([]) == 0
 
     text = (root / "Regex/preferred-ptbr_changelog.md").read_text(encoding="utf-8")
-    assert text == "## 1.1.0\n\n- Add regex list.\n"
+    assert text == "## 1.0.0\n\n- Initial release.\n"
 
 
-def test_creates_the_english_quick_filter_changelog_on_first_change(repo):
+@pytest.mark.parametrize("pattern", uc.SOURCE_PATTERNS)
+def test_every_matching_file_is_a_target(repo, pattern):
     root, _ = repo
-    (root / "QuickFilters").mkdir()
-    source = "QuickFilters/quick-filters-en.json"
-    sources, creatable = uc.targets()
-    assert sources[source] == "QuickFilters/quick-filters-en_changelog.md"
-    assert source in creatable
+    folder, name = pattern.split("/")
+    (root / folder).mkdir(exist_ok=True)
+    source = f"{folder}/{name.replace('*', 'new')}"
+    commit(repo, source, "x\n", "feat: add a new item")
+
+    assert uc.main([]) == 0
+
+    text = (root / f"{folder}/new_changelog.md").read_text(encoding="utf-8")
+    assert text == "## 1.0.0\n\n- Initial release.\n"
+
+
+def test_workflow_runs_for_every_source_pattern():
+    import pathlib
+
+    workflow = pathlib.Path(uc.__file__).parents[1] / "workflows" / "update-changelogs.yml"
+    text = workflow.read_text(encoding="utf-8")
+    for pattern in uc.SOURCE_PATTERNS:
+        assert f"- '{pattern}'" in text

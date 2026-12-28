@@ -25,7 +25,7 @@ Before making changes, please keep edits aligned with the project's existing lay
    - **CSS Skins:** Test visual changes in AIOStreams / SELection across desktop and mobile viewports, verifying compatibility with `top-tabs` navigation and the skin's recommended palette (see the README compatibility guide).
    - **mpv Configurations & Scripts:** Specify the target GPU/display environment and confirm that Lua scripts and GLSL shader paths load without console errors.
 3. **Validate locally:** in VS Code press **Ctrl+Shift+B** (task "Validate repository"), or run `pwsh -File .\.github\scripts\validate-all.ps1`. CI runs the same `validate.py` checks.
-4. **Do not edit changelog files manually:** Files matching `*_changelog.md` (including `CSS Skins/<skin>_changelog.md`, created automatically for every `.css` skin in `CSS Skins/`) are updated automatically by the `update-changelogs.yml` GitHub Actions workflow on push to `main`.
+4. **Do not edit changelog files manually:** Files matching `*_changelog.md` (created automatically for every `.json` file in the item folders and every `.css` skin in `CSS Skins/`) are updated automatically by the `update-changelogs.yml` GitHub Actions workflow on push to `main`.
 5. **Open a Pull Request** targeting `main` with a clear summary of your changes and before/after screenshots whenever visual output is affected. Use a [Conventional Commits](https://www.conventionalcommits.org/) title (`fix: …`, `feat: …`): with squash merge it becomes the changelog entry for formatter, SEL, quick filter and skin changes.
 
 ## Developer Certificate of Origin (DCO)
