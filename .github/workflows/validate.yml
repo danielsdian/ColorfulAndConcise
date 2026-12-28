@@ -89,6 +89,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: python .github/scripts/validate.py mpv
 
+      - name: Check vendored files against their recorded origin
+        if: ${{ !cancelled() }}
+        run: python .github/scripts/validate.py upstream
+
       - name: Validate local Markdown links
         if: ${{ !cancelled() }}
         run: python .github/scripts/validate.py links

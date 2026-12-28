@@ -1,0 +1,120 @@
+{
+  "vendored": [
+    {
+      "name": "CfL Prediction",
+      "type": "git",
+      "repo": "https://github.com/Artoriuz/glsl-chroma-from-luma-prediction.git",
+      "track": "head",
+      "revision": "066dff964b83aa34e893de25d590874bf8c8e94f",
+      "license_marker": "MIT License",
+      "files": [
+        {
+          "source": "CfL_Prediction.glsl",
+          "sha256": "f9d12d38d4bab4d9db266b5982c81fadca907396212e22fd8b2c1ca2f317b716",
+          "dest": [
+            "mpvconf/alienware/shaders/01_CfL_Prediction.glsl",
+            "mpvconf/lenovo/shaders/01_CfL_Prediction.glsl"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ArtCNN",
+      "type": "git",
+      "repo": "https://github.com/Artoriuz/ArtCNN.git",
+      "track": "latest-tag",
+      "tag_pattern": "v\\d+\\.\\d+\\.\\d+",
+      "revision": "v1.6.2",
+      "license_marker": "MIT License",
+      "files": [
+        {
+          "source": "GLSL/ArtCNN_C4F16.glsl",
+          "sha256": "03d0b3d31cb82c898a94a46663021a3e8f02c5a21d69c5cfdf0208de4bfd453e",
+          "dest": [
+            "mpvconf/alienware/shaders/02_ArtCNN_C4F16.glsl"
+          ]
+        },
+        {
+          "source": "GLSL/ArtCNN_C4F32.glsl",
+          "sha256": "f773bce6cf5fe7e5e5d599a695edd40df5cd7a20c3d08c4d164d07591d5bead3",
+          "dest": [
+            "mpvconf/alienware/shaders/02_ArtCNN_C4F32.glsl"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "FSRCNNX",
+      "type": "release-asset",
+      "repo": "https://github.com/igv/FSRCNN-TensorFlow.git",
+      "track": "latest-tag",
+      "tag_pattern": "\\d+\\.\\d+",
+      "revision": "1.1",
+      "license_marker": "GNU Lesser General Public",
+      "files": [
+        {
+          "source": "FSRCNNX_x2_16-0-4-1.glsl",
+          "sha256": "d5a24a271e5d9a3f7f7a053b150c460a44c25b3cf7f770857d57cc3a2e1c9965",
+          "dest": [
+            "mpvconf/alienware/shaders/02_FSRCNNX_x2_16-0-4-1.glsl"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SSimDownscaler",
+      "type": "git",
+      "repo": "https://gist.github.com/igv/36508af3ffc84410fe39761d6969be10.git",
+      "track": "head",
+      "revision": "38992bce7f9ff844f800820df0908692b65bb74a",
+      "license_marker": "GNU Lesser General Public",
+      "files": [
+        {
+          "source": "SSimDownscaler.glsl",
+          "sha256": "f46f4710a162d17058b9d82ed8610588b0c04d7be07cef6bf2a8c4077828f804",
+          "dest": [
+            "mpvconf/alienware/shaders/03_SSimDownscaler.glsl"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SGSR",
+      "type": "git",
+      "repo": "https://gist.github.com/agyild/7715b6b1f38427839d58f80884902cab.git",
+      "track": "head",
+      "revision": "0ac71744883918af581f0824435e46b3b364a0d0",
+      "license_marker": "BSD-3-Clause",
+      "files": [
+        {
+          "source": "SGSR.glsl",
+          "sha256": "acfd4f08047306dbec70d69e41c070fd45004452acabed650cf66c14e76df236",
+          "dest": [
+            "mpvconf/alienware/shaders/02_SGSR.glsl",
+            "mpvconf/lenovo/shaders/02_SGSR.glsl"
+          ]
+        }
+      ]
+    }
+  ],
+  "watched": [
+    {
+      "name": "Inter",
+      "repo": "https://github.com/rsms/inter.git",
+      "track": "latest-tag",
+      "tag_pattern": "v\\d+\\.\\d+",
+      "revision": "v4.1",
+      "action": "The Netflix skin embeds a Latin subset of Inter. If the release matters, subset and embed it again, and update THIRD_PARTY_NOTICES.md."
+    },
+    {
+      "name": "trash-guides-ptbr",
+      "repo": "https://github.com/marcosviniciusi/trash-guides-ptbr.git",
+      "track": "head",
+      "revision": "013128870f2eae84c8a4a83f668ba8eeeabd9e15",
+      "paths": [
+        "custom-formats/*brazilian*"
+      ],
+      "action": "The source has no license file: do not copy its files. Check which Brazilian release groups appeared or left, and update SEL/trash-guides-ptbr.json by hand."
+    }
+  ]
+}

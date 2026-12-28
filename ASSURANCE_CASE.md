@@ -36,7 +36,7 @@ Supporting tooling (`.github/scripts/`, GitHub Actions workflows) runs only in C
 | Compromised dependency or GitHub Action | Inject code into CI to alter files or steal tokens | Actions pinned by full commit SHA; Python tools installed with `--require-hashes` and npm tools with `npm ci` from a lock file; Dependabot with a seven-day cooldown; `zizmor` audits the workflows; workflows default to read-only `permissions`; `persist-credentials: false` on checkout |
 | Network attacker | Tamper with files in transit | All distribution is HTTPS-only from `github.com` and `raw.githubusercontent.com` |
 | Account takeover | Push malicious changes as the maintainer | GitHub-enforced 2FA; secret scanning and push protection; `Protect main` ruleset blocks force pushes and deletion |
-| Third-party shader or font origin | Ship altered upstream files | Origin and license of every bundled file recorded in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); license headers checked by `validate.py` |
+| Third-party shader or font origin | Ship altered upstream files | Origin and license of every bundled file recorded in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); license headers checked by `validate.py`; each shader pinned by SHA-256 in [`upstream.json`](.github/scripts/upstream.json), and newer versions arrive only as draft pull requests to review |
 
 Out of scope: vulnerabilities in AIOStreams, `mpv`, browsers or GPU drivers themselves (report those upstream), and the security of the user's own AIOStreams instance.
 
@@ -65,7 +65,7 @@ Out of scope: vulnerabilities in AIOStreams, `mpv`, browsers or GPU drivers them
 | CWE-200 (exposure of information) via tracking resources | Skins loading remote images or fonts | No external resource loads in skins; reviewed in every PR |
 | CWE-78 (command injection) | Lua scripts, workflow `run:` steps | Lua uses only the `mp` API with no `os`/`io` calls; workflows do not interpolate untrusted event data into shell commands; CodeQL (`codeql.yml`) analyzes workflows, Python and JavaScript on every pull request |
 | CWE-798 / CWE-312 (hard-coded or exposed credentials) | Any file | No credentials in the repository; secret scanning with push protection |
-| CWE-1104 (unmaintained third-party components) | Actions, Python and npm tools, shaders | Dependabot daily updates; upstream origins recorded for shaders |
+| CWE-1104 (unmaintained third-party components) | Actions, Python and npm tools, shaders | Dependabot daily updates; `update-upstream.yml` checks the shaders' upstreams weekly |
 | CWE-20 (improper input validation) | Regex in formatter and SEL expressions | Malformed regex or JSON is rejected by CI; `recheck` rejects catastrophic backtracking; patterns are tested against sample release names before merge |
 
 ## Security Review
