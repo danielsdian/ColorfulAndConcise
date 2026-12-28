@@ -11,6 +11,8 @@ Original content in this repository (formatters, Stream Expressions, CSS skins, 
 | `mpvconf/*/shaders/02_SGSR.glsl` | Snapdragon Game Super Resolution v1 by Qualcomm, ported to mpv by [agyild](https://gist.github.com/agyild/7715b6b1f38427839d58f80884902cab) | Qualcomm Innovation Center, Inc. | BSD-3-Clause ([text](LICENSES/BSD-3-Clause.txt)) |
 | `CSS Skins/netflix.css` and its source `CSS Skins/src/themes/netflix.css` (embedded `@font-face`) | [Inter](https://github.com/rsms/inter) 4.001, Latin subset | The Inter Project Authors | SIL OFL 1.1 ([text](CSS%20Skins/fonts/Inter-OFL.txt)) |
 
+The shaders' pinned revision and SHA-256 are recorded in [`.github/scripts/upstream.json`](.github/scripts/upstream.json). `update-upstream.yml` proposes newer versions in a draft pull request.
+
 The same licensing is recorded in machine-readable form in [`REUSE.toml`](REUSE.toml) ([REUSE 3.3](https://reuse.software/spec-3.3/)), checked in CI by `python .github/scripts/validate.py reuse`.
 
 `LICENSES/LGPL-3.0-or-later.txt` also contains the GNU GPL v3 text, which the LGPL v3 builds on.

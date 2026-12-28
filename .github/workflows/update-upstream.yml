@@ -1,0 +1,68 @@
+name: Update Vendored Files
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Mondays 10:00 UTC (07:00 America/Sao_Paulo).
+    - cron: "0 10 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-upstream
+  cancel-in-progress: false
+
+jobs:
+  pull-request:
+    name: Propose newer vendored files
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Logic lives in the script. Upstream files are copied, never executed.
+      - name: Copy newer upstream files
+        id: update
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/upstream.py update
+
+      # Always a draft, and without signoff: the DCO check keeps it from being
+      # merged until the maintainer has reviewed it and signed it off.
+      - name: Open a draft pull request
+        if: ${{ !cancelled() && steps.update.outputs.changed == 'true' }}
+        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03  # v8.1.4
+        with:
+          token: ${{ secrets.CHANGELOG_APP_TOKEN }}
+          branch: automation/update-upstream
+          delete-branch: true
+          draft: always-true
+          add-paths: |
+            mpvconf/*/shaders/*.glsl
+            .github/scripts/upstream.json
+          title: ${{ steps.update.outputs.title }}
+          commit-message: ${{ steps.update.outputs.title }}
+          body-path: ${{ steps.update.outputs.body-path }}
+
+  watch:
+    name: Report changes in watched sources
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Open an issue for each new change
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/upstream.py watch

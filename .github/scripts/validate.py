@@ -58,6 +58,7 @@ SCRIPTS_DIR = pathlib.Path(__file__).resolve().parent
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 import build_skins  # noqa: E402
+import upstream  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SCRIPTS = pathlib.Path(__file__).resolve().parent
@@ -1043,6 +1044,15 @@ def _find_luac() -> str | None:
     return None
 
 
+def check_upstream(r: Reporter, args) -> None:
+    """Bundled third-party files match the SHA-256 recorded in upstream.json."""
+    problems = upstream.verify(ROOT)
+    for path, problem in problems:
+        r.error(problem, ROOT / path)
+    if not problems:
+        r.ok("Bundled third-party files match upstream.json")
+
+
 def check_mpv(r: Reporter, args) -> None:
     """mpv: Lua 5.4 syntax (luac -p) and GLSL shader headers."""
     luac = _find_luac()
@@ -1374,6 +1384,7 @@ CHECKS: dict[str, Callable[[Reporter, argparse.Namespace], None]] = {
     "workflows": check_workflows,
     "css": check_css,
     "mpv": check_mpv,
+    "upstream": check_upstream,
     "links": check_links,
     "reuse": check_reuse,
     "tests": check_tests,
