@@ -177,7 +177,7 @@ def landed_commits(source: str, revisions: str) -> list[tuple[int, str]]:
             subjects = git(
                 "log", "--reverse", "--no-merges", "--format=%s", f"{first_parent}..{sha}", "--", source,
             ).splitlines()
-        commits += [(int(landed), s.strip()) for s in subjects if s.strip() and "[skip ci]" not in s]
+        commits += [(int(landed), s.strip()) for s in subjects if s.strip()]
     return commits
 
 
@@ -240,8 +240,14 @@ def main(argv: list[str] | None = None) -> int:
             revisions = args.after
         else:
             revisions = f"{start_commit(md_file, args.after, manual_before, push_before)}..{args.after}"
-        commits = landed_commits(target_file, revisions)
-        if not commits:
+        entries = []
+        for index, (landed, subject) in enumerate(landed_commits(target_file, revisions)):
+            # The commit that added the file is its release, whatever its subject says.
+            if new_file and index == 0:
+                entries.append((landed, subject, "- Initial release."))
+            elif "[skip ci]" not in subject and (line := bullet(subject)):
+                entries.append((landed, subject, line))
+        if not entries:
             continue
 
         # Only ask Community once there is something to write.
@@ -251,10 +257,7 @@ def main(argv: list[str] | None = None) -> int:
         content = "" if new_file else md_path.read_text(encoding="utf-8").lstrip()
         original = content
         added: dict[tuple[int, ...], list[str]] = {}
-        for index, (landed, subject) in enumerate(commits):
-            line = "- Initial release." if new_file and index == 0 else bullet(subject)
-            if not line:
-                continue
+        for landed, subject, line in entries:
             if item:
                 version = community_version(landed, item)
             else:

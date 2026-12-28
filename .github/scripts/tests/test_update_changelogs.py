@@ -126,6 +126,27 @@ def test_regenerates_every_entry_since_the_last_changelog_update(repo):
     assert text == "## 1.0.0\n\n- Initial skin.\n- Red links.\n- Green links.\n"
 
 
+def test_community_is_not_asked_when_there_is_nothing_to_write(repo, monkeypatch):
+    commit(repo, "CSS Skins/demo.css", "a {}\n", "feat: initial skin")
+    commit(repo, "CSS Skins/demo_changelog.md", "## 1.0.0\n\n- Initial release.\n", "docs(changelog): update")
+    commit(repo, "CSS Skins/demo.css", "a { color: red; }\n", "chore:")
+    commit(repo, "CSS Skins/demo.css", "a { color: blue; }\n", "fix: hidden [skip ci]")
+    monkeypatch.setattr(uc, "published_items", lambda: pytest.fail("asked Community"))
+
+    assert uc.main([]) == 0
+
+
+def test_the_commit_that_added_a_file_is_its_release_even_when_skipped(repo):
+    root, _ = repo
+    commit(repo, "CSS Skins/demo.css", "a {}\n", "feat: initial skin [skip ci]")
+    commit(repo, "CSS Skins/demo.css", "a { color: red; }\n", "fix: red links")
+
+    assert uc.main([]) == 0
+
+    text = (root / "CSS Skins/demo_changelog.md").read_text(encoding="utf-8")
+    assert text == "## 1.0.0\n\n- Initial release.\n- Red links.\n"
+
+
 def test_published_item_follows_community_numbers(repo, monkeypatch):
     root, _ = repo
     commit(repo, "CSS Skins/demo.css", "a {}\n", "feat: initial skin")
