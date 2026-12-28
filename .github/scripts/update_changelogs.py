@@ -2,7 +2,13 @@
 """Generate changelog entries from commits to the active source files.
 
 Used by `.github/workflows/update-changelogs.yml`, which opens a pull request
-with the result. Run it locally to preview what the workflow would write:
+with the result. Version numbers follow AIOStreams Community: an item that is
+published there takes the number Community gave the change (read from its public
+API); any other file keeps the number at the top of its changelog, because
+Community does not give an item under review a new one.
+
+Run it locally (it needs to reach Community) to preview what the workflow would
+write:
 
     python .github/scripts/update_changelogs.py --dry-run
     python .github/scripts/update_changelogs.py --dry-run --before abc1234
@@ -15,13 +21,24 @@ are regenerated instead of dropped while the changelog PR is still open.
 from __future__ import annotations
 
 import argparse
+import datetime
+import json
 import os
 import pathlib
 import re
 import subprocess
 import sys
+import urllib.parse
+import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
+
+COMMUNITY_API = "https://community.aiostreams.org/v1"
+COMMUNITY_AUTHOR = "sterzeck"
+RAW_URL = "https://raw.githubusercontent.com/danielsdian/ColorfulAndConcise/"
+# A check this long after a commit has seen it, whatever GitHub's raw cache held.
+CHECK_MARGIN = 600
+VERSION_HEADING = re.compile(r"^##\s+(\d+)\.(\d+)\.(\d+)\s*$", re.MULTILINE)
 
 # Every file these patterns match is shared on AIOStreams Community or imported by
 # URL, so it has a changelog: "<name>_changelog.md" next to it. A new file is
@@ -68,23 +85,6 @@ def start_commit(md_file: str, after: str, manual_before: str, push_before: str)
     return f"{after}~1"
 
 
-def next_version(content: str, commits: list[str]) -> str:
-    match = re.search(r"^##\s+(\d+)\.(\d+)\.(\d+)", content, re.MULTILINE)
-    major, minor, patch = map(int, match.groups()) if match else (1, 0, 0)
-
-    tags = [tuple(map(int, m.group(1).split("."))) for c in commits
-            if (m := re.search(r"\[v?(\d+\.\d+\.\d+)\]", c))]
-    # The highest [vX.Y.Z] tag wins, and only if it moves the version forward:
-    # anything else would repeat or reorder sections.
-    if tags and (not match or max(tags) > (major, minor, patch)):
-        return ".".join(map(str, max(tags)))
-    if any(re.match(r"^[a-z]+(\([^)]+\))?!:", c, re.I) or "BREAKING" in c for c in commits):
-        return f"{major + 1}.0.0"
-    if any(re.match(r"^feat(\([^)]+\))?:", c, re.I) for c in commits):
-        return f"{major}.{minor + 1}.0"
-    return f"{major}.{minor}.{patch + 1}"
-
-
 def bullet(subject: str) -> str | None:
     clean = re.sub(r"\[v?\d+\.\d+\.\d+\]\s*", "", subject).strip()
     clean = re.sub(r"^(feat|fix|chore|refactor|perf|docs)(\([^)]+\))?!?:\s*", "", clean, flags=re.I).strip()
@@ -96,22 +96,114 @@ def bullet(subject: str) -> str | None:
     return f"- {clean}"
 
 
-def initial_history(source: str, after: str) -> str:
-    """Content of a changelog that does not exist yet, built from the source's history.
+def community_get(path: str) -> dict:
+    # Always the https COMMUNITY_API above: only the path and query vary.
+    request = urllib.request.Request(
+        f"{COMMUNITY_API}{path}",
+        headers={"Accept": "application/json", "User-Agent": "ColorfulAndConcise-changelogs"},
+    )
+    with urllib.request.urlopen(request, timeout=30) as response:
+        return json.load(response)
 
-    The commit that added the source is 1.0.0, the version AIOStreams Community
-    gives a newly shared item; each later commit gets its own section above it.
+
+def epoch(timestamp: str) -> float:
+    return datetime.datetime.fromisoformat(timestamp.replace("Z", "+00:00")).timestamp()
+
+
+def source_path(url: str) -> str | None:
+    """Repository path of a Community item's linked file, if it is one of ours."""
+    if not url.startswith(RAW_URL):
+        return None
+    ref_and_path = url[len(RAW_URL):].removeprefix("refs/heads/")
+    return urllib.parse.unquote(ref_and_path.partition("/")[2]) or None
+
+
+def published_items() -> dict[str, dict]:
+    """Source path -> versions (oldest first) and last check of each published item.
+
+    Items under review are not in the public API.
     """
-    subjects = git("log", "--reverse", "--no-merges", "--format=%s", after, "--", source)
-    commits = [line.strip() for line in subjects.splitlines() if line.strip()]
-    if not commits:
-        return ""
-    content = "## 1.0.0\n\n- Initial release.\n"
-    for commit in commits[1:]:
-        entry = None if "[skip ci]" in commit else bullet(commit)
-        if entry:
-            content = f"## {next_version(content, [commit])}\n\n{entry}\n\n{content}"
-    return content
+    ids, cursor = [], 0
+    while cursor is not None:
+        page = community_get(f"/items?author={COMMUNITY_AUTHOR}&cursor={int(cursor)}")
+        ids += [item["id"] for item in page["items"] if item["author"]["handle"] == COMMUNITY_AUTHOR]
+        cursor = page.get("next")
+
+    published = {}
+    for item_id in ids:
+        detail = community_get(f"/items/{urllib.parse.quote(item_id, safe='')}")
+        source = detail.get("source") or {}
+        path = source_path(source.get("url") or "")
+        versions = sorted(
+            (tuple(map(int, v["version"].split("."))), epoch(v["createdAt"])) for v in detail["versions"]
+        )
+        if path and versions:
+            checked = source.get("checkedAt")
+            published[path] = {"versions": versions, "checked": epoch(checked) if checked else 0}
+    return published
+
+
+def community_version(landed: float, item: dict) -> tuple[int, ...]:
+    """Version a published item gave, or will give, a change that reached main then."""
+    for version, created in item["versions"]:
+        if created >= landed:
+            return version
+    major, minor, patch = item["versions"][-1][0]
+    # Checked since the change without a new version: there was nothing new for it.
+    if item["checked"] >= landed + CHECK_MARGIN:
+        return major, minor, patch
+    return major, minor, patch + 1
+
+
+def unpublished_version(current: tuple[int, ...], subject: str) -> tuple[int, ...]:
+    """Version of a change to a file Community has not published.
+
+    It stays put; a [vX.Y.Z] tag moves it, for an item first shared with another number.
+    """
+    tag = re.search(r"\[v?(\d+)\.(\d+)\.(\d+)\]", subject)
+    return max(current, tuple(map(int, tag.groups()))) if tag else current
+
+
+def landed_commits(source: str, revisions: str) -> list[tuple[int, str]]:
+    """(time it reached main, subject) of each change to the source, oldest first."""
+    log_output = git("log", "--reverse", "--first-parent", "--format=%H%x09%ct%x09%P%x09%s", revisions, "--", source)
+    commits = []
+    for line in log_output.splitlines():
+        sha, landed, parents, subject = line.split("\t", 3)
+        subjects = [subject]
+        first_parent, *merged = parents.split() or [""]
+        if merged:
+            # A merge commit is not a change of its own: take what it brought in.
+            subjects = git(
+                "log", "--reverse", "--no-merges", "--format=%s", f"{first_parent}..{sha}", "--", source,
+            ).splitlines()
+        commits += [(int(landed), s.strip()) for s in subjects if s.strip()]
+    return commits
+
+
+def top_version(content: str) -> tuple[int, ...]:
+    match = VERSION_HEADING.search(content)
+    return tuple(map(int, match.groups())) if match else (1, 0, 0)
+
+
+def add_bullet(content: str, version: tuple[int, ...], line: str) -> str:
+    """Add one entry to the version's section, creating it in version order."""
+    headings = list(VERSION_HEADING.finditer(content))
+    for index, heading in enumerate(headings):
+        found = tuple(map(int, heading.groups()))
+        if found > version:
+            continue
+        head = content[:heading.start()]
+        if found < version:
+            return f"{head}## {'.'.join(map(str, version))}\n\n{line}\n\n{content[heading.start():]}"
+        end = headings[index + 1].start() if index + 1 < len(headings) else len(content)
+        section = content[heading.start():end].rstrip("\n")
+        if line in section.splitlines():
+            return content
+        tail = content[end:]
+        return f"{head}{section}\n{line}\n" + (f"\n{tail}" if tail else "")
+    older = f"{content.rstrip()}\n\n" if content.strip() else ""
+    return f"{older}## {'.'.join(map(str, version))}\n\n{line}\n"
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -135,44 +227,55 @@ def main(argv: list[str] | None = None) -> int:
         if value and not is_commit_sha(value):
             parser.error(f"{name} must be a 7-40 character hex commit SHA, got {value!r}")
     changed = 0
+    published = None
 
     for target_file, md_file in targets().items():
         md_path = ROOT / md_file
-        if not md_path.exists():
+        new_file = not md_path.exists()
+        if new_file:
             # A replay from --before would leave a partial first changelog that
             # no later run completes; a run without it builds the whole history.
             if manual_before:
                 continue
-            history = initial_history(target_file, args.after)
-            if history:
-                changed += 1
-                if args.dry_run:
-                    print(f"--- {md_file}\n{history}", end="")
-                else:
-                    md_path.write_text(history, encoding="utf-8", newline="\n")
+            revisions = args.after
+        else:
+            revisions = f"{start_commit(md_file, args.after, manual_before, push_before)}..{args.after}"
+        entries = []
+        for index, (landed, subject) in enumerate(landed_commits(target_file, revisions)):
+            # The commit that added the file is its release, whatever its subject says.
+            if new_file and index == 0:
+                entries.append((landed, subject, "- Initial release."))
+            elif "[skip ci]" not in subject and (line := bullet(subject)):
+                entries.append((landed, subject, line))
+        if not entries:
             continue
 
-        # Merge commits (e.g. "Merge branch 'main' into ...") are not changes
-        # of their own and must not become entries.
-        log_output = git(
-            "log", "--reverse", "--no-merges", "--format=%s",
-            f"{start_commit(md_file, args.after, manual_before, push_before)}..{args.after}", "--", target_file,
-        )
-        commits = [line.strip() for line in log_output.splitlines() if line.strip() and "[skip ci]" not in line]
-        if not commits:
-            continue
+        # Only ask Community once there is something to write.
+        if published is None:
+            published = published_items()
+        item = published.get(target_file)
+        content = "" if new_file else md_path.read_text(encoding="utf-8").lstrip()
+        original = content
+        added: dict[tuple[int, ...], list[str]] = {}
+        for landed, subject, line in entries:
+            if item:
+                version = community_version(landed, item)
+            else:
+                version = unpublished_version(top_version(content), subject)
+            updated = add_bullet(content, version, line)
+            if updated != content:
+                content = updated
+                added.setdefault(version, []).append(line)
 
-        content = md_path.read_text(encoding="utf-8").lstrip() if md_path.exists() else ""
-        bullets = [b for b in map(bullet, commits) if b]
-        if not bullets:
+        if content == original:
             continue
-
-        new_section = f"## {next_version(content, commits)}\n\n" + "\n".join(bullets) + "\n\n"
         changed += 1
         if args.dry_run:
-            print(f"--- {md_file}\n{new_section}", end="")
+            print(f"--- {md_file}")
+            for version, lines in sorted(added.items(), reverse=True):
+                print(f"## {'.'.join(map(str, version))}\n\n" + "\n".join(lines) + "\n")
         else:
-            md_path.write_text((new_section + content).rstrip("\n") + "\n", encoding="utf-8", newline="\n")
+            md_path.write_text(content.rstrip("\n") + "\n", encoding="utf-8", newline="\n")
 
     if args.dry_run and not changed:
         print("No pending changelog entries.")

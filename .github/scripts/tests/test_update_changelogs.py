@@ -1,4 +1,4 @@
-"""Tests for update_changelogs.py: version bumps, bullets and a real git history."""
+"""Tests for update_changelogs.py: Community version numbers, bullets and a real git history."""
 
 from __future__ import annotations
 
@@ -9,25 +9,76 @@ import pytest
 import update_changelogs as uc
 
 
-@pytest.mark.parametrize("commits, expected", [
-    (["fix: a"], "1.2.4"),
-    (["docs: a", "feat(css): b"], "1.3.0"),
-    (["feat!: drop old layout"], "2.0.0"),
-    (["refactor: x BREAKING"], "2.0.0"),
-    (["fix: a [v5.0.0]"], "5.0.0"),
-    (["fix: a [v2.0.0]", "fix: b [v1.0.5]"], "2.0.0"),
+def published(*versions, checked=0):
+    return {"versions": list(versions), "checked": checked}
+
+
+@pytest.mark.parametrize("landed, checked, expected", [
+    (50, 0, (1, 0, 0)),       # the first version holds everything before it
+    (150, 0, (1, 0, 1)),      # a version created after the change holds it
+    (201, 0, (1, 0, 2)),      # Community has not looked yet: the next patch
+    (201, 500, (1, 0, 2)),    # checked too soon after the change to tell
+    (201, 801, (1, 0, 1)),    # checked well after it and made no version
 ])
-def test_next_version(commits, expected):
-    assert uc.next_version("## 1.2.3\n\n- old\n", commits) == expected
+def test_community_version(landed, checked, expected):
+    item = published(((1, 0, 0), 100), ((1, 0, 1), 200), checked=checked)
+    assert uc.community_version(landed, item) == expected
 
 
-@pytest.mark.parametrize("tag", ["1.0.0", "1.2.3"])
-def test_next_version_ignores_a_tag_that_does_not_move_forward(tag):
-    assert uc.next_version("## 1.2.3\n\n- old\n", [f"fix: a [v{tag}]"]) == "1.2.4"
+@pytest.mark.parametrize("subject, expected", [
+    ("feat: a", (1, 1, 0)),
+    ("feat!: drop old layout", (1, 1, 0)),
+    ("fix: a [v2.0.0]", (2, 0, 0)),
+    ("fix: a [v1.0.0]", (1, 1, 0)),
+])
+def test_unpublished_version_only_moves_on_a_tag(subject, expected):
+    assert uc.unpublished_version((1, 1, 0), subject) == expected
 
 
-def test_next_version_starts_new_changelogs_at_1_0_1():
-    assert uc.next_version("", ["fix: first"]) == "1.0.1"
+@pytest.mark.parametrize("content, version, expected", [
+    ("", (1, 0, 0), "## 1.0.0\n\n- New.\n"),
+    ("## 1.0.0\n\n- Old.\n", (1, 0, 0), "## 1.0.0\n\n- Old.\n- New.\n"),
+    ("## 1.0.0\n\n- Old.\n", (1, 0, 1), "## 1.0.1\n\n- New.\n\n## 1.0.0\n\n- Old.\n"),
+    ("## 1.0.2\n\n- B.\n\n## 1.0.0\n\n- A.\n", (1, 0, 1),
+     "## 1.0.2\n\n- B.\n\n## 1.0.1\n\n- New.\n\n## 1.0.0\n\n- A.\n"),
+    ("## 1.0.1\n\n- B.\n\n## 1.0.0\n\n- A.\n", (1, 0, 1),
+     "## 1.0.1\n\n- B.\n- New.\n\n## 1.0.0\n\n- A.\n"),
+    ("## 1.0.1\n\n- B.\n", (1, 0, 0), "## 1.0.1\n\n- B.\n\n## 1.0.0\n\n- New.\n"),
+    ("## 1.0.0\n\n- New.\n", (1, 0, 0), "## 1.0.0\n\n- New.\n"),
+])
+def test_add_bullet(content, version, expected):
+    assert uc.add_bullet(content, version, "- New.") == expected
+
+
+@pytest.mark.parametrize("url, expected", [
+    (uc.RAW_URL + "refs/heads/main/CSS%20Skins/demo.css", "CSS Skins/demo.css"),
+    (uc.RAW_URL + "main/Regex/preferred-ptbr.json", "Regex/preferred-ptbr.json"),
+    ("https://raw.githubusercontent.com/someone/else/main/a.css", None),
+    ("", None),
+])
+def test_source_path(url, expected):
+    assert uc.source_path(url) == expected
+
+
+def test_published_items_reads_every_page_of_the_authors_items(monkeypatch):
+    def item(item_id, handle="sterzeck"):
+        return {"id": item_id, "author": {"handle": handle}}
+
+    responses = {
+        "/items?author=sterzeck&cursor=0": {"items": [item("a"), item("x", "other")], "next": 1},
+        "/items?author=sterzeck&cursor=1": {"items": [item("b")], "next": None},
+        "/items/a": {
+            "source": {"url": uc.RAW_URL + "main/SEL/a.json", "checkedAt": "1970-01-01T00:05:00Z"},
+            "versions": [{"version": "1.0.1", "createdAt": "1970-01-01T00:03:20Z"},
+                         {"version": "1.0.0", "createdAt": "1970-01-01T00:01:40Z"}],
+        },
+        "/items/b": {"source": None, "versions": []},
+    }
+    monkeypatch.setattr(uc, "community_get", responses.__getitem__)
+
+    assert uc.published_items() == {
+        "SEL/a.json": {"versions": [((1, 0, 0), 100), ((1, 0, 1), 200)], "checked": 300},
+    }
 
 
 @pytest.mark.parametrize("subject, expected", [
@@ -45,6 +96,7 @@ def repo(tmp_path, monkeypatch):
     monkeypatch.setattr(uc, "ROOT", tmp_path)
     for var in ("MANUAL_BEFORE_SHA", "PUSH_BEFORE_SHA", "AFTER_SHA"):
         monkeypatch.delenv(var, raising=False)
+    monkeypatch.setattr(uc, "published_items", dict)  # nothing published unless a test says so
     git = lambda *a: subprocess.run(["git", *a], cwd=tmp_path, check=True, capture_output=True)  # noqa: E731
     git("init", "-q", "-b", "main")
     git("config", "user.email", "test@example.com")
@@ -71,7 +123,74 @@ def test_regenerates_every_entry_since_the_last_changelog_update(repo):
     assert uc.main([]) == 0
 
     text = (root / "CSS Skins/demo_changelog.md").read_text(encoding="utf-8")
-    assert text == "## 1.0.1\n\n- Red links.\n- Green links.\n\n## 1.0.0\n\n- Initial skin.\n"
+    assert text == "## 1.0.0\n\n- Initial skin.\n- Red links.\n- Green links.\n"
+
+
+def test_community_is_not_asked_when_there_is_nothing_to_write(repo, monkeypatch):
+    commit(repo, "CSS Skins/demo.css", "a {}\n", "feat: initial skin")
+    commit(repo, "CSS Skins/demo_changelog.md", "## 1.0.0\n\n- Initial release.\n", "docs(changelog): update")
+    commit(repo, "CSS Skins/demo.css", "a { color: red; }\n", "chore:")
+    commit(repo, "CSS Skins/demo.css", "a { color: blue; }\n", "fix: hidden [skip ci]")
+    monkeypatch.setattr(uc, "published_items", lambda: pytest.fail("asked Community"))
+
+    assert uc.main([]) == 0
+
+
+def test_the_commit_that_added_a_file_is_its_release_even_when_skipped(repo):
+    root, _ = repo
+    commit(repo, "CSS Skins/demo.css", "a {}\n", "feat: initial skin [skip ci]")
+    commit(repo, "CSS Skins/demo.css", "a { color: red; }\n", "fix: red links")
+
+    assert uc.main([]) == 0
+
+    text = (root / "CSS Skins/demo_changelog.md").read_text(encoding="utf-8")
+    assert text == "## 1.0.0\n\n- Initial release.\n- Red links.\n"
+
+
+def test_published_item_follows_community_numbers(repo, monkeypatch):
+    root, _ = repo
+    commit(repo, "CSS Skins/demo.css", "a {}\n", "feat: initial skin")
+    commit(repo, "CSS Skins/demo_changelog.md", "## 1.0.4\n\n- Initial skin.\n", "docs(changelog): update")
+    commit(repo, "CSS Skins/demo.css", "a { color: red; }\n", "feat: red links")
+    now = int(head_time(repo))
+    item = published(((1, 0, 4), now - 3600))
+    monkeypatch.setattr(uc, "published_items", lambda: {"CSS Skins/demo.css": item})
+
+    assert uc.main([]) == 0
+    # A second run over the same range adds nothing.
+    assert uc.main([]) == 0
+
+    text = (root / "CSS Skins/demo_changelog.md").read_text(encoding="utf-8")
+    assert text == "## 1.0.5\n\n- Red links.\n\n## 1.0.4\n\n- Initial skin.\n"
+
+
+def test_published_item_without_a_changelog_gets_its_whole_history(repo, monkeypatch):
+    root, _ = repo
+    monkeypatch.setenv("GIT_COMMITTER_DATE", "@1000000000 +0000")
+    commit(repo, "CSS Skins/demo.css", "a {}\n", "feat: initial skin")
+    monkeypatch.setenv("GIT_COMMITTER_DATE", "@1000000100 +0000")
+    commit(repo, "CSS Skins/demo.css", "a { color: red; }\n", "fix: red links")
+    item = published(((1, 0, 1), 1000000050))
+    monkeypatch.setattr(uc, "published_items", lambda: {"CSS Skins/demo.css": item})
+
+    assert uc.main([]) == 0
+
+    text = (root / "CSS Skins/demo_changelog.md").read_text(encoding="utf-8")
+    assert text == "## 1.0.2\n\n- Red links.\n\n## 1.0.1\n\n- Initial release.\n"
+
+
+def test_merge_commit_counts_as_its_commits_when_it_reached_main(repo, monkeypatch):
+    _, git = repo
+    commit(repo, "CSS Skins/demo.css", "a {}\n", "feat: initial skin")
+    base = head(repo)
+    git("checkout", "-q", "-b", "topic")
+    commit(repo, "CSS Skins/demo.css", "a { color: red; }\n", "fix: red links")
+    git("checkout", "-q", "main")
+    git("merge", "-q", "--no-ff", "-m", "Merge pull request #1", "topic")
+
+    landed = uc.landed_commits("CSS Skins/demo.css", f"{base}..HEAD")
+
+    assert landed == [(int(head_time(repo)), "fix: red links")]
 
 
 def test_dry_run_writes_nothing(repo, capsys):
@@ -135,6 +254,12 @@ def head(repo, ref="HEAD"):
     return subprocess.run(["git", "rev-parse", ref], cwd=root, check=True, capture_output=True, text=True).stdout.strip()
 
 
+def head_time(repo, ref="HEAD"):
+    root, _ = repo
+    return subprocess.run(["git", "log", "-1", "--format=%ct", ref], cwd=root, check=True,
+                          capture_output=True, text=True).stdout.strip()
+
+
 def test_start_commit_order(repo, monkeypatch):
     root, _ = repo
     commit(repo, "CSS Skins/demo.css", "a {}\n", "feat: initial skin")
@@ -160,7 +285,7 @@ def test_new_changelog_covers_the_whole_history_whatever_was_pushed(repo, monkey
     assert uc.main([]) == 0
 
     text = (root / "CSS Skins/demo_changelog.md").read_text(encoding="utf-8")
-    assert text == "## 1.0.2\n\n- Blue links.\n\n## 1.0.1\n\n- Red links.\n\n## 1.0.0\n\n- Initial release.\n"
+    assert text == "## 1.0.0\n\n- Initial release.\n- Red links.\n- Blue links.\n"
 
 
 def test_replay_with_before_does_not_start_a_changelog(repo):
@@ -183,7 +308,7 @@ def test_new_changelog_skips_commits_without_an_entry(repo):
     assert uc.main([]) == 0
 
     text = (root / "CSS Skins/demo_changelog.md").read_text(encoding="utf-8")
-    assert text == "## 1.1.0\n\n- Green links.\n\n## 1.0.0\n\n- Initial release.\n"
+    assert text == "## 1.0.0\n\n- Initial release.\n- Green links.\n"
 
 
 def test_commits_without_a_usable_subject_write_nothing(repo, capsys):
