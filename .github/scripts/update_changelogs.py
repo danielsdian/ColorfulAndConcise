@@ -34,12 +34,14 @@ FIXED_TARGETS = {
     "QuickFilters/quick-filters-ptbr.json": "QuickFilters/quick-filters-ptbr_changelog.md",
     "Regex/preferred-ptbr.json": "Regex/preferred-ptbr_changelog.md",
     "QuickFilters/quick-filters-en.json": "QuickFilters/quick-filters-en_changelog.md",
+    "Templates/colorful-concise-ptbr.json": "Templates/colorful-concise-ptbr_changelog.md",
 }
 
-# Fixed targets that have no changelog yet: it is created on their next change.
+# Targets whose changelog may not exist yet: the script creates it from their history.
 CREATE_IF_MISSING = {"Regex/preferred-ptbr.json", "QuickFilters/quick-filters-en.json",
                      "Formatter/Sterzeck_formatter_mono.json",
-                     "Badges/colorful-concise-core.json", "Badges/colorful-concise-ptbr.json"}
+                     "Badges/colorful-concise-core.json", "Badges/colorful-concise-ptbr.json",
+                     "Templates/colorful-concise-ptbr.json"}
 
 
 def git(*args: str) -> str:
@@ -107,6 +109,24 @@ def bullet(subject: str) -> str | None:
     return f"- {clean}"
 
 
+def initial_history(source: str, after: str) -> str:
+    """Content of a changelog that does not exist yet, built from the source's history.
+
+    The commit that added the source is 1.0.0, the version AIOStreams Community
+    gives a newly shared item; each later commit gets its own section above it.
+    """
+    subjects = git("log", "--reverse", "--no-merges", "--format=%s", after, "--", source)
+    commits = [line.strip() for line in subjects.splitlines() if line.strip()]
+    if not commits:
+        return ""
+    content = "## 1.0.0\n\n- Initial release.\n"
+    for commit in commits[1:]:
+        entry = None if "[skip ci]" in commit else bullet(commit)
+        if entry:
+            content = f"## {next_version(content, [commit])}\n\n{entry}\n\n{content}"
+    return content
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--before", default=os.environ.get("MANUAL_BEFORE_SHA", ""),
@@ -133,6 +153,16 @@ def main(argv: list[str] | None = None) -> int:
     for target_file, md_file in all_targets.items():
         md_path = ROOT / md_file
         if not md_path.exists() and target_file not in create_if_missing:
+            continue
+
+        if not md_path.exists() and not manual_before:
+            history = initial_history(target_file, args.after)
+            if history:
+                changed += 1
+                if args.dry_run:
+                    print(f"--- {md_file}\n{history}", end="")
+                else:
+                    md_path.write_text(history, encoding="utf-8", newline="\n")
             continue
 
         # Merge commits (e.g. "Merge branch 'main' into ...") are not changes

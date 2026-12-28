@@ -154,7 +154,7 @@ def test_start_commit_order(repo, monkeypatch):
     assert uc.start_commit("CSS Skins/demo_changelog.md", "HEAD", "", "") == "HEAD~1"
 
 
-def test_push_before_sha_sets_the_range_for_a_new_changelog(repo, monkeypatch):
+def test_new_changelog_covers_the_whole_history_whatever_was_pushed(repo, monkeypatch):
     root, _ = repo
     commit(repo, "CSS Skins/demo.css", "a {}\n", "feat: initial skin")
     base = head(repo)
@@ -165,12 +165,26 @@ def test_push_before_sha_sets_the_range_for_a_new_changelog(repo, monkeypatch):
     assert uc.main([]) == 0
 
     text = (root / "CSS Skins/demo_changelog.md").read_text(encoding="utf-8")
-    assert text == "## 1.0.1\n\n- Red links.\n- Blue links.\n"
+    assert text == "## 1.0.2\n\n- Blue links.\n\n## 1.0.1\n\n- Red links.\n\n## 1.0.0\n\n- Initial release.\n"
+
+
+def test_new_changelog_skips_commits_without_an_entry(repo):
+    root, _ = repo
+    commit(repo, "CSS Skins/demo.css", "a {}\n", "feat: initial skin")
+    commit(repo, "CSS Skins/demo.css", "a { color: red; }\n", "chore:")
+    commit(repo, "CSS Skins/demo.css", "a { color: blue; }\n", "fix: hidden [skip ci]")
+    commit(repo, "CSS Skins/demo.css", "a { color: green; }\n", "feat: green links")
+
+    assert uc.main([]) == 0
+
+    text = (root / "CSS Skins/demo_changelog.md").read_text(encoding="utf-8")
+    assert text == "## 1.1.0\n\n- Green links.\n\n## 1.0.0\n\n- Initial release.\n"
 
 
 def test_commits_without_a_usable_subject_write_nothing(repo, capsys):
     root, _ = repo
     commit(repo, "CSS Skins/demo.css", "a {}\n", "feat: initial skin")
+    commit(repo, "CSS Skins/demo_changelog.md", "## 1.0.0\n\n- Initial release.\n", "docs(changelog): update")
     commit(repo, "CSS Skins/demo.css", "a { color: red; }\n", "chore:")
 
     assert uc.main(["--dry-run"]) == 0
@@ -204,7 +218,7 @@ def test_regex_list_changelog_is_created_on_its_first_change(repo):
     assert uc.main([]) == 0
 
     text = (root / "Regex/preferred-ptbr_changelog.md").read_text(encoding="utf-8")
-    assert text == "## 1.1.0\n\n- Add regex list.\n"
+    assert text == "## 1.0.0\n\n- Initial release.\n"
 
 
 def test_creates_the_english_quick_filter_changelog_on_first_change(repo):

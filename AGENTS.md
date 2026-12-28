@@ -37,7 +37,7 @@ This file defines architecture rules, conventions, and guardrails for AI coding 
 
 ## 3. Automated Files (Do Not Edit Manually)
 
-- Never modify `*_changelog.md` files. `.github/workflows/update-changelogs.yml` generates them from source changes on `main` and opens a pull request with them (it needs the repository secret `CHANGELOG_APP_TOKEN`, with `contents: write` and `pull-requests: write`). A new skin's changelog is created on its first change; the other targets are `FIXED_TARGETS` in `.github/scripts/update_changelogs.py`. Never use `[skip ci]`. To recover missed entries or preview a run, see [`.github/instructions/changelogs.instructions.md`](.github/instructions/changelogs.instructions.md).
+- Never modify `*_changelog.md` files. `.github/workflows/update-changelogs.yml` generates them from source changes on `main` and opens a pull request with them (it needs the repository secret `CHANGELOG_APP_TOKEN`, with `contents: write` and `pull-requests: write`). A new skin's changelog, and any target in `CREATE_IF_MISSING`, is created from the file's history, starting at `## 1.0.0`; the other targets are `FIXED_TARGETS` in `.github/scripts/update_changelogs.py`. Never use `[skip ci]`. To recover missed entries or preview a run, see [`.github/instructions/changelogs.instructions.md`](.github/instructions/changelogs.instructions.md).
 
 ## 4. Domain Routing & Validation
 
