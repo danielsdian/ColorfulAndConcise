@@ -302,6 +302,30 @@ def test_missing_tool_is_an_error_when_strict(repo, no_node):
     assert run(validate.check_css, strict=True).errors == 1
 
 
+@pytest.mark.parametrize(("returncode", "lines", "errors"), [
+    (0, ["OK\t{path}"], 0),
+    (1, ["ERROR\t{path}\t3\tunexpected token"], 1),
+    (2, [], 1),
+])
+def test_css_reports_what_the_syntax_helper_prints(repo, monkeypatch, returncode, lines, errors):
+    path = write(repo, "CSS Skins/netflix.css", NETFLIX_OK)
+    stdout = "".join(line.format(path=path) + "\n" for line in lines)
+    monkeypatch.setattr(validate.shutil, "which", lambda name: name)
+    monkeypatch.setattr(validate, "_css_tree_node_path", lambda: str(repo))
+    monkeypatch.setattr(
+        validate.subprocess, "run",
+        lambda cmd, **kwargs: validate.subprocess.CompletedProcess(cmd, returncode, stdout, "boom"),
+    )
+    assert run(validate.check_css).errors == errors
+
+
+def test_css_without_the_npm_tools_is_a_missing_tool(repo, monkeypatch):
+    write(repo, "CSS Skins/netflix.css", NETFLIX_OK)
+    monkeypatch.setattr(validate.shutil, "which", lambda name: name)
+    monkeypatch.setattr(validate, "_css_tree_node_path", lambda: None)
+    assert run(validate.check_css, strict=True).errors == 1
+
+
 # --- links ------------------------------------------------------------------
 
 def test_links_find_broken_local_links_but_skip_code_and_urls(repo):
