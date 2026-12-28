@@ -72,14 +72,12 @@ def next_version(content: str, commits: list[str]) -> str:
     match = re.search(r"^##\s+(\d+)\.(\d+)\.(\d+)", content, re.MULTILINE)
     major, minor, patch = map(int, match.groups()) if match else (1, 0, 0)
 
-    explicit = None
-    for c in commits:
-        m = re.search(r"\[v?(\d+\.\d+\.\d+)\]", c)
-        if m:
-            explicit = m.group(1)
-    # A tag that does not move the version forward would repeat or reorder sections.
-    if explicit and (not match or tuple(map(int, explicit.split("."))) > (major, minor, patch)):
-        return explicit
+    tags = [tuple(map(int, m.group(1).split("."))) for c in commits
+            if (m := re.search(r"\[v?(\d+\.\d+\.\d+)\]", c))]
+    # The highest [vX.Y.Z] tag wins, and only if it moves the version forward:
+    # anything else would repeat or reorder sections.
+    if tags and (not match or max(tags) > (major, minor, patch)):
+        return ".".join(map(str, max(tags)))
     if any(re.match(r"^[a-z]+(\([^)]+\))?!:", c, re.I) or "BREAKING" in c for c in commits):
         return f"{major + 1}.0.0"
     if any(re.match(r"^feat(\([^)]+\))?:", c, re.I) for c in commits):
@@ -140,7 +138,11 @@ def main(argv: list[str] | None = None) -> int:
 
     for target_file, md_file in targets().items():
         md_path = ROOT / md_file
-        if not md_path.exists() and not manual_before:
+        if not md_path.exists():
+            # A replay from --before would leave a partial first changelog that
+            # no later run completes; a run without it builds the whole history.
+            if manual_before:
+                continue
             history = initial_history(target_file, args.after)
             if history:
                 changed += 1

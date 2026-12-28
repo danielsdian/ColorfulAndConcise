@@ -15,6 +15,7 @@ import update_changelogs as uc
     (["feat!: drop old layout"], "2.0.0"),
     (["refactor: x BREAKING"], "2.0.0"),
     (["fix: a [v5.0.0]"], "5.0.0"),
+    (["fix: a [v2.0.0]", "fix: b [v1.0.5]"], "2.0.0"),
 ])
 def test_next_version(commits, expected):
     assert uc.next_version("## 1.2.3\n\n- old\n", commits) == expected
@@ -160,6 +161,16 @@ def test_new_changelog_covers_the_whole_history_whatever_was_pushed(repo, monkey
 
     text = (root / "CSS Skins/demo_changelog.md").read_text(encoding="utf-8")
     assert text == "## 1.0.2\n\n- Blue links.\n\n## 1.0.1\n\n- Red links.\n\n## 1.0.0\n\n- Initial release.\n"
+
+
+def test_replay_with_before_does_not_start_a_changelog(repo):
+    root, _ = repo
+    commit(repo, "CSS Skins/demo.css", "a {}\n", "feat: initial skin")
+    commit(repo, "CSS Skins/demo.css", "a { color: red; }\n", "fix: red links")
+
+    assert uc.main(["--before", head(repo, "HEAD~1")]) == 0
+
+    assert not (root / "CSS Skins/demo_changelog.md").exists()
 
 
 def test_new_changelog_skips_commits_without_an_entry(repo):
