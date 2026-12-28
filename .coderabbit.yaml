@@ -48,7 +48,7 @@ reviews:
       - name: "Formatters and filters stay in step"
         mode: error
         instructions: >-
-          Fails if the English and PT-BR formatters or quick filters diverge in structure, or if a filter or badge names an expression missing from SEL/trash-guides-ptbr.json. Passes when none of these change.
+          Fails if the English and PT-BR formatters or quick filters diverge in structure, or if a filter or badge names an expression missing from SEL/trash-guides-ptbr.json. The English quick filter pack has no rseMatched filters by design, so PT-BR-only rseMatched filters are not a divergence. Passes when none of these change.
       - name: "Tests and screenshots"
         mode: error
         instructions: >-
