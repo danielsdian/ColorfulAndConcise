@@ -429,6 +429,27 @@
       }
     },
     {
+      "label": "pure P2P without a debrid service shows seeders",
+      "fields": {
+        "stream": {
+          "type": "p2p",
+          "seeders": 42
+        }
+      },
+      "expect": {
+        "all": {
+          "lines": [
+            "🌱 42 Seeders"
+          ]
+        },
+        "mono": {
+          "lines": [
+            "42 Seeders"
+          ]
+        }
+      }
+    },
+    {
       "label": "season pack shows folder and file size",
       "fields": {
         "stream": {
@@ -1481,6 +1502,84 @@
         "ptbr": {
           "lines": [
             "📅 1a"
+          ]
+        }
+      }
+    },
+    {
+      "label": "age bracket at 43800 hours",
+      "fields": {
+        "stream": {
+          "age": "1825d",
+          "ageHours": 43800
+        }
+      },
+      "expect": {
+        "en": {
+          "lines": [
+            "📅 5y"
+          ]
+        },
+        "ptbr": {
+          "lines": [
+            "📅 5a"
+          ]
+        },
+        "mono": {
+          "lines": [
+            "Age 5y"
+          ]
+        }
+      }
+    },
+    {
+      "label": "age bracket at 52560 hours",
+      "fields": {
+        "stream": {
+          "age": "2190d",
+          "ageHours": 52560
+        }
+      },
+      "expect": {
+        "en": {
+          "lines": [
+            "📅 6y"
+          ]
+        },
+        "ptbr": {
+          "lines": [
+            "📅 6a"
+          ]
+        },
+        "mono": {
+          "lines": [
+            "Age 6y"
+          ]
+        }
+      }
+    },
+    {
+      "label": "age bracket at 87599 hours",
+      "fields": {
+        "stream": {
+          "age": "3649d",
+          "ageHours": 87599
+        }
+      },
+      "expect": {
+        "en": {
+          "lines": [
+            "📅 9y"
+          ]
+        },
+        "ptbr": {
+          "lines": [
+            "📅 9a"
+          ]
+        },
+        "mono": {
+          "lines": [
+            "Age 9y"
           ]
         }
       }
