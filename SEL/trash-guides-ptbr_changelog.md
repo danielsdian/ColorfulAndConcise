@@ -1,16 +1,16 @@
-## 1.3.1
+## 1.0.4
 
 - Split PT-BR Tier 1 to fit AIOStreams' default expression limit (#144).
 
-## 1.3.0
+## 1.0.3
 
 - Add PT-BR subtitle track tier and "Legenda PT" quick filter (#91).
 
-## 1.2.0
+## 1.0.2
 
 - PT-BR dual audio over dub only, Globoplay originals, matching quick filters (#63).
 
-## 1.1.0
+## 1.0.1
 
 - Confirmed PT-BR audio track SEL tier; formatters list original and preferred language audio, skip commentary (#58).
 
