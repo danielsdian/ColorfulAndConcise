@@ -9,7 +9,7 @@ Seven dark themes for the **AIOStreams / SELection** web app, each inspired by o
 
 Netflix, Apple TV, Prime Video, Disney+, HBO Max and Globoplay were compared side by side with the services' web apps (Globoplay: home and title pages, not the player). Paramount+ is a first version that has not been compared yet.
 
-Install steps, app palette and catalog shape are in the [README](../README.md#-css-skins). The pictures are layout illustrations drawn for this project; each one links to real screenshots and two short videos.
+Install steps, app palette and catalog shape are in the [README](../README.md#-css-skins). The pictures are layout illustrations drawn for this project; each one links to real screenshots and two short videos. For comparison, [the app without a skin](../Screenshots/skins/default/README.md).
 
 [Netflix](#netflix) · [Apple TV](#apple-tv) · [Prime Video](#prime-video) · [Disney+](#disney) · [HBO Max](#hbo-max) · [Globoplay](#globoplay) · [Paramount+](#paramount)
 

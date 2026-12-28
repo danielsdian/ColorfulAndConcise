@@ -16,3 +16,5 @@ Screenshots of [`CSS Skins/globoplay.css`](../../../CSS%20Skins/globoplay.css) a
 | [`10-before-home.jpg`](10-before-home.jpg) | Antes: o AIOStreams sem a skin | Before: AIOStreams without the skin |
 | [`video-1-desktop.mp4`](video-1-desktop.mp4) | Vídeo sem áudio: navegação no desktop | Silent video: desktop browsing |
 | [`video-2-phone.mp4`](video-2-phone.mp4) | Vídeo sem áudio: rolagem no celular | Silent video: phone scrolling |
+
+More views (pause, player menus, settings, dialog, phone): [`more/`](more/README.md). The same screens without any skin: [`default/`](../default/README.md).
