@@ -20,6 +20,11 @@ def test_next_version(commits, expected):
     assert uc.next_version("## 1.2.3\n\n- old\n", commits) == expected
 
 
+@pytest.mark.parametrize("tag", ["1.0.0", "1.2.3"])
+def test_next_version_ignores_a_tag_that_does_not_move_forward(tag):
+    assert uc.next_version("## 1.2.3\n\n- old\n", [f"fix: a [v{tag}]"]) == "1.2.4"
+
+
 def test_next_version_starts_new_changelogs_at_1_0_1():
     assert uc.next_version("", ["fix: first"]) == "1.0.1"
 
@@ -77,17 +82,6 @@ def test_dry_run_writes_nothing(repo, capsys):
 
     assert "--- CSS Skins/demo_changelog.md" in capsys.readouterr().out
     assert not (root / "CSS Skins/demo_changelog.md").exists()
-
-
-def test_fixed_targets_need_an_existing_changelog(repo):
-    root, _ = repo
-    (root / "SEL").mkdir()
-    commit(repo, "SEL/trash-guides-ptbr.json", "[]\n", "feat: first")
-    commit(repo, "SEL/trash-guides-ptbr.json", "[1]\n", "fix: second")
-
-    assert uc.main([]) == 0
-
-    assert not (root / "SEL/trash-guides-ptbr_changelog.md").exists()
 
 
 @pytest.mark.parametrize("value, ok", [
@@ -221,10 +215,24 @@ def test_regex_list_changelog_is_created_on_its_first_change(repo):
     assert text == "## 1.0.0\n\n- Initial release.\n"
 
 
-def test_creates_the_english_quick_filter_changelog_on_first_change(repo):
+@pytest.mark.parametrize("pattern", uc.SOURCE_PATTERNS)
+def test_every_matching_file_is_a_target(repo, pattern):
     root, _ = repo
-    (root / "QuickFilters").mkdir()
-    source = "QuickFilters/quick-filters-en.json"
-    sources, creatable = uc.targets()
-    assert sources[source] == "QuickFilters/quick-filters-en_changelog.md"
-    assert source in creatable
+    folder, name = pattern.split("/")
+    (root / folder).mkdir(exist_ok=True)
+    source = f"{folder}/{name.replace('*', 'new')}"
+    commit(repo, source, "x\n", "feat: add a new item")
+
+    assert uc.main([]) == 0
+
+    text = (root / f"{folder}/new_changelog.md").read_text(encoding="utf-8")
+    assert text == "## 1.0.0\n\n- Initial release.\n"
+
+
+def test_workflow_runs_for_every_source_pattern():
+    import pathlib
+
+    workflow = pathlib.Path(uc.__file__).parents[1] / "workflows" / "update-changelogs.yml"
+    text = workflow.read_text(encoding="utf-8")
+    for pattern in uc.SOURCE_PATTERNS:
+        assert f"- '{pattern}'" in text

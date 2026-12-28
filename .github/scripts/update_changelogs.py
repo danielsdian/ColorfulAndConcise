@@ -23,43 +23,31 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
-# Fixed targets: only update an existing changelog.
-FIXED_TARGETS = {
-    "Formatter/Sterzeck_formatter.json": "Formatter/Sterzeck_formatter_changelog.md",
-    "Formatter/Sterzeck_formatter_ptbr.json": "Formatter/Sterzeck_formatter_ptbr_changelog.md",
-    "Formatter/Sterzeck_formatter_mono.json": "Formatter/Sterzeck_formatter_mono_changelog.md",
-    "Badges/colorful-concise-core.json": "Badges/colorful-concise-core_changelog.md",
-    "Badges/colorful-concise-ptbr.json": "Badges/colorful-concise-ptbr_changelog.md",
-    "SEL/trash-guides-ptbr.json": "SEL/trash-guides-ptbr_changelog.md",
-    "QuickFilters/quick-filters-ptbr.json": "QuickFilters/quick-filters-ptbr_changelog.md",
-    "Regex/preferred-ptbr.json": "Regex/preferred-ptbr_changelog.md",
-    "QuickFilters/quick-filters-en.json": "QuickFilters/quick-filters-en_changelog.md",
-    "Templates/colorful-concise-ptbr.json": "Templates/colorful-concise-ptbr_changelog.md",
-}
-
-# Targets whose changelog may not exist yet: the script creates it from their history.
-CREATE_IF_MISSING = {"Regex/preferred-ptbr.json", "QuickFilters/quick-filters-en.json",
-                     "Formatter/Sterzeck_formatter_mono.json",
-                     "Badges/colorful-concise-core.json", "Badges/colorful-concise-ptbr.json",
-                     "Templates/colorful-concise-ptbr.json"}
+# Every file these patterns match is shared on AIOStreams Community or imported by
+# URL, so it has a changelog: "<name>_changelog.md" next to it. A new file is
+# picked up on its own; keep the workflow's push paths in step.
+SOURCE_PATTERNS = (
+    "Formatter/*.json",
+    "SEL/*.json",
+    "QuickFilters/*.json",
+    "Regex/*.json",
+    "Badges/*.json",
+    "Templates/*.json",
+    "CSS Skins/*.css",
+)
 
 
 def git(*args: str) -> str:
     return subprocess.check_output(["git", *args], text=True, cwd=ROOT).strip()
 
 
-def targets() -> tuple[dict[str, str], set[str]]:
-    """All source -> changelog pairs, and the sources whose changelog may be created.
-
-    CSS skins are discovered automatically: every top-level
-    "CSS Skins/<name>.css" is active and maps to
-    "CSS Skins/<name>_changelog.md", created on its first change.
-    """
-    skins = {
-        css.relative_to(ROOT).as_posix(): css.with_name(css.stem + "_changelog.md").relative_to(ROOT).as_posix()
-        for css in sorted((ROOT / "CSS Skins").glob("*.css"))
+def targets() -> dict[str, str]:
+    """All source -> changelog pairs."""
+    return {
+        source.relative_to(ROOT).as_posix(): source.with_name(source.stem + "_changelog.md").relative_to(ROOT).as_posix()
+        for pattern in SOURCE_PATTERNS
+        for source in sorted(ROOT.glob(pattern))
     }
-    return {**FIXED_TARGETS, **skins}, CREATE_IF_MISSING | set(skins)
 
 
 def is_commit_sha(value: str) -> bool:
@@ -89,7 +77,8 @@ def next_version(content: str, commits: list[str]) -> str:
         m = re.search(r"\[v?(\d+\.\d+\.\d+)\]", c)
         if m:
             explicit = m.group(1)
-    if explicit:
+    # A tag that does not move the version forward would repeat or reorder sections.
+    if explicit and (not match or tuple(map(int, explicit.split("."))) > (major, minor, patch)):
         return explicit
     if any(re.match(r"^[a-z]+(\([^)]+\))?!:", c, re.I) or "BREAKING" in c for c in commits):
         return f"{major + 1}.0.0"
@@ -147,14 +136,10 @@ def main(argv: list[str] | None = None) -> int:
     ):
         if value and not is_commit_sha(value):
             parser.error(f"{name} must be a 7-40 character hex commit SHA, got {value!r}")
-    all_targets, create_if_missing = targets()
     changed = 0
 
-    for target_file, md_file in all_targets.items():
+    for target_file, md_file in targets().items():
         md_path = ROOT / md_file
-        if not md_path.exists() and target_file not in create_if_missing:
-            continue
-
         if not md_path.exists() and not manual_before:
             history = initial_history(target_file, args.after)
             if history:
