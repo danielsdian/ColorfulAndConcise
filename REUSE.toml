@@ -16,6 +16,7 @@ path = [
   "*",
   ".claude/**",
   ".gemini/**",
+  ".gitar/**",
   ".github/**",
   ".vscode/**",
   ".well-known/**",

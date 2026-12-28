@@ -1,6 +1,7 @@
 # yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
-# AI pull request review (CodeRabbit). Advisory only: it does not approve, does not
-# block merges and does not replace the CI checks. Project rules live in AGENTS.md.
+# AI pull request review (CodeRabbit), strict mode: requests changes while findings or failed
+# pre-merge checks remain and approves once they are resolved. It does not merge and does
+# not replace the CI checks. Project rules live in AGENTS.md.
 
 language: en-US
 
@@ -8,7 +9,9 @@ chat:
   allow_non_org_members: false
 
 reviews:
-  profile: chill
+  profile: assertive
+  auto_approvals:
+    enabled: true
   in_progress_fortune: false
   suggested_reviewers: false
   auto_review:
@@ -26,6 +29,30 @@ reviews:
       enabled: false
     resolve_merge_conflict:
       enabled: false
+  # Pre-merge checks: up to five per review are included in the plan.
+  pre_merge_checks:
+    title:
+      mode: error
+      requirements: "Conventional Commits (feat, fix, docs, ci, deps or another valid type), matching the diff."
+    description:
+      mode: error
+    docstrings:
+      mode: "off"
+    issue_assessment:
+      mode: "off"
+    custom_checks:
+      - name: "No secrets or private URLs"
+        mode: error
+        instructions: >-
+          Fails if the pull request adds a credential, token, account name or private instance URL. Do not repeat the value.
+      - name: "Formatters and filters stay in step"
+        mode: error
+        instructions: >-
+          Fails if the English and PT-BR formatters or quick filters diverge in structure, or if a filter or badge names an expression missing from SEL/trash-guides-ptbr.json. The English quick filter pack has no rseMatched filters by design, so PT-BR-only rseMatched filters are not a divergence. Passes when none of these change.
+      - name: "Tests and screenshots"
+        mode: error
+        instructions: >-
+          Fails if a script changes without a test, or a shipped item changes how it looks without refreshed screenshots, and the description gives no justification.
   path_filters:
     - "!CSS Skins/*.css"
     - "!**/*_changelog.md"
