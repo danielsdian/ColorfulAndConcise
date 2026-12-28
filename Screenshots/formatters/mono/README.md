@@ -16,4 +16,4 @@ Screenshots of [`Formatter/Sterzeck_formatter_mono.json`](../../../Formatter/Ste
 | [`video-1-desktop.mp4`](video-1-desktop.mp4) | Vídeo sem áudio: a lista no desktop | Silent video: the list on desktop |
 | [`video-2-phone.mp4`](video-2-phone.mp4) | Vídeo sem áudio: a lista no celular | Silent video: the list on a phone |
 
-The sample cards come from the preview on the AIOStreams Formatter page, with invented values.
+The sample cards (`04` to `07`) come from the preview on the AIOStreams Formatter page, with invented values, captured on AIOStreams 2.39.3 (nightly, `02fe7e4`) on 2026-12-28.
