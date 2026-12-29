@@ -195,22 +195,7 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
 /* @slot 06-hero-dots */
 
 
-/* The app pins the dots to the end edge; clearing it keeps the pill around
-   the dots instead of stretching from the centre to the edge. */
-[data-ui="hero-dots"] {
-  position: absolute !important;
-  left: 50% !important;
-  right: auto !important;
-  width: max-content !important;
-  bottom: 1.25rem !important;
-  z-index: 3 !important;
-  display: flex !important;
-  align-items: center !important;
-  gap: 0.55rem !important;
-  padding: 0.55rem 0.8rem !important;
-  background: transparent !important;
-  transform: translateX(-50%);
-}
+/* @include hero-dots-pill */
 
 /* @include hero-dots */
 
@@ -291,22 +276,6 @@ html [data-ui="hero-dots"] [data-ui="hero-dot"][data-current] {
 
 
 /* @include phone-layout */
-
-[data-ui="poster-card-image"],
-[data-ui="wide-card-image"],
-[data-ui="episode-image"] {
-  border-radius: 12px !important;
-  overflow: hidden;
-  transition: transform 250ms var(--disney-ease), box-shadow 250ms var(--disney-ease);
-}
-
-@media (min-width: 1280px) {
-  [data-ui="poster-card-image"],
-  [data-ui="wide-card-image"],
-  [data-ui="episode-image"] {
-    border-radius: 12px !important;
-  }
-}
 /* @end */
 
 /* @slot 07-wide-card-text */
@@ -501,6 +470,8 @@ select {
 [data-ui="wide-card-image"],
 [data-ui="episode-image"] {
   border-radius: 12px !important;
+  overflow: hidden;
+  transition: transform 250ms var(--disney-ease), box-shadow 250ms var(--disney-ease);
   outline: 2px solid transparent;
   outline-offset: 2px;
   box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1);
@@ -510,10 +481,6 @@ select {
   transform: scale(1.05);
   outline-color: rgb(249 249 249 / 0.85);
   box-shadow: 0 16px 32px rgb(0 0 0 / 0.7);
-}
-
-[data-ui="media-row-title"] {
-  color: #dbdcde !important;
 }
 
 [data-ui="person-card-image"] {

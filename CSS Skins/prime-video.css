@@ -178,16 +178,13 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
   text-transform: none !important;
   letter-spacing: normal !important;
   font-weight: 500 !important;
+  border-radius: 8px !important;
 }
 
 [data-ui="top-tabs-pages"] [data-ui="nav-item"]:not([data-name="search"]):hover,
 [data-ui="top-tabs-pages"] [data-ui="nav-item"]:not([data-name="search"]):focus-visible {
   color: #ffffff !important;
   background-color: rgb(255 255 255 / 0.1) !important;
-}
-
-[data-ui="top-tabs-pages"] [data-ui="nav-item"]:not([data-name="search"]) {
-  border-radius: 8px !important;
 }
 
 /* The open page is a lit tile with a glow along its top edge. */
@@ -339,7 +336,7 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
 }
 
 /* Title picker and filter bar (Discover, Favourites, Activity, Live TV):
-   soft translucent capsules,. */
+   soft translucent capsules. */
 [data-ui="title-picker"] {
   color: #ffffff;
   letter-spacing: -0.02em;
@@ -789,22 +786,6 @@ html [data-ui="hero-shade"][data-name="bottom"] {
   [data-ui="home-rows"] [data-ui="media-row"][data-shape="wide"] [data-ui="media-row-item"] {
     flex-basis: 44vw !important;
     max-width: 44vw !important;
-  }
-}
-
-[data-ui="poster-card-image"],
-[data-ui="wide-card-image"],
-[data-ui="episode-image"] {
-  border-radius: 8px !important;
-  overflow: hidden;
-  transition: transform 250ms var(--prime-ease), box-shadow 250ms var(--prime-ease);
-}
-
-@media (min-width: 1280px) {
-  [data-ui="poster-card-image"],
-  [data-ui="wide-card-image"],
-  [data-ui="episode-image"] {
-    border-radius: 8px !important;
   }
 }
 
@@ -1790,6 +1771,8 @@ select {
 [data-ui="wide-card-image"],
 [data-ui="episode-image"] {
   border-radius: 8px !important;
+  overflow: hidden;
+  transition: transform 250ms var(--prime-ease), box-shadow 250ms var(--prime-ease);
   outline: 2px solid transparent;
   outline-offset: 2px;
   box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1);
@@ -1799,10 +1782,6 @@ select {
   transform: scale(1.06);
   outline-color: #f2f4f6;
   box-shadow: 0 16px 32px rgb(0 0 0 / 0.7);
-}
-
-[data-ui="media-row-title"] {
-  color: #ffffff !important;
 }
 
 [data-ui="person-card-image"] {

@@ -259,15 +259,6 @@ html [data-ui="hero-shade"][data-name="bottom"] {
 
 
 /* @include phone-layout */
-
-[data-ui="poster-card-image"],
-[data-ui="wide-card-image"],
-[data-ui="episode-image"] {
-  border-radius: 12px !important;
-  overflow: hidden;
-  transition: transform 250ms var(--globo-ease), box-shadow 250ms var(--globo-ease);
-}
-
 /* @end */
 
 /* @slot 07-wide-card-text */
@@ -436,6 +427,8 @@ select {
 [data-ui="wide-card-image"],
 [data-ui="episode-image"] {
   border-radius: 12px !important;
+  overflow: hidden;
+  transition: transform 250ms var(--globo-ease), box-shadow 250ms var(--globo-ease);
   outline: 3px solid transparent;
   outline-offset: 0;
   background-color: #262626;
@@ -446,10 +439,6 @@ select {
   transform: scale(1.05);
   outline-color: #ffffff;
   box-shadow: 0 16px 32px rgb(0 0 0 / 0.7);
-}
-
-[data-ui="media-row-title"] {
-  color: #ffffff !important;
 }
 
 [data-ui="person-card-image"] {

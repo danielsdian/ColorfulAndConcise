@@ -464,7 +464,7 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
 }
 
 /* Title picker and filter bar (Discover, Favourites, Activity, Live TV):
-   soft translucent capsules, as in the Apple TV app's filters. */
+   soft translucent capsules. */
 [data-ui="title-picker"] {
   color: #ffffff;
   letter-spacing: -0.02em;
@@ -868,22 +868,6 @@ html [data-ui="hero-dots"] [data-ui="hero-dot"][data-current] {
   [data-ui="home-rows"] [data-ui="media-row"][data-shape="wide"] [data-ui="media-row-item"] {
     flex-basis: 44vw !important;
     max-width: 44vw !important;
-  }
-}
-
-[data-ui="poster-card-image"],
-[data-ui="wide-card-image"],
-[data-ui="episode-image"] {
-  border-radius: 1rem !important;
-  overflow: hidden;
-  transition: transform 250ms var(--apple-ease), box-shadow 250ms var(--apple-ease);
-}
-
-@media (min-width: 1280px) {
-  [data-ui="poster-card-image"],
-  [data-ui="wide-card-image"],
-  [data-ui="episode-image"] {
-    border-radius: 1.125rem !important;
   }
 }
 
@@ -1908,14 +1892,15 @@ select {
 
 /* ==========================================================================
    Apple TV Refinements (kept last on purpose: these rules override the
-   shared layout above, so edit card corners and surface colours in their
-   own sections, not here)
+   shared layout above)
    ========================================================================== */
 /* Every card has the same soft corner and hairline edge. */
 [data-ui="poster-card-image"],
 [data-ui="wide-card-image"],
 [data-ui="episode-image"] {
   border-radius: 14px !important;
+  overflow: hidden;
+  transition: transform 250ms var(--apple-ease), box-shadow 250ms var(--apple-ease);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
   outline: 1px solid rgb(255 255 255 / 0.16);
   outline-offset: -1px;

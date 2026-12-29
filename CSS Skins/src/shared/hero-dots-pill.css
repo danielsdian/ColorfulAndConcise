@@ -1,0 +1,16 @@
+/* The app pins the dots to the end edge; clearing it keeps the pill around
+   the dots instead of stretching from the centre to the edge. */
+[data-ui="hero-dots"] {
+  position: absolute !important;
+  left: 50% !important;
+  right: auto !important;
+  width: max-content !important;
+  bottom: 1.25rem !important;
+  z-index: 3 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.55rem !important;
+  padding: 0.55rem 0.8rem !important;
+  background: transparent !important;
+  transform: translateX(-50%);
+}

@@ -154,24 +154,7 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
 /* @slot 06-hero */
 
 
-@media (min-width: 1024px) {
-  html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="hero"]:where(:not([data-follow])) {
-    position: relative;
-    z-index: 1 !important;
-    width: 100vw !important;
-    box-sizing: border-box !important;
-    aspect-ratio: 16 / 7 !important;
-    height: auto !important;
-    max-height: 78vh !important;
-    min-height: 420px !important;
-    margin: 0 !important;
-    border-radius: 0 !important;
-    overflow: hidden !important;
-    isolation: isolate;
-    border: 0 !important;
-    box-shadow: none !important;
-  }
-}
+/* @include hero-full-bleed */
 
 /* @include hero-narrow */
 /* @end */
@@ -228,7 +211,7 @@ html [data-ui="hero-shade"][data-name="bottom"] {
   font-size: 1.2rem !important;
   font-weight: 700 !important;
   letter-spacing: -0.01em;
-  color: #e5e5e5 !important;
+  color: #ffffff !important;
 }
 
 :is([data-ui="media-row"][data-row^="view:"], [data-ui="media-row"] [data-row^="view:"]) [data-ui="media-row-title"] a > span {
@@ -245,22 +228,6 @@ html [data-ui="hero-shade"][data-name="bottom"] {
 
 
 /* @include phone-layout */
-
-[data-ui="poster-card-image"],
-[data-ui="wide-card-image"],
-[data-ui="episode-image"] {
-  border-radius: 6px !important;
-  overflow: hidden;
-  transition: transform 250ms var(--paramount-ease), box-shadow 250ms var(--paramount-ease);
-}
-
-@media (min-width: 1280px) {
-  [data-ui="poster-card-image"],
-  [data-ui="wide-card-image"],
-  [data-ui="episode-image"] {
-    border-radius: 6px !important;
-  }
-}
 /* @end */
 
 /* @slot 07-wide-card-text */
@@ -429,6 +396,8 @@ select {
 [data-ui="wide-card-image"],
 [data-ui="episode-image"] {
   border-radius: 6px !important;
+  overflow: hidden;
+  transition: transform 250ms var(--paramount-ease), box-shadow 250ms var(--paramount-ease);
   outline: 2px solid transparent;
   outline-offset: 2px;
   box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1);
@@ -438,10 +407,6 @@ select {
   transform: scale(1.05);
   outline-color: #ffffff;
   box-shadow: 0 16px 32px rgb(0 0 0 / 0.7);
-}
-
-[data-ui="media-row-title"] {
-  color: #ffffff !important;
 }
 
 [data-ui="person-card-image"] {
