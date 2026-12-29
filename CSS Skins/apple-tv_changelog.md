@@ -1,3 +1,7 @@
+## 1.1.8
+
+- Merge repeated skin rules, no visual change (#173).
+
 ## 1.1.7
 
 - Stop Android TV from cutting home posters (#156).
