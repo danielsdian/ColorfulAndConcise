@@ -50,6 +50,15 @@ def test_add_bullet(content, version, expected):
     assert uc.add_bullet(content, version, "- New.") == expected
 
 
+def test_add_entries_reports_only_the_lines_that_are_new():
+    entries = [(0, "fix: old", "- Old."), (0, "fix: new", "- New.")]
+
+    content, added = uc.add_entries("## 1.0.0\n\n- Old.\n", entries, None)
+
+    assert content == "## 1.0.0\n\n- Old.\n- New.\n"
+    assert added == {(1, 0, 0): ["- New."]}
+
+
 @pytest.mark.parametrize("url, expected", [
     (uc.RAW_URL + "refs/heads/main/CSS%20Skins/demo.css", "CSS Skins/demo.css"),
     (uc.RAW_URL + "main/Regex/preferred-ptbr.json", "Regex/preferred-ptbr.json"),
