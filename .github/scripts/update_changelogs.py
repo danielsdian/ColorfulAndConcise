@@ -206,7 +206,8 @@ def add_bullet(content: str, version: tuple[int, ...], line: str) -> str:
     return f"{older}## {'.'.join(map(str, version))}\n\n{line}\n"
 
 
-def main(argv: list[str] | None = None) -> int:
+def parse_args(argv: list[str] | None) -> argparse.Namespace:
+    """Options, with `before` stripped and `push_before` read from the environment."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--before", default=os.environ.get("MANUAL_BEFORE_SHA", ""),
                         help="start every changelog at this commit (default: the commit that last updated it)")
@@ -215,65 +216,86 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--dry-run", action="store_true", help="print the new sections instead of writing them")
     args = parser.parse_args(argv)
 
-    manual_before = args.before.strip()
-    push_before = os.environ.get("PUSH_BEFORE_SHA", "").strip()
+    args.before = args.before.strip()
+    args.push_before = os.environ.get("PUSH_BEFORE_SHA", "").strip()
     # The SHAs come from workflow inputs and event data: accept only hex commit
     # IDs so nothing else (e.g. a value starting with "-") ever reaches git.
     for name, value in (
-        ("--before / MANUAL_BEFORE_SHA", manual_before),
-        ("PUSH_BEFORE_SHA", push_before),
+        ("--before / MANUAL_BEFORE_SHA", args.before),
+        ("PUSH_BEFORE_SHA", args.push_before),
         ("--after / AFTER_SHA", "" if args.after == "HEAD" else args.after),
     ):
         if value and not is_commit_sha(value):
             parser.error(f"{name} must be a 7-40 character hex commit SHA, got {value!r}")
+    return args
+
+
+def pending_entries(source: str, md_file: str, args: argparse.Namespace) -> list[tuple[int, str, str]]:
+    """(time it reached main, subject, bullet) of each change the changelog is missing."""
+    new_file = not (ROOT / md_file).exists()
+    if new_file:
+        # A replay from --before would leave a partial first changelog that
+        # no later run completes; a run without it builds the whole history.
+        if args.before:
+            return []
+        revisions = args.after
+    else:
+        revisions = f"{start_commit(md_file, args.after, args.before, args.push_before)}..{args.after}"
+    entries = []
+    for index, (landed, subject) in enumerate(landed_commits(source, revisions)):
+        # The commit that added the file is its release, whatever its subject says.
+        if new_file and index == 0:
+            entries.append((landed, subject, "- Initial release."))
+        elif "[skip ci]" not in subject and (line := bullet(subject)):
+            entries.append((landed, subject, line))
+    return entries
+
+
+def add_entries(
+    content: str, entries: list[tuple[int, str, str]], item: dict | None,
+) -> tuple[str, dict[tuple[int, ...], list[str]]]:
+    """The changelog with the entries in it, and the lines that were new, by version."""
+    added: dict[tuple[int, ...], list[str]] = {}
+    for landed, subject, line in entries:
+        if item:
+            version = community_version(landed, item)
+        else:
+            version = unpublished_version(top_version(content), subject)
+        updated = add_bullet(content, version, line)
+        if updated != content:
+            content = updated
+            added.setdefault(version, []).append(line)
+    return content, added
+
+
+def print_preview(md_file: str, added: dict[tuple[int, ...], list[str]]) -> None:
+    print(f"--- {md_file}")
+    for version, lines in sorted(added.items(), reverse=True):
+        print(f"## {'.'.join(map(str, version))}\n\n" + "\n".join(lines) + "\n")
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(argv)
     changed = 0
     published = None
 
     for target_file, md_file in targets().items():
-        md_path = ROOT / md_file
-        new_file = not md_path.exists()
-        if new_file:
-            # A replay from --before would leave a partial first changelog that
-            # no later run completes; a run without it builds the whole history.
-            if manual_before:
-                continue
-            revisions = args.after
-        else:
-            revisions = f"{start_commit(md_file, args.after, manual_before, push_before)}..{args.after}"
-        entries = []
-        for index, (landed, subject) in enumerate(landed_commits(target_file, revisions)):
-            # The commit that added the file is its release, whatever its subject says.
-            if new_file and index == 0:
-                entries.append((landed, subject, "- Initial release."))
-            elif "[skip ci]" not in subject and (line := bullet(subject)):
-                entries.append((landed, subject, line))
+        entries = pending_entries(target_file, md_file, args)
         if not entries:
             continue
 
         # Only ask Community once there is something to write.
         if published is None:
             published = published_items()
-        item = published.get(target_file)
-        content = "" if new_file else md_path.read_text(encoding="utf-8").lstrip()
-        original = content
-        added: dict[tuple[int, ...], list[str]] = {}
-        for landed, subject, line in entries:
-            if item:
-                version = community_version(landed, item)
-            else:
-                version = unpublished_version(top_version(content), subject)
-            updated = add_bullet(content, version, line)
-            if updated != content:
-                content = updated
-                added.setdefault(version, []).append(line)
+        md_path = ROOT / md_file
+        original = md_path.read_text(encoding="utf-8").lstrip() if md_path.exists() else ""
+        content, added = add_entries(original, entries, published.get(target_file))
 
         if content == original:
             continue
         changed += 1
         if args.dry_run:
-            print(f"--- {md_file}")
-            for version, lines in sorted(added.items(), reverse=True):
-                print(f"## {'.'.join(map(str, version))}\n\n" + "\n".join(lines) + "\n")
+            print_preview(md_file, added)
         else:
             md_path.write_text(content.rstrip("\n") + "\n", encoding="utf-8", newline="\n")
 
