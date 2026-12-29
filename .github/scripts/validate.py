@@ -90,10 +90,10 @@ EMOJI = re.compile(r"[\U0001F000-\U0001FAFF\u2300-\u23FF\u2600-\u2604\u2606-\u27
 AIOSTREAMS_REPO = "https://github.com/Viren070/AIOStreams.git"
 ENGINE_ENTRY = "packages/core/src/formatters/engine/index.ts"
 # Only these upstream paths are checked out (the engine and what it imports).
-ENGINE_PATHS = ["packages/core/src/formatters/engine/", "packages/core/src/formatters/utils.ts", "packages/core/src/utils/"]
+ENGINE_PATHS = ("packages/core/src/formatters/engine/", "packages/core/src/formatters/utils.ts", "packages/core/src/utils/")
 # The expression engine needs the whole core package and its locked dependencies.
 SEL_ENGINE_ENTRY = "packages/core/src/parser/streamExpression.ts"
-SEL_ENGINE_PATHS = ["/*.json", "/*.yaml", "/.npmrc", "/patches/", "/packages/*/package.json", "/packages/core/"]
+SEL_ENGINE_PATHS = ("/*.json", "/*.yaml", "/.npmrc", "/patches/", "/packages/*/package.json", "/packages/core/")
 # An expression no engine may accept, to notice a tester that stopped testing.
 SEL_CANARY = "releaseGroup(streams, 'canary'"
 RENDER_CASES = SCRIPTS / "formatter-cases.json"
@@ -428,7 +428,7 @@ def evaluate_renders(r: Reporter, cases: list[dict], result: dict) -> None:
 def _fetch_engine(
     r: Reporter,
     entry: str = ENGINE_ENTRY,
-    paths: list[str] = ENGINE_PATHS,
+    paths: tuple[str, ...] = ENGINE_PATHS,
     cache_name: str = "colorfulandconcise-aiostreams",
 ) -> pathlib.Path | None:
     """Return an AIOStreams checkout holding `entry` (default: the formatter engine).

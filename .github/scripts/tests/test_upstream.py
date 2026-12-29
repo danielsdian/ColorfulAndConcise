@@ -133,7 +133,7 @@ def test_update_copies_newer_files_and_records_them(world, monkeypatch):
     assert values["changed"] == "true"
     assert values["title"].startswith("chore(mpv): update vendored shaders (")
     body = pathlib.Path(values["body-path"]).read_text(encoding="utf-8")
-    assert f"/compare/v1.0...v1.10" in body and SHADER in body
+    assert "/compare/v1.0...v1.10" in body and SHADER in body
 
 
 def test_update_warns_when_a_release_asset_changes_under_its_tag(world):
