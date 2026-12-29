@@ -300,6 +300,40 @@ def check_template(r: Reporter) -> None:
         r.ok(f"{rel(path)} metadata, links and embedded formatter")
 
 
+def _check_formatter_size(r: Reporter, path: pathlib.Path, data: dict) -> None:
+    """One formatter against the Community file budget and the template limit."""
+    size = len(path.read_bytes())
+    if size >= FORMATTER_FILE_LIMIT:
+        r.error(
+            f"{size} bytes: AIOStreams Community needs a formatter under {FORMATTER_FILE_LIMIT} bytes "
+            "(larger ones get a blank preview and a disabled Install button)", path,
+        )
+    for key, value in data.items():
+        if isinstance(value, str) and len(value) > FORMATTER_TEMPLATE_LIMIT:
+            r.error(
+                f"template '{key}' has {len(value)} characters, over AIOStreams' default "
+                f"limit of {FORMATTER_TEMPLATE_LIMIT}", path,
+            )
+
+
+def _section_headers(data: dict) -> list[str]:
+    return [h for v in data.values() for h in re.findall(r"\{tools\.removeLine\}([^\n{]+)", v)]
+
+
+def _formatter_tokens(data: dict) -> collections.Counter:
+    counter: collections.Counter = collections.Counter()
+    for value in data.values():
+        for m in re.finditer(r"\{(stream|service)\.([A-Za-z0-9_]+)", value):
+            counter[f"{m.group(1)}.{m.group(2)}"] += 1
+    return counter
+
+
+def _compare_tokens(r: Reporter, en: collections.Counter, other: collections.Counter, label: str, path: pathlib.Path) -> None:
+    for key in sorted(set(en) | set(other)):
+        if en[key] != other[key]:
+            r.error(f"Token count differs for {key}: EN={en[key]} {label}={other[key]}", path)
+
+
 def check_formatters(r: Reporter, args) -> None:
     """EN vs PT-BR formatter parity (keys, sections, tokens), Community size budget and the PT-BR template."""
     check_template(r)
@@ -324,48 +358,22 @@ def check_formatters(r: Reporter, args) -> None:
         files.append((mono_path, mono))
 
     for path, data in files:
-        size = len(path.read_bytes())
-        if size >= FORMATTER_FILE_LIMIT:
-            r.error(
-                f"{size} bytes: AIOStreams Community needs a formatter under {FORMATTER_FILE_LIMIT} bytes "
-                "(larger ones get a blank preview and a disabled Install button)", path,
-            )
-        for key, value in data.items():
-            if isinstance(value, str) and len(value) > FORMATTER_TEMPLATE_LIMIT:
-                r.error(
-                    f"template '{key}' has {len(value)} characters, over AIOStreams' default "
-                    f"limit of {FORMATTER_TEMPLATE_LIMIT}", path,
-                )
+        _check_formatter_size(r, path, data)
 
     if set(en) != set(pt):
         r.error(f"Formatter keys differ: EN={sorted(en)} PT-BR={sorted(pt)}", pt_path)
 
-    def section_headers(data):
-        return [h for v in data.values() for h in re.findall(r"\{tools\.removeLine\}([^\n{]+)", v)]
-
-    en_headers, pt_headers = section_headers(en), section_headers(pt)
+    en_headers, pt_headers = _section_headers(en), _section_headers(pt)
     if len(en_headers) != len(pt_headers):
         r.error(f"Section count differs: EN={len(en_headers)} PT-BR={len(pt_headers)}", pt_path)
 
-    def tokens(data):
-        counter = collections.Counter()
-        for value in data.values():
-            for m in re.finditer(r"\{(stream|service)\.([A-Za-z0-9_]+)", value):
-                counter[f"{m.group(1)}.{m.group(2)}"] += 1
-        return counter
-
-    en_tokens, pt_tokens = tokens(en), tokens(pt)
-    for key in sorted(set(en_tokens) | set(pt_tokens)):
-        if en_tokens[key] != pt_tokens[key]:
-            r.error(f"Token count differs for {key}: EN={en_tokens[key]} PT-BR={pt_tokens[key]}", pt_path)
+    en_tokens = _formatter_tokens(en)
+    _compare_tokens(r, en_tokens, _formatter_tokens(pt), "PT-BR", pt_path)
 
     if mono is not None:
         if set(mono) != set(en):
             r.error(f"Formatter keys differ: EN={sorted(en)} mono={sorted(mono)}", mono_path)
-        mono_tokens = tokens(mono)
-        for key in sorted(set(en_tokens) | set(mono_tokens)):
-            if en_tokens[key] != mono_tokens[key]:
-                r.error(f"Token count differs for {key}: EN={en_tokens[key]} mono={mono_tokens[key]}", mono_path)
+        _compare_tokens(r, en_tokens, _formatter_tokens(mono), "mono", mono_path)
 
     if r.errors == before:
         sizes = ", ".join(f"{len(path.read_bytes())}/{FORMATTER_FILE_LIMIT} bytes" for path, _ in files)
@@ -728,6 +736,66 @@ def comment_names(expression: str) -> list[str]:
     return names
 
 
+def _check_sel_lengths(r: Reporter, path: pathlib.Path, everything: list) -> None:
+    for item in everything:
+        expression = item.get("expression", "")
+        if len(expression) > SEL_EXPRESSION_LIMIT:
+            name = (comment_names(expression) or [expression[:80]])[0]
+            r.error(f"{name!r} has {len(expression)} characters; AIOStreams rejects more than {SEL_EXPRESSION_LIMIT} by default", path)
+
+
+def _check_track_tier(r: Reporter, path: pathlib.Path, item: dict) -> None:
+    expression, score = item.get("expression", ""), item.get("score")
+    if not any(fn in expression for fn in TRACK_TIER_FUNCTIONS):
+        r.error(f"a ranked expression without releaseGroup() must use {' or '.join(TRACK_TIER_FUNCTIONS)}: {expression[:80]}", path)
+    if isinstance(score, bool) or not isinstance(score, int) or not 0 < score <= TRACK_TIER_MAX:
+        r.error(f"track tier score must be 1..{TRACK_TIER_MAX}, got {score!r}: {expression[:80]}", path)
+
+
+def _check_sel_names(r: Reporter, path: pathlib.Path, everything: list) -> None:
+    names = [name for item in everything for name in comment_names(item.get("expression", ""))[:1]]
+    if len(names) != len(everything):
+        r.error("every ranked expression needs a name comment such as /*PT-BR Tier 1*/", path)
+    for dupe in sorted(n for n, c in collections.Counter(names).items() if c > 1):
+        r.error(f"duplicate ranked expression name: {dupe}", path)
+
+
+def _groups_by_score(tiers: list) -> list[tuple[int, list[str]]]:
+    """(score, release groups as spelled); a tier may be split into consecutive parts with the same score."""
+    return [(score, [g for item in parts for g in re.findall(r"'([^']+)'", item.get("expression", ""))])
+            for score, parts in itertools.groupby(tiers, key=lambda item: item.get("score"))]
+
+
+def _check_sel_groups(r: Reporter, path: pathlib.Path, by_score: list) -> None:
+    """No release group twice in a tier or in two tiers."""
+    tier_groups = []
+    for idx, (score, spelled) in enumerate(by_score):
+        groups = [g.lower() for g in spelled]
+        dupes = sorted(g for g, n in collections.Counter(groups).items() if n > 1)
+        if dupes:
+            r.error(f"Tier {idx} (score={score}) has duplicate groups: {dupes}", path)
+        tier_groups.append(set(groups))
+
+    for (i, first), (j, second) in itertools.combinations(enumerate(tier_groups), 2):
+        overlap = first & second
+        if overlap:
+            r.error(f"Groups duplicated across tiers {i} and {j}: {sorted(overlap)}", path)
+
+
+def _warn_short_groups(r: Reporter, path: pathlib.Path, by_score: list) -> None:
+    """Warning only: many legitimate PT-BR groups have 2-3 letters."""
+    if not by_score:
+        return
+    short = sorted({g for g in by_score[0][1] if len(g) <= 3})
+    if short:
+        r.warning(
+            f"Tier 1 (score=10000) contains {len(short)} group(s) with <= 3 characters: "
+            f"{', '.join(short)}. releaseGroup() matches the parsed group name exactly, "
+            "so make sure no unrelated group uses the same tag.",
+            path,
+        )
+
+
 def check_sel(r: Reporter, args) -> None:
     """trash-guides-ptbr.json: 10000/5000/1000 group tiers, track tiers, no duplicates."""
     path = ROOT / "SEL/trash-guides-ptbr.json"
@@ -743,59 +811,23 @@ def check_sel(r: Reporter, args) -> None:
     if everything[: len(tiers)] != tiers:
         r.error("release group tiers must come first, before the track tiers", path)
 
-    for item in everything:
-        expression = item.get("expression", "")
-        if len(expression) > SEL_EXPRESSION_LIMIT:
-            name = (comment_names(expression) or [expression[:80]])[0]
-            r.error(f"{name!r} has {len(expression)} characters; AIOStreams rejects more than {SEL_EXPRESSION_LIMIT} by default", path)
+    _check_sel_lengths(r, path, everything)
 
     scores = [score for score, _ in itertools.groupby(item.get("score") for item in tiers)]
     if scores != TIER_SCORES:
         r.error(f"group tier scores must be {TIER_SCORES}, got {scores}", path)
 
     for item in track_tiers:
-        expression, score = item.get("expression", ""), item.get("score")
-        if not any(fn in expression for fn in TRACK_TIER_FUNCTIONS):
-            r.error(f"a ranked expression without releaseGroup() must use {' or '.join(TRACK_TIER_FUNCTIONS)}: {expression[:80]}", path)
-        if not isinstance(score, int) or not 0 < score <= TRACK_TIER_MAX:
-            r.error(f"track tier score must be 1..{TRACK_TIER_MAX}, got {score!r}: {expression[:80]}", path)
+        _check_track_tier(r, path, item)
 
-    names = [name for item in everything for name in comment_names(item.get("expression", ""))[:1]]
-    if len(names) != len(everything):
-        r.error("every ranked expression needs a name comment such as /*PT-BR Tier 1*/", path)
-    for dupe in sorted(n for n, c in collections.Counter(names).items() if c > 1):
-        r.error(f"duplicate ranked expression name: {dupe}", path)
-
-    # A tier may be split into consecutive parts with the same score.
-    by_score = [(score, [g for item in parts for g in re.findall(r"'([^']+)'", item.get("expression", ""))])
-                for score, parts in itertools.groupby(tiers, key=lambda item: item.get("score"))]
-    tier_groups = []
-    for idx, (score, spelled) in enumerate(by_score):
-        groups = [g.lower() for g in spelled]
-        dupes = sorted(g for g, n in collections.Counter(groups).items() if n > 1)
-        if dupes:
-            r.error(f"Tier {idx} (score={score}) has duplicate groups: {dupes}", path)
-        tier_groups.append(set(groups))
-
-    for i in range(len(tier_groups)):
-        for j in range(i + 1, len(tier_groups)):
-            overlap = tier_groups[i] & tier_groups[j]
-            if overlap:
-                r.error(f"Groups duplicated across tiers {i} and {j}: {sorted(overlap)}", path)
+    _check_sel_names(r, path, everything)
+    by_score = _groups_by_score(tiers)
+    _check_sel_groups(r, path, by_score)
 
     if r.errors == before:
         r.ok(f"trash-guides-ptbr.json tier hierarchy (10000/5000/1000, no duplicate groups; {len(track_tiers)} track tier(s))")
 
-    # Warning only: many legitimate PT-BR groups have 2-3 letters.
-    if by_score:
-        short = sorted({g for g in by_score[0][1] if len(g) <= 3})
-        if short:
-            r.warning(
-                f"Tier 1 (score=10000) contains {len(short)} group(s) with <= 3 characters: "
-                f"{', '.join(short)}. releaseGroup() matches the parsed group name exactly, "
-                "so make sure no unrelated group uses the same tag.",
-                path,
-            )
+    _warn_short_groups(r, path, by_score)
 
 
 # Fields a quick filter may name, as the AIOStreams web app lists them
@@ -826,16 +858,60 @@ def names_an_expression(pattern: str, names: set[str]) -> bool:
     return all(name in names for name in [base, *(base + suffix for suffix in rest[:-2].split("|"))])
 
 
+def _sel_names() -> set[str]:
+    """Names of the SEL expressions; empty when the file cannot be read (check_sel reports that)."""
+    try:
+        sel = load_json_strict(read_text(ROOT / "SEL/trash-guides-ptbr.json"))
+        return {name for item in sel for name in comment_names(item.get("expression", ""))}
+    except Exception:  # noqa: BLE001
+        return set()
+
+
+def _check_fields(r: Reporter, path: pathlib.Path, label: str, item: dict) -> None:
+    unknown = sorted(set(item.get("fields", [])) - QUICK_FILTER_FIELDS)
+    if unknown:
+        r.error(f"{label}: unknown fields {unknown}", path)
+
+
+def _check_pattern(r: Reporter, path: pathlib.Path, label: str, pattern: str, shown: str) -> None:
+    """Compile a regex; `shown` is how the pack wrote it."""
+    try:
+        re.compile(pattern)
+    except re.error as exc:
+        r.error(f"{label}: invalid regex {shown}: {exc}", path)
+
+
+def _check_sel_reference(r: Reporter, path: pathlib.Path, label: str, pattern: str, sel_names: set[str]) -> None:
+    """A ^...$ pattern over matched expressions must name expressions that exist."""
+    anchored = re.fullmatch(r"\^(.+)\$", pattern)
+    if anchored and sel_names and not names_an_expression(anchored.group(1), sel_names):
+        r.error(f"{label}: no SEL expression is named {anchored.group(1)!r}", path)
+
+
+def _check_badge(r: Reporter, path: pathlib.Path, idx: int, badge: dict, sel_names: set[str]) -> None:
+    if not badge.get("label") or not badge.get("match"):
+        r.error(f"badge {idx} needs a label and a match", path)
+        return
+    label, pattern = badge["label"], badge["match"]
+    if unknown := sorted(set(badge) - BADGE_KEYS):
+        r.error(f"{label}: unknown keys {unknown}", path)
+    _check_fields(r, path, label, badge)
+    for key in ("color", "background", "border"):
+        if key in badge and not BADGE_COLOR.fullmatch(badge[key]):
+            r.error(f"{label}: {key} is not a colour the app reads: {badge[key]}", path)
+    if re.search(r"\(\?<[=!]|\(\?>|[*+?}]\+", pattern):
+        r.error(f"{label}: older TVs cannot compile lookbehind, atomic groups or possessive quantifiers", path)
+    _check_pattern(r, path, label, pattern, pattern)
+    if badge.get("fields") == ["rseMatched"]:
+        _check_sel_reference(r, path, label, pattern, sel_names)
+
+
 def check_badges(r: Reporter) -> None:
     """Badges/*.json: keys, colours, fields, regexes old TVs compile, SEL names that exist."""
     packs = sorted((ROOT / "Badges").glob("*.json"))
     if not packs:
         return
-    try:
-        sel = load_json_strict(read_text(ROOT / "SEL/trash-guides-ptbr.json"))
-        sel_names = {name for item in sel for name in comment_names(item.get("expression", ""))}
-    except Exception:  # noqa: BLE001
-        sel_names = set()
+    sel_names = _sel_names()
     before = r.errors
     for path in packs:
         try:
@@ -844,28 +920,40 @@ def check_badges(r: Reporter) -> None:
             r.error(f"cannot load badge pack: {exc!r}", path)
             continue
         for idx, badge in enumerate(badges):
-            if not badge.get("label") or not badge.get("match"):
-                r.error(f"badge {idx} needs a label and a match", path)
-                continue
-            label, pattern = badge["label"], badge["match"]
-            if unknown := sorted(set(badge) - BADGE_KEYS):
-                r.error(f"{label}: unknown keys {unknown}", path)
-            if unknown := sorted(set(badge.get("fields", [])) - QUICK_FILTER_FIELDS):
-                r.error(f"{label}: unknown fields {unknown}", path)
-            for key in ("color", "background", "border"):
-                if key in badge and not BADGE_COLOR.fullmatch(badge[key]):
-                    r.error(f"{label}: {key} is not a colour the app reads: {badge[key]}", path)
-            if re.search(r"\(\?<[=!]|\(\?>|[*+?}]\+", pattern):
-                r.error(f"{label}: older TVs cannot compile lookbehind, atomic groups or possessive quantifiers", path)
-            try:
-                re.compile(pattern)
-            except re.error as exc:
-                r.error(f"{label}: invalid regex {pattern}: {exc}", path)
-            anchored = re.fullmatch(r"\^(.+)\$", pattern)
-            if badge.get("fields") == ["rseMatched"] and anchored and sel_names and not names_an_expression(anchored.group(1), sel_names):
-                r.error(f"{label}: no SEL expression is named {anchored.group(1)!r}", path)
+            _check_badge(r, path, idx, badge, sel_names)
     if r.errors == before:
         r.ok(f"{len(packs)} badge pack(s)")
+
+
+def _check_quick_filter(r: Reporter, path: pathlib.Path, idx: int, item, sel_names: set[str]) -> None:
+    if not isinstance(item, dict) or not item.get("name") or not item.get("query"):
+        r.error(f"filter {idx} needs a name and a query", path)
+        return
+    label, query = item["name"], item["query"]
+    _check_fields(r, path, label, item)
+    m = re.fullmatch(r"/(.*)/([a-z]*)", query, re.S)
+    if not m:
+        return
+    _check_pattern(r, path, label, m.group(1), query)
+    if {"seMatched", "rseMatched"} & set(item.get("fields", [])):
+        _check_sel_reference(r, path, label, m.group(1), sel_names)
+
+
+def _check_quick_filter_pack(r: Reporter, path: pathlib.Path, sel_names: set[str]) -> None:
+    try:
+        data = load_json_strict(read_text(path))
+    except Exception as exc:  # noqa: BLE001
+        r.error(f"cannot load quick filter pack: {exc}", path)
+        return
+    filters = data.get("quickFilters") if isinstance(data, dict) else None
+    if not isinstance(filters, list) or not filters:
+        r.error('pack must be {"quickFilters": [ ... ]} with at least one filter', path)
+        return
+    names = [f.get("name") for f in filters if isinstance(f, dict)]
+    for dupe in sorted(n for n, c in collections.Counter(names).items() if n and c > 1):
+        r.error(f"duplicate quick filter name: {dupe}", path)
+    for idx, item in enumerate(filters):
+        _check_quick_filter(r, path, idx, item, sel_names)
 
 
 def check_quickfilters(r: Reporter, args) -> None:
@@ -874,47 +962,10 @@ def check_quickfilters(r: Reporter, args) -> None:
     packs = sorted((ROOT / "QuickFilters").glob("*.json"))
     if not packs:
         return
-    sel_path = ROOT / "SEL/trash-guides-ptbr.json"
-    try:
-        sel_names = {
-            name
-            for item in load_json_strict(read_text(sel_path))
-            for name in comment_names(item.get("expression", ""))
-        }
-    except Exception:  # noqa: BLE001
-        sel_names = set()
+    sel_names = _sel_names()
     before = r.errors
     for path in packs:
-        try:
-            data = load_json_strict(read_text(path))
-        except Exception as exc:  # noqa: BLE001
-            r.error(f"cannot load quick filter pack: {exc}", path)
-            continue
-        filters = data.get("quickFilters") if isinstance(data, dict) else None
-        if not isinstance(filters, list) or not filters:
-            r.error('pack must be {"quickFilters": [ ... ]} with at least one filter', path)
-            continue
-        names = [f.get("name") for f in filters if isinstance(f, dict)]
-        for dupe in sorted(n for n, c in collections.Counter(names).items() if n and c > 1):
-            r.error(f"duplicate quick filter name: {dupe}", path)
-        for idx, item in enumerate(filters):
-            if not isinstance(item, dict) or not item.get("name") or not item.get("query"):
-                r.error(f"filter {idx} needs a name and a query", path)
-                continue
-            label, query = item["name"], item["query"]
-            unknown = sorted(set(item.get("fields", [])) - QUICK_FILTER_FIELDS)
-            if unknown:
-                r.error(f"{label}: unknown fields {unknown}", path)
-            m = re.fullmatch(r"/(.*)/([a-z]*)", query, re.S)
-            if m:
-                try:
-                    re.compile(m.group(1))
-                except re.error as exc:
-                    r.error(f"{label}: invalid regex {query}: {exc}", path)
-            if {"seMatched", "rseMatched"} & set(item.get("fields", [])) and m:
-                anchored = re.fullmatch(r"\^(.+)\$", m.group(1))
-                if anchored and sel_names and not names_an_expression(anchored.group(1), sel_names):
-                    r.error(f"{label}: no SEL expression is named {anchored.group(1)!r}", path)
+        _check_quick_filter_pack(r, path, sel_names)
     if r.errors == before:
         r.ok(f"Quick filter packs ({len(packs)} file(s))")
 
@@ -966,71 +1017,96 @@ def check_skin_sources(r: Reporter, skins: list[pathlib.Path]) -> None:
         r.ok(f"{len(outputs)} skin(s) match CSS Skins/src")
 
 
+def _check_css_syntax(r: Reporter, skins: list[pathlib.Path]) -> None:
+    """Parse every skin with css-tree (css-syntax.js)."""
+    node = shutil.which("node")
+    if not node:
+        r.missing_tool("node is not installed: CSS syntax not checked")
+        return
+    node_path = _css_tree_node_path()
+    if not node_path:
+        r.missing_tool("could not install the npm tools (npm ci): CSS syntax not checked")
+        return
+    env = dict(os.environ, NODE_PATH=node_path)
+    result = subprocess.run(
+        [node, str(SCRIPTS / "css-syntax.js"), *map(str, skins)],
+        capture_output=True, text=True, encoding="utf-8", env=env,
+    )
+    for line in result.stdout.splitlines():
+        _report_css_syntax_line(r, line)
+    if result.returncode not in (0, 1):
+        r.error(f"css-syntax.js failed: {result.stderr.strip()}")
+
+
+def _report_css_syntax_line(r: Reporter, line: str) -> None:
+    status, _, rest = line.partition("\t")
+    file_s, _, detail = rest.partition("\t")
+    if status == "OK":
+        r.ok(f"{rel(pathlib.Path(file_s))} syntax (css-tree)")
+    elif status == "ERROR":
+        lineno, _, msg = detail.partition("\t")
+        r.error(f"CSS syntax: {msg}", file_s, int(lineno) if lineno.isdigit() else None)
+
+
+def _check_netflix_sans(r: Reporter, path: pathlib.Path) -> None:
+    """Netflix Sans (Netflix/Dalton Maag) has no redistribution license.
+
+    No skin may reference it in a declaration (comments are ignored) or embed
+    its icon font.
+    """
+    content = read_text(path)
+    code = re.sub(r"/\*[\s\S]*?\*/", "", content)
+    # Any declaration value naming it (font-family, font shorthand or a
+    # custom property such as --nflx-font) counts, not only font-family.
+    if re.search(r":[^;{}]*netflix[\s_-]*sans", code, re.IGNORECASE):
+        r.error("proprietary Netflix Sans must not be used or embedded; use the OFL-licensed Inter face", path)
+    elif "NetflixSans-Icon" in content:
+        r.error("NetflixSans-Icon font must not be embedded", path)
+    else:
+        r.ok(f"{rel(path)} uses no proprietary Netflix Sans font")
+
+
+def _check_script_css(r: Reporter, path: pathlib.Path) -> None:
+    """AIOStreams Community rejects an upload that contains a legacy script-running CSS feature.
+
+    Its check matches the word anywhere: "scroll-behavior" or a comment saying
+    "behavior" fails as "behavior".
+    """
+    found = sorted({m.group(0).lower() for m in LEGACY_SCRIPT_CSS.finditer(read_text(path))})
+    if found:
+        r.error(f"AIOStreams Community rejects script-running CSS ({', '.join(found)}), even inside a longer name or a comment", path)
+    else:
+        r.ok(f"{rel(path)} has no script-running CSS (behavior, expression(), -moz-binding, javascript:)")
+
+
+def _check_netflix_budget(r: Reporter) -> None:
+    """netflix.css: Community upload size and a single @font-face."""
+    netflix = ROOT / "CSS Skins/netflix.css"
+    if not netflix.exists():
+        return
+    content = read_text(netflix)
+    size = len(content.encode("utf-8"))
+    if size > NETFLIX_CSS_LIMIT:
+        r.error(f"{size} bytes exceeds the {NETFLIX_CSS_LIMIT}-byte AIOStreams Community upload limit", netflix)
+    else:
+        r.ok(f"{rel(netflix)} is {size}/{NETFLIX_CSS_LIMIT} bytes")
+    font_faces = content.count("@font-face")
+    if font_faces != 1:
+        r.error(f"expected exactly 1 @font-face block, found {font_faces}", netflix)
+    else:
+        r.ok(f"{rel(netflix)} has exactly 1 @font-face block")
+
+
 def check_css(r: Reporter, args) -> None:
     """CSS skins: built from their sources, css-tree syntax, no Netflix Sans, no script-running CSS, Netflix size and @font-face."""
     skins = sorted((ROOT / "CSS Skins").glob("*.css"))
     check_skin_sources(r, skins)
-
-    node = shutil.which("node")
-    node_path = _css_tree_node_path() if node else None
-    if not node:
-        r.missing_tool("node is not installed: CSS syntax not checked")
-    elif not node_path:
-        r.missing_tool("could not install the npm tools (npm ci): CSS syntax not checked")
-    else:
-        env = dict(os.environ, NODE_PATH=node_path)
-        result = subprocess.run(
-            [node, str(SCRIPTS / "css-syntax.js"), *map(str, skins)],
-            capture_output=True, text=True, encoding="utf-8", env=env,
-        )
-        for line in result.stdout.splitlines():
-            status, _, rest = line.partition("\t")
-            file_s, _, detail = rest.partition("\t")
-            if status == "OK":
-                r.ok(f"{rel(pathlib.Path(file_s))} syntax (css-tree)")
-            elif status == "ERROR":
-                lineno, _, msg = detail.partition("\t")
-                r.error(f"CSS syntax: {msg}", file_s, int(lineno) if lineno.isdigit() else None)
-        if result.returncode not in (0, 1):
-            r.error(f"css-syntax.js failed: {result.stderr.strip()}")
-
-    # Netflix Sans (Netflix/Dalton Maag) has no redistribution license: no skin
-    # may reference it in a declaration (comments are ignored) or embed its icon font.
+    _check_css_syntax(r, skins)
     for path in skins:
-        content = read_text(path)
-        code = re.sub(r"/\*[\s\S]*?\*/", "", content)
-        # Any declaration value naming it (font-family, font shorthand or a
-        # custom property such as --nflx-font) counts, not only font-family.
-        if re.search(r":[^;{}]*netflix[\s_-]*sans", code, re.IGNORECASE):
-            r.error("proprietary Netflix Sans must not be used or embedded; use the OFL-licensed Inter face", path)
-        elif "NetflixSans-Icon" in content:
-            r.error("NetflixSans-Icon font must not be embedded", path)
-        else:
-            r.ok(f"{rel(path)} uses no proprietary Netflix Sans font")
-
-    # AIOStreams Community rejects an upload that contains a legacy
-    # script-running CSS feature, and its check matches the word anywhere:
-    # "scroll-behavior" or a comment saying "behavior" fails as "behavior".
+        _check_netflix_sans(r, path)
     for path in skins:
-        found = sorted({m.group(0).lower() for m in LEGACY_SCRIPT_CSS.finditer(read_text(path))})
-        if found:
-            r.error(f"AIOStreams Community rejects script-running CSS ({', '.join(found)}), even inside a longer name or a comment", path)
-        else:
-            r.ok(f"{rel(path)} has no script-running CSS (behavior, expression(), -moz-binding, javascript:)")
-
-    netflix = ROOT / "CSS Skins/netflix.css"
-    if netflix.exists():
-        content = read_text(netflix)
-        size = len(content.encode("utf-8"))
-        if size > NETFLIX_CSS_LIMIT:
-            r.error(f"{size} bytes exceeds the {NETFLIX_CSS_LIMIT}-byte AIOStreams Community upload limit", netflix)
-        else:
-            r.ok(f"{rel(netflix)} is {size}/{NETFLIX_CSS_LIMIT} bytes")
-        font_faces = content.count("@font-face")
-        if font_faces != 1:
-            r.error(f"expected exactly 1 @font-face block, found {font_faces}", netflix)
-        else:
-            r.ok(f"{rel(netflix)} has exactly 1 @font-face block")
+        _check_script_css(r, path)
+    _check_netflix_budget(r)
 
 
 def _find_luac() -> str | None:
