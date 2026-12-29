@@ -158,24 +158,7 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
 /* @slot 06-hero */
 
 
-@media (min-width: 1024px) {
-  html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="hero"]:where(:not([data-follow])) {
-    position: relative;
-    z-index: 1 !important;
-    width: 100vw !important;
-    box-sizing: border-box !important;
-    aspect-ratio: 16 / 7 !important;
-    height: auto !important;
-    max-height: 78vh !important;
-    min-height: 420px !important;
-    margin: 0 !important;
-    border-radius: 0 !important;
-    overflow: hidden !important;
-    isolation: isolate;
-    border: 0 !important;
-    box-shadow: none !important;
-  }
-}
+/* @include hero-full-bleed */
 
 /* @include hero-narrow */
 /* @end */
@@ -189,22 +172,7 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
 /* @slot 06-hero-dots */
 
 
-/* The app pins the dots to the end edge; clearing it keeps the pill around
-   the dots instead of stretching from the centre to the edge. */
-[data-ui="hero-dots"] {
-  position: absolute !important;
-  left: 50% !important;
-  right: auto !important;
-  width: max-content !important;
-  bottom: 1.25rem !important;
-  z-index: 3 !important;
-  display: flex !important;
-  align-items: center !important;
-  gap: 0.55rem !important;
-  padding: 0.55rem 0.8rem !important;
-  background: transparent !important;
-  transform: translateX(-50%);
-}
+/* @include hero-dots-pill */
 
 /* @include hero-dots */
 
@@ -281,22 +249,6 @@ html [data-ui="hero-dots"] [data-ui="hero-dot"][data-current] {
 
 
 /* @include phone-layout */
-
-[data-ui="poster-card-image"],
-[data-ui="wide-card-image"],
-[data-ui="episode-image"] {
-  border-radius: 0 !important;
-  overflow: hidden;
-  transition: transform 250ms var(--hbo-ease), box-shadow 250ms var(--hbo-ease);
-}
-
-@media (min-width: 1280px) {
-  [data-ui="poster-card-image"],
-  [data-ui="wide-card-image"],
-  [data-ui="episode-image"] {
-    border-radius: 0 !important;
-  }
-}
 /* @end */
 
 /* @slot 07-wide-card-text */
@@ -491,6 +443,8 @@ select {
 [data-ui="wide-card-image"],
 [data-ui="episode-image"] {
   border-radius: 0 !important;
+  overflow: hidden;
+  transition: transform 250ms var(--hbo-ease), box-shadow 250ms var(--hbo-ease);
   outline: 2px solid transparent;
   outline-offset: 0;
 }
@@ -499,10 +453,6 @@ select {
   transform: none;
   outline-color: #ffffff;
   box-shadow: none;
-}
-
-[data-ui="media-row-title"] {
-  color: #ffffff !important;
 }
 
 [data-ui="person-card-image"] {

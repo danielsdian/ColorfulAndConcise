@@ -329,7 +329,7 @@ html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="top-tabs"][data-style] 
 }
 
 /* Title picker and filter bar (Discover, Favourites, Activity, Live TV):
-   soft translucent capsules,. */
+   soft translucent capsules. */
 [data-ui="title-picker"] {
   color: #ffffff;
   letter-spacing: -0.02em;
@@ -771,22 +771,6 @@ html [data-ui="hero-dots"] [data-ui="hero-dot"][data-current] {
   [data-ui="home-rows"] [data-ui="media-row"][data-shape="wide"] [data-ui="media-row-item"] {
     flex-basis: 44vw !important;
     max-width: 44vw !important;
-  }
-}
-
-[data-ui="poster-card-image"],
-[data-ui="wide-card-image"],
-[data-ui="episode-image"] {
-  border-radius: 0 !important;
-  overflow: hidden;
-  transition: transform 250ms var(--hbo-ease), box-shadow 250ms var(--hbo-ease);
-}
-
-@media (min-width: 1280px) {
-  [data-ui="poster-card-image"],
-  [data-ui="wide-card-image"],
-  [data-ui="episode-image"] {
-    border-radius: 0 !important;
   }
 }
 
@@ -1772,6 +1756,8 @@ select {
 [data-ui="wide-card-image"],
 [data-ui="episode-image"] {
   border-radius: 0 !important;
+  overflow: hidden;
+  transition: transform 250ms var(--hbo-ease), box-shadow 250ms var(--hbo-ease);
   outline: 2px solid transparent;
   outline-offset: 0;
 }
@@ -1780,10 +1766,6 @@ select {
   transform: none;
   outline-color: #ffffff;
   box-shadow: none;
-}
-
-[data-ui="media-row-title"] {
-  color: #ffffff !important;
 }
 
 [data-ui="person-card-image"] {

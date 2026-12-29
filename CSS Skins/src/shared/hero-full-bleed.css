@@ -1,0 +1,18 @@
+@media (min-width: 1024px) {
+  html:is([data-nav="top"], [data-nav="tv-top"]) [data-ui="hero"]:where(:not([data-follow])) {
+    position: relative;
+    z-index: 1 !important;
+    width: 100vw !important;
+    box-sizing: border-box !important;
+    aspect-ratio: 16 / 7 !important;
+    height: auto !important;
+    max-height: 78vh !important;
+    min-height: 420px !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    overflow: hidden !important;
+    isolation: isolate;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+}
