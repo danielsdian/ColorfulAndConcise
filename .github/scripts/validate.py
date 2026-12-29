@@ -748,7 +748,7 @@ def _check_track_tier(r: Reporter, path: pathlib.Path, item: dict) -> None:
     expression, score = item.get("expression", ""), item.get("score")
     if not any(fn in expression for fn in TRACK_TIER_FUNCTIONS):
         r.error(f"a ranked expression without releaseGroup() must use {' or '.join(TRACK_TIER_FUNCTIONS)}: {expression[:80]}", path)
-    if not isinstance(score, int) or not 0 < score <= TRACK_TIER_MAX:
+    if isinstance(score, bool) or not isinstance(score, int) or not 0 < score <= TRACK_TIER_MAX:
         r.error(f"track tier score must be 1..{TRACK_TIER_MAX}, got {score!r}: {expression[:80]}", path)
 
 

@@ -129,6 +129,7 @@ def test_sel_track_tier_strings_are_not_groups(repo):
 
 @pytest.mark.parametrize("bad", [
     dict(TRACK, score=6000),                                              # above TRACK_TIER_MAX
+    dict(TRACK, score=True),                                              # a boolean is not a score
     dict(TRACK, expression="/*#Sterzeck*/ /*Cached*/ cached(streams)"),  # neither groups nor tracks
     dict(TRACK, expression="audioTrack(streams, 'lang=Portuguese')"),     # no name comment
     TRACK | {"expression": TRACK["expression"].replace("PT-BR Audio Track", "Tier 1000")},  # duplicate name
@@ -302,14 +303,15 @@ def test_missing_tool_is_an_error_when_strict(repo, no_node):
     assert run(validate.check_css, strict=True).errors == 1
 
 
-@pytest.mark.parametrize(("returncode", "lines", "errors"), [
-    (0, ["OK\t{path}"], 0),
-    (1, ["ERROR\t{path}\t3\tunexpected token"], 1),
-    (2, [], 1),
+@pytest.mark.parametrize(("returncode", "lines", "errors", "reported"), [
+    (0, ["OK\t{path}"], 0, "OK: CSS Skins/netflix.css syntax (css-tree)"),
+    (1, ["ERROR\t{path}\t3\tunexpected token"], 1, "ERROR: CSS Skins/netflix.css:3: CSS syntax: unexpected token"),
+    (2, [], 1, "ERROR: css-syntax.js failed: boom"),
 ])
-def test_css_reports_what_the_syntax_helper_prints(repo, monkeypatch, returncode, lines, errors):
+def test_css_reports_what_the_syntax_helper_prints(repo, monkeypatch, capsys, returncode, lines, errors, reported):
     path = write(repo, "CSS Skins/netflix.css", NETFLIX_OK)
     stdout = "".join(line.format(path=path) + "\n" for line in lines)
+    monkeypatch.setattr(validate, "IN_CI", False)  # plain lines, also on GitHub Actions
     monkeypatch.setattr(validate.shutil, "which", lambda name: name)
     monkeypatch.setattr(validate, "_css_tree_node_path", lambda: str(repo))
     monkeypatch.setattr(
@@ -317,6 +319,8 @@ def test_css_reports_what_the_syntax_helper_prints(repo, monkeypatch, returncode
         lambda cmd, **kwargs: validate.subprocess.CompletedProcess(cmd, returncode, stdout, "boom"),
     )
     assert run(validate.check_css).errors == errors
+    output = capsys.readouterr()
+    assert reported in (output.out + output.err).splitlines()
 
 
 def test_css_without_the_npm_tools_is_a_missing_tool(repo, monkeypatch):
