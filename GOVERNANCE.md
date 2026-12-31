@@ -15,7 +15,7 @@ Colorful & Concise is a small, single-maintainer project. This document explains
 
 | Member | Access |
 | :---- | :---- |
-| [@danielsdian](https://github.com/danielsdian) | Repository owner and admin: settings and rulesets, Actions secrets (`CHANGELOG_APP_TOKEN`), private vulnerability reports and security advisories, code scanning and Dependabot alerts, and the OpenSSF Best Practices entry. |
+| [@danielsdian](https://github.com/danielsdian) | Repository owner and admin: settings and rulesets, Actions secrets (`CHANGELOG_APP_TOKEN`, `CODACY_PROJECT_TOKEN`), private vulnerability reports and security advisories, code scanning and Dependabot alerts, and the OpenSSF Best Practices entry. |
 
 No other person or team has write or admin access. Automated accounts are limited to their own permissions: Dependabot opens pull requests, GitHub Actions uses the minimal `permissions` each job declares, and installed GitHub Apps (such as SonarQube Cloud, CodeRabbit, Gitar, PR Quorum and Socket Security) check or comment on pull requests with the permissions granted at installation. This list is updated in the same pull request that grants or removes access.
 
@@ -35,7 +35,12 @@ Contributors who make sustained, high-quality contributions may be invited by th
 The project must be able to keep accepting changes, closing issues and publishing updates within a week if the maintainer is unable to continue:
 
 - **Repository ownership:** the maintainer has designated a successor through GitHub's [account successor setting](https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-personal-account-on-github/managing-access-to-your-personal-repositories/maintaining-ownership-continuity-of-your-personal-accounts-repositories), who can take over the repository if the maintainer can no longer manage it.
-- **No unique secrets:** everything needed to work on the project is in this repository. The only secret, `CHANGELOG_APP_TOKEN`, is a replaceable token: a new owner creates a new fine-grained token and stores it under the same name (see [`AGENTS.md`](AGENTS.md#3-automated-files-do-not-edit-manually)).
+- **No unique secrets:** everything needed to work on the project is in this
+  repository. Both secrets are replaceable: for `CHANGELOG_APP_TOKEN`, a new
+  owner creates a new fine-grained token (see
+  [`AGENTS.md`](AGENTS.md#3-automated-files-do-not-edit-manually)); for
+  `CODACY_PROJECT_TOKEN`, a new API token in the Codacy repository settings.
+  Each is stored under the same name.
 - **Forkable by design:** the content is MIT-licensed and every update is served from `main`, so anyone can fork it and continue publishing with no loss of history.
 
 ## Changes to This Document
