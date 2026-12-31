@@ -107,5 +107,7 @@ jobs:
           "$bin" report --commit-uuid "$COMMIT_SHA" -r coverage/coverage.xml -r coverage/lcov.info
 
       - name: Warn if coverage did not reach Codacy
-        if: steps.codacy-reporter.outcome == 'failure' || steps.codacy-upload.outcome == 'failure'
-        run: echo "::warning title=Codacy::Coverage was not uploaded to Codacy; see the log of the steps above."
+        if: >-
+          steps.codacy-reporter.outcome == 'failure' || steps.codacy-upload.outcome == 'failure' ||
+          (env.HAS_CODACY_TOKEN != 'true' && github.actor != 'dependabot[bot]')
+        run: echo "::warning title=Codacy::Coverage was not uploaded to Codacy; check the CODACY_PROJECT_TOKEN secret and the log of the steps above."
