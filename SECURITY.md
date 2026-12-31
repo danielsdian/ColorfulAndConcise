@@ -39,7 +39,12 @@ These thresholds apply to findings from software composition analysis (Dependabo
 ## Secrets and Credentials
 
 - **Storage:** secrets live only in GitHub Actions repository secrets, never in files, commit messages, issues or logs. Secret scanning with push protection blocks accidental commits.
-- **Inventory:** the only project secret is `CHANGELOG_APP_TOKEN`, a fine-grained token limited to this repository with `contents: write` and `pull-requests: write`, used only by `update-changelogs.yml`. Workflows otherwise use the short-lived `GITHUB_TOKEN` with the minimal `permissions` each job declares.
+- **Inventory:** the project has two secrets. `CHANGELOG_APP_TOKEN` is a
+  fine-grained token limited to this repository with `contents: write` and
+  `pull-requests: write`, used only by `update-changelogs.yml`.
+  `CODACY_PROJECT_TOKEN` is the Codacy API token of this repository, used only
+  by `sonarqube.yml` to upload coverage. Workflows otherwise use the
+  short-lived `GITHUB_TOKEN` with the minimal `permissions` each job declares.
 - **Access:** only the maintainer (see [GOVERNANCE.md](GOVERNANCE.md#access-to-sensitive-resources)) can read or change secrets. Workflows triggered by pull requests from forks never receive secrets.
 - **Rotation:** tokens are created with an expiry of at most one year and rotated before they expire, immediately when a leak is suspected, and whenever someone with access leaves the project. A suspected leak is handled as a security incident under this policy.
 

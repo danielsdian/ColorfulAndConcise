@@ -90,12 +90,13 @@ jobs:
           CODACY_REPORTER_SHA512: ee76fd2bff8cea8c1e2230390c99532fcf04e5dfae750b1bfb58699539cbc2d8e319d27dce230a72addb1277302957e026a9de9f2666027609560b96fea7cca7
         run: |
           bin="$RUNNER_TEMP/codacy-coverage-reporter"
-          curl --proto '=https' --tlsv1.2 -fsSL -o "$bin" \
+          curl --proto '=https' --tlsv1.2 -fsSL --connect-timeout 15 --max-time 120 -o "$bin" \
             "https://artifacts.codacy.com/bin/codacy-coverage-reporter/$CODACY_REPORTER_VERSION/codacy-coverage-reporter-linux"
           echo "$CODACY_REPORTER_SHA512  $bin" | sha512sum -c -
           chmod +x "$bin"
 
       - name: Upload coverage to Codacy
+        id: codacy-upload
         if: steps.codacy-reporter.outcome == 'success'
         continue-on-error: true
         env:
@@ -104,3 +105,7 @@ jobs:
         run: |
           bin="$RUNNER_TEMP/codacy-coverage-reporter"
           "$bin" report --commit-uuid "$COMMIT_SHA" -r coverage/coverage.xml -r coverage/lcov.info
+
+      - name: Warn if coverage did not reach Codacy
+        if: steps.codacy-reporter.outcome == 'failure' || steps.codacy-upload.outcome == 'failure'
+        run: echo "::warning title=Codacy::Coverage was not uploaded to Codacy; see the log of the steps above."
