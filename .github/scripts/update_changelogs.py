@@ -55,6 +55,7 @@ SOURCE_PATTERNS = (
 
 
 def git(*args: str) -> str:
+    """Run git in the repository and return its stripped output."""
     return subprocess.check_output(["git", *args], text=True, cwd=ROOT).strip()
 
 
@@ -86,6 +87,7 @@ def start_commit(md_file: str, after: str, manual_before: str, push_before: str)
 
 
 def bullet(subject: str) -> str | None:
+    """Turn a commit subject into a changelog bullet, or None when empty."""
     clean = re.sub(r"\[v?\d+\.\d+\.\d+\]\s*", "", subject).strip()
     clean = re.sub(r"^(feat|fix|chore|refactor|perf|docs)(\([^)]+\))?!?:\s*", "", clean, flags=re.I).strip()
     if not clean:
@@ -97,6 +99,7 @@ def bullet(subject: str) -> str | None:
 
 
 def community_get(path: str) -> dict:
+    """Read a path of the AIOStreams Community public API."""
     # Always the https COMMUNITY_API above: only the path and query vary.
     request = urllib.request.Request(
         f"{COMMUNITY_API}{path}",
@@ -107,6 +110,7 @@ def community_get(path: str) -> dict:
 
 
 def epoch(timestamp: str) -> float:
+    """Convert an ISO 8601 timestamp to seconds since the epoch."""
     return datetime.datetime.fromisoformat(timestamp.replace("Z", "+00:00")).timestamp()
 
 
@@ -182,6 +186,7 @@ def landed_commits(source: str, revisions: str) -> list[tuple[int, str]]:
 
 
 def top_version(content: str) -> tuple[int, ...]:
+    """Return the newest version heading of a changelog."""
     match = VERSION_HEADING.search(content)
     return tuple(map(int, match.groups())) if match else (1, 0, 0)
 
@@ -269,12 +274,14 @@ def add_entries(
 
 
 def print_preview(md_file: str, added: dict[tuple[int, ...], list[str]]) -> None:
+    """Print the entries a changelog would receive."""
     print(f"--- {md_file}")
     for version, lines in sorted(added.items(), reverse=True):
         print(f"## {'.'.join(map(str, version))}\n\n" + "\n".join(lines) + "\n")
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Update the changelog of every item that has new commits."""
     args = parse_args(argv)
     changed = 0
     published = None

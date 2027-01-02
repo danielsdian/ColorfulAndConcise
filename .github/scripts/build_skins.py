@@ -48,6 +48,7 @@ def sources(root: pathlib.Path) -> tuple[pathlib.Path, list[pathlib.Path]]:
 
 
 def read_base(src: pathlib.Path) -> str:
+    """Concatenate the shared base rules in file name order."""
     parts = sorted((src / "base").glob("*.css"))
     if not parts:
         raise SkinError("CSS Skins/src/base has no .css files")
@@ -66,6 +67,7 @@ def read_shared(src: pathlib.Path) -> dict[str, str]:
 def expand(css: str, shared: dict[str, str]) -> str:
     """`css` with every include line replaced by its shared block."""
     def block(match: re.Match[str]) -> str:
+        """Return the shared block named by an include line."""
         name = match.group(1)
         if name not in shared:
             raise SkinError(f"there is no shared block named {name}")
@@ -125,6 +127,7 @@ def build_all(root: pathlib.Path) -> dict[pathlib.Path, str]:
 
 
 def stale(outputs: dict[pathlib.Path, str]) -> list[pathlib.Path]:
+    """Return the built skins that are missing or differ on disk."""
     return [
         path for path, css in outputs.items()
         if not path.exists() or path.read_bytes() != css.encode("utf-8")
@@ -132,6 +135,7 @@ def stale(outputs: dict[pathlib.Path, str]) -> list[pathlib.Path]:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Build the skins, or with --check only report stale ones."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     parser.add_argument("--check", action="store_true", help="only report skins that differ from the build")
     args = parser.parse_args(argv)

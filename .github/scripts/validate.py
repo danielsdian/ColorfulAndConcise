@@ -137,10 +137,12 @@ class Reporter:
         return msg.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
 
     def ok(self, msg: str) -> None:
+        """Report a passed check unless quiet."""
         if not self.quiet:
             print(f"OK: {msg}")
 
     def error(self, msg: str, path=None, line=None) -> None:
+        """Report and count an error."""
         self.errors += 1
         props, prefix = self._where(path, line)
         if IN_CI:
@@ -149,6 +151,7 @@ class Reporter:
             print(f"ERROR: {prefix}{msg}", file=sys.stderr)
 
     def warning(self, msg: str, path=None, line=None, *, always: bool = False) -> None:
+        """Report and count a warning."""
         self.warnings += 1
         if self.quiet and not always:
             return
@@ -167,6 +170,7 @@ class Reporter:
 
 
 def rel(path: pathlib.Path) -> str:
+    """Return the path relative to the repository root, with forward slashes."""
     return path.relative_to(ROOT).as_posix()
 
 
@@ -183,15 +187,19 @@ def tracked_files() -> list[pathlib.Path]:
 
 
 def files_with_ext(*exts: str) -> list[pathlib.Path]:
+    """Return the tracked files that have one of the extensions."""
     return [p for p in tracked_files() if p.suffix.lower() in exts]
 
 
 def read_text(path: pathlib.Path) -> str:
+    """Read a file as UTF-8."""
     return path.read_text(encoding="utf-8")
 
 
 def load_json_strict(text: str):
+    """Parse JSON, rejecting duplicate keys."""
     def no_duplicates(pairs):
+        """Build a dict from the pairs, raising on a repeated key."""
         seen = set()
         for key, _ in pairs:
             if key in seen:
@@ -457,7 +465,7 @@ def _fetch_engine(
     steps.append([git, "-C", str(cache), "sparse-checkout", "set", "--no-cone", *paths])
     steps.append([git, "-C", str(cache), "checkout", "--quiet", "--force", target])
     for step in steps:
-        result = subprocess.run(step, capture_output=True, text=True, encoding="utf-8")
+        result = subprocess.run(step, capture_output=True, text=True, encoding="utf-8", check=False)
         if result.returncode != 0:
             r.missing_tool(f"cannot fetch AIOStreams' engine: {(result.stderr or result.stdout).strip()}")
             return None
@@ -490,6 +498,7 @@ def _npm_modules() -> str | None:
     result = subprocess.run(
         [npm, "ci", "--ignore-scripts", "--no-audit", "--no-fund", "--prefix", str(cache)],
         capture_output=True, text=True,
+        check=False,
     )
     if result.returncode != 0:
         print(result.stdout + result.stderr, file=sys.stderr)
@@ -521,20 +530,26 @@ def check_render(r: Reporter, args) -> None:
     checkout = _fetch_engine(r)
     if checkout is None:
         return
-    commit = subprocess.run(["git", "-C", str(checkout), "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
+    commit = subprocess.run(
+        ["git", "-C", str(checkout), "rev-parse", "--short", "HEAD"],
+        capture_output=True, text=True, check=False,
+    ).stdout.strip()
     with tempfile.TemporaryDirectory() as tmp:
         bundle = pathlib.Path(tmp) / "engine.mjs"
         built = subprocess.run(
             [esbuild, str(checkout / ENGINE_ENTRY), "--bundle", "--format=esm", "--platform=node",
              f"--outfile={bundle}", "--log-level=warning"],
             capture_output=True, text=True, encoding="utf-8",
+            check=False,
         )
         if built.returncode != 0:
             r.error(f"cannot bundle AIOStreams' formatter engine ({commit}): {built.stderr.strip()}")
             return
         rendered = subprocess.run(
-            [node, str(SCRIPTS / "formatter-render.mjs"), str(bundle), str(RENDER_CASES), *FORMATTERS, *([MONO_FORMATTER] if (ROOT / MONO_FORMATTER).exists() else [])],
+            [node, str(SCRIPTS / "formatter-render.mjs"), str(bundle), str(RENDER_CASES), *FORMATTERS,
+             *([MONO_FORMATTER] if (ROOT / MONO_FORMATTER).exists() else [])],
             cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
+            check=False,
         )
     if rendered.returncode != 0:
         r.error(f"render helper failed with AIOStreams {commit}: {rendered.stderr.strip()}")
@@ -574,12 +589,16 @@ def check_sel_engine(r: Reporter, args) -> None:
             [_npm_bin(modules, "pnpm"), "install", "--filter", "@aiostreams/core",
              "--frozen-lockfile", "--ignore-scripts"],
             cwd=checkout, capture_output=True, text=True, encoding="utf-8",
+            check=False,
         )
         if installed.returncode != 0:
             print(installed.stdout + installed.stderr, file=sys.stderr)
             r.missing_tool("could not install AIOStreams' dependencies (pnpm install): SEL expressions not tried")
             return
-    commit = subprocess.run(["git", "-C", str(checkout), "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip() or "unknown commit"
+    commit = subprocess.run(
+        ["git", "-C", str(checkout), "rev-parse", "--short", "HEAD"],
+        capture_output=True, text=True, check=False,
+    ).stdout.strip() or "unknown commit"
     # Both files sit inside the core package so that Node finds its node_modules.
     entry = core / ".cc-sel-entry.ts"
     bundle = core / ".cc-sel-engine.mjs"
@@ -591,6 +610,7 @@ def check_sel_engine(r: Reporter, args) -> None:
             [_npm_bin(modules, "esbuild"), str(entry), "--bundle", "--format=esm", "--platform=node",
              "--packages=external", f"--outfile={bundle}", "--log-level=warning"],
             capture_output=True, text=True, encoding="utf-8",
+            check=False,
         )
         if built.returncode != 0:
             r.error(f"cannot bundle AIOStreams' expression engine ({commit}): {built.stderr.strip()}")
@@ -603,6 +623,7 @@ def check_sel_engine(r: Reporter, args) -> None:
             # The engine writes its data/ folder into the working directory.
             input=json.dumps([*expressions, SEL_CANARY]), cwd=checkout, env=env, timeout=300,
             capture_output=True, text=True, encoding="utf-8",
+            check=False,
         )
     finally:
         entry.unlink(missing_ok=True)
@@ -675,6 +696,7 @@ def check_redos(r: Reporter, args) -> None:
     result = subprocess.run(
         [node, str(SCRIPTS / "regex-redos.mjs"), modules],
         input=json.dumps(regexes), capture_output=True, text=True, encoding="utf-8",
+        check=False,
     )
     if result.returncode != 0:
         r.error(f"ReDoS helper failed: {result.stderr.strip()}")
@@ -702,11 +724,13 @@ def check_workflows(r: Reporter, args) -> None:
     """GitHub Actions workflows and dependabot.yml audited by zizmor (offline)."""
     zizmor = shutil.which("zizmor")
     if not zizmor:
-        r.missing_tool("zizmor is not installed (pip install -r .github/scripts/requirements.txt, Python 3.11+): workflows not audited")
+        r.missing_tool("zizmor is not installed (pip install -r .github/scripts/requirements.txt, Python 3.11+): "
+                       "workflows not audited")
         return
     result = subprocess.run(
         [zizmor, "--offline", "--no-progress", f"--format={'github' if IN_CI else 'plain'}", "."],
         cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
+        check=False,
     )
     if result.returncode == 0:
         r.ok("zizmor: no findings in the workflows and dependabot.yml")
@@ -741,13 +765,15 @@ def _check_sel_lengths(r: Reporter, path: pathlib.Path, everything: list) -> Non
         expression = item.get("expression", "")
         if len(expression) > SEL_EXPRESSION_LIMIT:
             name = (comment_names(expression) or [expression[:80]])[0]
-            r.error(f"{name!r} has {len(expression)} characters; AIOStreams rejects more than {SEL_EXPRESSION_LIMIT} by default", path)
+            r.error(f"{name!r} has {len(expression)} characters; "
+                    f"AIOStreams rejects more than {SEL_EXPRESSION_LIMIT} by default", path)
 
 
 def _check_track_tier(r: Reporter, path: pathlib.Path, item: dict) -> None:
     expression, score = item.get("expression", ""), item.get("score")
     if not any(fn in expression for fn in TRACK_TIER_FUNCTIONS):
-        r.error(f"a ranked expression without releaseGroup() must use {' or '.join(TRACK_TIER_FUNCTIONS)}: {expression[:80]}", path)
+        r.error("a ranked expression without releaseGroup() must use "
+                f"{' or '.join(TRACK_TIER_FUNCTIONS)}: {expression[:80]}", path)
     if isinstance(score, bool) or not isinstance(score, int) or not 0 < score <= TRACK_TIER_MAX:
         r.error(f"track tier score must be 1..{TRACK_TIER_MAX}, got {score!r}: {expression[:80]}", path)
 
@@ -1031,6 +1057,7 @@ def _check_css_syntax(r: Reporter, skins: list[pathlib.Path]) -> None:
     result = subprocess.run(
         [node, str(SCRIPTS / "css-syntax.js"), *map(str, skins)],
         capture_output=True, text=True, encoding="utf-8", env=env,
+        check=False,
     )
     for line in result.stdout.splitlines():
         _report_css_syntax_line(r, line)
@@ -1074,7 +1101,8 @@ def _check_script_css(r: Reporter, path: pathlib.Path) -> None:
     """
     found = sorted({m.group(0).lower() for m in LEGACY_SCRIPT_CSS.finditer(read_text(path))})
     if found:
-        r.error(f"AIOStreams Community rejects script-running CSS ({', '.join(found)}), even inside a longer name or a comment", path)
+        r.error(f"AIOStreams Community rejects script-running CSS ({', '.join(found)}), "
+                "even inside a longer name or a comment", path)
     else:
         r.ok(f"{rel(path)} has no script-running CSS (behavior, expression(), -moz-binding, javascript:)")
 
@@ -1098,7 +1126,7 @@ def _check_netflix_budget(r: Reporter) -> None:
 
 
 def check_css(r: Reporter, args) -> None:
-    """CSS skins: built from their sources, css-tree syntax, no Netflix Sans, no script-running CSS, Netflix size and @font-face."""
+    """CSS skins: built from sources, css-tree syntax, no Netflix Sans or script-running CSS, Netflix size, @font-face."""
     skins = sorted((ROOT / "CSS Skins").glob("*.css"))
     check_skin_sources(r, skins)
     _check_css_syntax(r, skins)
@@ -1114,7 +1142,7 @@ def _find_luac() -> str | None:
         exe = shutil.which(name)
         if not exe:
             continue
-        probe = subprocess.run([exe, "-v"], capture_output=True, text=True)
+        probe = subprocess.run([exe, "-v"], capture_output=True, text=True, check=False)
         if "Lua 5.4" in (probe.stdout + probe.stderr):
             return exe
     return None
@@ -1137,7 +1165,7 @@ def check_mpv(r: Reporter, args) -> None:
         r.missing_tool("luac 5.4 not found (install Lua 5.4): Lua syntax not checked")
     else:
         for path in lua_files:
-            result = subprocess.run([luac, "-p", str(path)], capture_output=True, text=True)
+            result = subprocess.run([luac, "-p", str(path)], capture_output=True, text=True, check=False)
             if result.returncode != 0:
                 r.error(f"Lua 5.4 syntax: {(result.stderr or result.stdout).strip()}", path)
             else:
@@ -1221,6 +1249,7 @@ def check_external_links(r: Reporter, args) -> None:
     md_files, _, external = scan_markdown()
 
     def probe(url):
+        """Request a URL and return what the link check needs."""
         req = urllib.request.Request(url, headers={
             "User-Agent": "Mozilla/5.0 (compatible; LinkChecker/1.0)",
             "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
@@ -1269,6 +1298,7 @@ def _run_node_tests(r: Reporter, *extra: str) -> bool:
     result = subprocess.run(
         [node, "--test", "--test-reporter=tap", "--test-reporter-destination=stdout", *extra, *map(str, tests)],
         cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
+        check=False,
     )
     counts = dict(TAP_COUNT_RE.findall(result.stdout))
     summary = f"{counts.get('tests', '?')} test(s), {counts.get('fail', '?')} failed"
@@ -1319,6 +1349,7 @@ def check_coverage(r: Reporter, args) -> None:
         tests = subprocess.run(
             [*coverage, "run", "-m", "pytest", "-q", "-p", "no:cacheprovider", str(SCRIPTS / "tests")],
             cwd=ROOT, env=env, capture_output=True, text=True, encoding="utf-8",
+            check=False,
         )
         if tests.returncode != 0:
             print(tests.stdout + tests.stderr)
@@ -1351,6 +1382,7 @@ def check_tests(r: Reporter, args) -> None:
     result = subprocess.run(
         [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", str(SCRIPTS / "tests")],
         cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
+        check=False,
     )
     output = (result.stdout + result.stderr).strip()
     summary = output.splitlines()[-1] if output else "no output"
@@ -1395,6 +1427,7 @@ def check_reuse(r: Reporter, args) -> None:
     result = subprocess.run(
         [sys.executable, "-m", "reuse", "--root", str(ROOT), "lint", "--lines"],
         cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
+        check=False,
     )
     if result.returncode == 0:
         r.ok("REUSE 3.3: every file has copyright and license information")
@@ -1426,6 +1459,7 @@ def check_dco(r: Reporter, args) -> None:
     listing = subprocess.run(
         ["git", "rev-list", "--no-merges", f"{base}..HEAD"],
         cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
+        check=False,
     )
     if listing.returncode != 0:
         r.missing_tool(f"cannot list commits since {base}: {listing.stderr.strip() or 'git failed'}")
@@ -1477,6 +1511,7 @@ OPT_IN_CHECKS = {"external-links", "render", "sel-engine", "dco", "coverage"}
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Run the selected checks and return the exit status."""
     for stream in (sys.stdout, sys.stderr):  # Windows consoles default to cp1252
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="replace")

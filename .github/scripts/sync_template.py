@@ -23,6 +23,7 @@ def embedded(template: dict) -> dict:
 
 
 def main() -> None:
+    """Embed the PT-BR formatter in the PT-BR template."""
     path = ROOT / TEMPLATE
     template = json.loads(path.read_text(encoding="utf-8"))
     formatter = json.loads((ROOT / FORMATTER).read_text(encoding="utf-8"))

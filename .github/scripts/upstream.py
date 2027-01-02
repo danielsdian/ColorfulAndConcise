@@ -45,10 +45,12 @@ def normalize(data: bytes) -> bytes:
 
 
 def digest(data: bytes) -> str:
+    """Return the SHA-256 of the data in hex."""
     return hashlib.sha256(data).hexdigest()
 
 
 def load(root: pathlib.Path) -> dict:
+    """Read the manifest of bundled third-party files."""
     return json.loads((root / MANIFEST).read_text(encoding="utf-8"))
 
 
@@ -78,6 +80,7 @@ def verify(root: pathlib.Path) -> list[tuple[str, str]]:
 
 
 def git(*args: str, cwd: pathlib.Path | None = None) -> bytes:
+    """Run git and return its output, raising UpstreamError on failure."""
     try:
         return subprocess.run(["git", *args], cwd=cwd, capture_output=True, check=True).stdout
     except (OSError, subprocess.CalledProcessError) as exc:
@@ -86,6 +89,7 @@ def git(*args: str, cwd: pathlib.Path | None = None) -> bytes:
 
 
 def download(url: str) -> bytes:
+    """Fetch an HTTPS URL, reading at most one byte past the size limit."""
     if not url.startswith("https://"):
         raise UpstreamError(f"refusing a download that is not HTTPS: {url}")
     try:
@@ -112,10 +116,12 @@ def clone(repo: str, folder: pathlib.Path) -> pathlib.Path:
 
 
 def web(repo: str) -> str:
+    """Return the web address of a repository URL."""
     return repo.removesuffix(".git")
 
 
 def compare_url(source: dict, new: str) -> str:
+    """Link the changes between the pinned revision and a new one."""
     base = web(source["repo"])
     if base.startswith("https://gist.github.com/"):
         return f"{base}/revisions"
@@ -187,11 +193,13 @@ def update(root: pathlib.Path) -> tuple[list[dict], list[str]]:
 
 
 def title_for(changes: list[dict]) -> str:
+    """Build the pull request title, fingerprinted by the new content."""
     fingerprint = digest("".join(sorted(sha for change in changes for _, sha in change["files"])).encode())[:8]
     return f"chore(mpv): update vendored shaders ({fingerprint})"
 
 
 def body_for(changes: list[dict]) -> str:
+    """Build the pull request description for the updated files."""
     lines = [
         "Newer versions of bundled third-party files, copied by `update-upstream.yml`.",
         "",
@@ -206,6 +214,7 @@ def body_for(changes: list[dict]) -> str:
 
 
 def gh(*args: str) -> str:
+    """Call the GitHub API through gh and return its output."""
     return subprocess.run(["gh", "api", *args], capture_output=True, text=True, encoding="utf-8", check=True).stdout
 
 
@@ -221,6 +230,7 @@ def already_proposed(repository: str, title: str) -> bool:
 
 
 def set_output(**values: str) -> None:
+    """Write step outputs when running under GitHub Actions."""
     target = os.environ.get("GITHUB_OUTPUT")
     if target:
         with open(target, "a", encoding="utf-8") as handle:
@@ -228,6 +238,7 @@ def set_output(**values: str) -> None:
 
 
 def run_update(root: pathlib.Path, repository: str | None) -> int:
+    """Update the bundled files and prepare the pull request outputs."""
     before = {path: path.read_bytes() for path in [root / MANIFEST, *root.glob(SHADER_GLOB)]}
     changes, errors = update(root)
     for error in errors:
@@ -260,6 +271,7 @@ def watched_revision(source: dict, folder: pathlib.Path) -> str | None:
 
 
 def run_watch(root: pathlib.Path, repository: str | None) -> int:
+    """Open an issue for each watched source that has a new revision."""
     status = 0
     existing: list[list[str]] = []
     if repository:
@@ -295,6 +307,7 @@ def run_watch(root: pathlib.Path, repository: str | None) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Run the verify, update or watch command."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("command", choices=["verify", "update", "watch"])
     args = parser.parse_args(argv)
