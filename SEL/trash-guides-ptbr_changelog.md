@@ -1,3 +1,7 @@
+## 1.0.5
+
+- Remove SubsPlease, EMBER and ASW from PT-BR Tier 2 (#178).
+
 ## 1.0.4
 
 - Split PT-BR Tier 1 to fit AIOStreams' default expression limit (#144).
